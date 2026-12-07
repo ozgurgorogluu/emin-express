@@ -60,13 +60,69 @@ nav{display:flex;gap:22px;align-items:center;font-size:14px}nav a{color:#fff;tex
 <script>
 function filterCards(){const q=document.getElementById('search').value.toLocaleLowerCase('tr');document.querySelectorAll('.card').forEach(c=>{c.style.display=c.dataset.name.toLocaleLowerCase('tr').includes(q)?'':'none'})}
 </script>
- <div id="emin-sepet" style="position:fixed;bottom:20px;right:20px;z-index:9999">
+ <style>
 
-  <button onclick="alert('Emin Express sepeti hazırlanıyor!')" style="background:#ff7900;color:white;padding:15px;border:0;border-radius:12px;font-weight:bold">
+.menu-products{padding:10px;border-top:1px solid #eee}
 
-    🛒 Sepetim
+.menu-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}
 
-  </button>
+.menu-item button{background:#ff7900;border:0;border-radius:8px;padding:8px;font-weight:bold}
 
-</div>
+</style>
+
+<script>
+
+const menuData = [
+
+  [{name:"Tavuk Döner",price:150},{name:"Et Döner",price:220}],
+
+  [{name:"Adana Kebap",price:280},{name:"Lahmacun",price:90}],
+
+  [{name:"Kıymalı Pide",price:190},{name:"Kaşarlı Pide",price:180}],
+
+  [{name:"Karışık Pizza",price:280},{name:"Margarita Pizza",price:220}]
+
+];
+
+let sepet = [];
+
+document.querySelectorAll(".card").forEach((card,index)=>{
+
+  const menu=document.createElement("div");
+
+  menu.className="menu-products";
+
+  (menuData[index] || []).forEach(product=>{
+
+    const item=document.createElement("div");
+
+    item.className="menu-item";
+
+    const info=document.createElement("span");
+
+    info.textContent=product.name+" - "+product.price+" TL";
+
+    const btn=document.createElement("button");
+
+    btn.textContent="Ekle";
+
+    btn.onclick=()=>{
+
+      sepet.push(product);
+
+      alert(product.name+" sepete eklendi!");
+
+    };
+
+    item.append(info,btn);
+
+    menu.appendChild(item);
+
+  });
+
+  card.appendChild(menu);
+
+});
+
+</script>
 </body></html>
