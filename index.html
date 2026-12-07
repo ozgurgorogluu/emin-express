@@ -293,4 +293,66 @@ render();
 });
 
 </script>
+ <div id="ee-order-form" style="display:none;position:fixed;inset:0;background:#0009;z-index:100001;overflow:auto;padding:20px">
+  <div style="background:white;color:#222;padding:20px;border-radius:15px;max-width:420px;margin:30px auto">
+    <h2>Sipariş Bilgileri</h2>
+
+    <label>Adınız Soyadınız</label>
+    <input id="ee-name" type="text" placeholder="Adınız Soyadınız" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>Telefon Numaranız</label>
+    <input id="ee-phone" type="tel" placeholder="05XX XXX XX XX" style="width:100%;padding:12px;margin:8px 0">
+
+    <label>Teslimat Adresiniz</label>
+    <textarea id="ee-address" placeholder="Mahalle, sokak, bina ve daire numarası" style="width:100%;padding:12px;margin:8px 0"></textarea>
+
+    <label>Sipariş Notu</label>
+    <textarea id="ee-note" placeholder="Varsa sipariş notunuz" style="width:100%;padding:12px;margin:8px 0"></textarea>
+
+    <h3>Ödeme Yöntemi</h3>
+    <label><input type="radio" name="ee-payment" value="Kapıda nakit" checked> Kapıda nakit</label>
+    <br>
+    <label><input type="radio" name="ee-payment" value="Kapıda kart"> Kapıda kredi/banka kartı</label>
+
+    <button id="ee-send-order" style="width:100%;padding:15px;background:#ff7900;color:white;border:0;border-radius:10px;margin-top:18px;font-weight:bold">
+      Siparişi Oluştur
+    </button>
+
+    <button onclick="document.getElementById('ee-order-form').style.display='none'" style="padding:10px;margin-top:10px">Kapat</button>
+  </div>
+</div>
+
+<script>
+document.getElementById("ee-checkout").onclick=function(){
+  if(!basket.length){
+    alert("Sepetiniz boş!");
+    return;
+  }
+  document.getElementById("ee-cart-modal").style.display="none";
+  document.getElementById("ee-order-form").style.display="block";
+};
+
+document.getElementById("ee-send-order").onclick=function(){
+  const name=document.getElementById("ee-name").value.trim();
+  const phone=document.getElementById("ee-phone").value.trim();
+  const address=document.getElementById("ee-address").value.trim();
+  const note=document.getElementById("ee-note").value.trim();
+  const payment=document.querySelector('input[name="ee-payment"]:checked').value;
+
+  if(!name || !phone || !address){
+    alert("Lütfen adınızı, telefonunuzu ve adresinizi doldurun.");
+    return;
+  }
+
+  const total=basket.reduce((sum,p)=>sum+p.price*p.qty,0);
+
+  alert("Sipariş bilgileri hazırlandı.\nAd: "+name+
+  "\nTelefon: "+phone+
+  "\nAdres: "+address+
+  "\nÖdeme: "+payment+
+  "\nToplam: "+total+" TL"+
+  "\n\nBu henüz deneme aşamasıdır; sipariş restorana gönderilmedi.");
+
+};
+</script>
 </body></html>
