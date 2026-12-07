@@ -69,59 +69,227 @@ function filterCards(){const q=document.getElementById('search').value.toLocaleL
 .menu-item button{background:#ff7900;border:0;border-radius:8px;padding:8px;font-weight:bold}
 
 </style>
+<style>
+
+#ee-cart-button{
+
+ position:fixed;bottom:20px;right:18px;z-index:99999;
+
+ background:#ff7900;color:white;border:0;border-radius:14px;
+
+ padding:15px 22px;font-size:16px;font-weight:bold;
+
+}
+
+#ee-cart-modal{
+
+ display:none;position:fixed;inset:0;background:#0009;
+
+ z-index:100000;align-items:center;justify-content:center;padding:15px;
+
+}
+
+#ee-cart-box{
+
+ background:white;color:#222;width:100%;max-width:420px;
+
+ max-height:85vh;overflow:auto;border-radius:18px;padding:20px;
+
+}
+
+.ee-item{
+
+ display:flex;justify-content:space-between;align-items:center;
+
+ gap:8px;padding:12px 0;border-bottom:1px solid #ddd;
+
+}
+
+.ee-item button{
+
+ background:#ff7900;border:0;border-radius:7px;padding:7px 11px;
+
+}
+
+#ee-checkout{
+
+ width:100%;padding:14px;background:#ff7900;color:white;
+
+ border:0;border-radius:10px;font-weight:bold;margin-top:15px;
+
+}
+
+</style>
 
 <script>
 
-const menuData = [
+(function(){
 
-  [{name:"Tavuk Döner",price:150},{name:"Et Döner",price:220}],
+const menus=[
 
-  [{name:"Adana Kebap",price:280},{name:"Lahmacun",price:90}],
+ [{name:"Tavuk Döner",price:150},{name:"Et Döner",price:220}],
 
-  [{name:"Kıymalı Pide",price:190},{name:"Kaşarlı Pide",price:180}],
+ [{name:"Adana Kebap",price:280},{name:"Lahmacun",price:90}],
 
-  [{name:"Karışık Pizza",price:280},{name:"Margarita Pizza",price:220}]
+ [{name:"Kıymalı Pide",price:190},{name:"Kaşarlı Pide",price:180}],
+
+ [{name:"Karışık Pizza",price:280},{name:"Margarita Pizza",price:220}]
 
 ];
 
-let sepet = [];
+let basket=[];
+
+const button=document.createElement("button");
+
+button.id="ee-cart-button";
+
+button.textContent="🛒 Sepetim (0)";
+
+document.body.appendChild(button);
+
+const modal=document.createElement("div");
+
+modal.id="ee-cart-modal";
+
+modal.innerHTML=`
+
+<div id="ee-cart-box">
+
+<h2>🛒 Sepetim</h2>
+
+<div id="ee-cart-items"></div>
+
+<h3 id="ee-total">Toplam: 0 TL</h3>
+
+<p>🚚 Teslimat: Ücretsiz</p>
+
+<button id="ee-checkout">Siparişi Tamamla</button>
+
+<button id="ee-close" style="padding:10px;margin-top:10px">Kapat</button>
+
+</div>`;
+
+document.body.appendChild(modal);
+
+function render(){
+
+button.textContent="🛒 Sepetim ("+basket.reduce((a,b)=>a+b.qty,0)+")";
+
+const area=document.getElementById("ee-cart-items");
+
+area.innerHTML="";
+
+if(!basket.length) area.textContent="Sepetiniz boş.";
+
+basket.forEach((p,i)=>{
+
+const row=document.createElement("div");
+
+row.className="ee-item";
+
+const name=document.createElement("span");
+
+name.textContent=p.name+" — "+p.price+" TL";
+
+const controls=document.createElement("div");
+
+const minus=document.createElement("button");
+
+minus.textContent="−";
+
+minus.onclick=()=>{p.qty--;if(p.qty<=0)basket.splice(i,1);render();};
+
+const qty=document.createElement("span");
+
+qty.textContent=" "+p.qty+" ";
+
+const plus=document.createElement("button");
+
+plus.textContent="+";
+
+plus.onclick=()=>{p.qty++;render();};
+
+const remove=document.createElement("button");
+
+remove.textContent="Sil";
+
+remove.onclick=()=>{basket.splice(i,1);render();};
+
+controls.append(minus,qty,plus,remove);
+
+row.append(name,controls);
+
+area.appendChild(row);
+
+});
+
+const total=basket.reduce((sum,p)=>sum+p.price*p.qty,0);
+
+document.getElementById("ee-total").textContent="Toplam: "+total+" TL";
+
+}
 
 document.querySelectorAll(".card").forEach((card,index)=>{
 
-  const menu=document.createElement("div");
+if(!menus[index])return;
 
-  menu.className="menu-products";
+const list=document.createElement("div");
 
-  (menuData[index] || []).forEach(product=>{
+list.className="menu-products";
 
-    const item=document.createElement("div");
+menus[index].forEach(product=>{
 
-    item.className="menu-item";
+const row=document.createElement("div");
 
-    const info=document.createElement("span");
+row.className="ee-item";
 
-    info.textContent=product.name+" - "+product.price+" TL";
+const name=document.createElement("span");
 
-    const btn=document.createElement("button");
+name.textContent=product.name+" — "+product.price+" TL";
 
-    btn.textContent="Ekle";
+const add=document.createElement("button");
 
-    btn.onclick=()=>{
+add.textContent="Ekle";
 
-      sepet.push(product);
+add.onclick=()=>{
 
-      alert(product.name+" sepete eklendi!");
+const existing=basket.find(p=>p.name===product.name);
 
-    };
+if(existing)existing.qty++;
 
-    item.append(info,btn);
+else basket.push({...product,qty:1});
 
-    menu.appendChild(item);
+render();
 
-  });
+};
 
-  card.appendChild(menu);
+row.append(name,add);
 
+list.appendChild(row);
+
+});
+
+card.appendChild(list);
+
+});
+
+button.onclick=()=>{render();modal.style.display="flex";};
+
+document.getElementById("ee-close").onclick=()=>modal.style.display="none";
+
+modal.onclick=e=>{if(e.target===modal)modal.style.display="none";};
+
+document.getElementById("ee-checkout").onclick=()=>{
+
+alert("Sepet hazır. Gerçek sipariş gönderimi henüz bağlanmadı.");
+
+};
+
+render();
+
+})();
+
+</script>
 });
 
 </script>
