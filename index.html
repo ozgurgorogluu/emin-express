@@ -280,15 +280,44 @@ document.getElementById("ee-close").onclick=()=>modal.style.display="none";
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none";};
 
 document.getElementById("ee-checkout").onclick=()=>{
-
-alert("Sepet hazır. Gerçek sipariş gönderimi henüz bağlanmadı.");
-
+  const form=document.getElementById("ee-order-form");
+  if(form){
+    form.style.display="block";
+  }else{
+    alert("Sipariş formu bulunamadı.");
+  }
 };
 
 render();
 
 })();
 
+</script>
+ <div id="ee-order-form" style="display:none;background:white;color:#222;padding:18px;border-radius:12px;margin:15px;">
+  <h3>Sipariş Bilgileri</h3>
+  <input id="ee-name" placeholder="Adınız Soyadınız" style="width:100%;padding:12px;margin:6px 0;">
+  <input id="ee-phone" placeholder="Telefon Numaranız" style="width:100%;padding:12px;margin:6px 0;">
+  <textarea id="ee-address" placeholder="Teslimat Adresiniz" style="width:100%;padding:12px;margin:6px 0;"></textarea>
+  <select id="ee-payment" style="width:100%;padding:12px;margin:6px 0;">
+    <option value="Kapıda nakit">Kapıda nakit</option>
+    <option value="Kapıda kart">Kapıda kredi/banka kartı</option>
+  </select>
+  <button id="ee-send-order" style="width:100%;padding:14px;background:#ff7900;color:white;border:0;border-radius:10px;">Siparişi Tamamla</button>
+</div>
+ <script>
+document.getElementById("ee-send-order").onclick=()=>{
+  const name=document.getElementById("ee-name").value.trim();
+  const phone=document.getElementById("ee-phone").value.trim();
+  const address=document.getElementById("ee-address").value.trim();
+  const payment=document.getElementById("ee-payment").value;
+
+  if(!name || !phone || !address){
+    alert("Lütfen tüm bilgileri doldurun.");
+    return;
+  }
+
+  alert("Bilgiler alındı. Bu deneme sürümünde sipariş henüz gönderilmiyor.");
+};
 </script>
 });
 
