@@ -60,4 +60,13 @@ nav{display:flex;gap:22px;align-items:center;font-size:14px}nav a{color:#fff;tex
 <script>
 function filterCards(){const q=document.getElementById('search').value.toLocaleLowerCase('tr');document.querySelectorAll('.card').forEach(c=>{c.style.display=c.dataset.name.toLocaleLowerCase('tr').includes(q)?'':'none'})}
 </script>
+ <div id="emin-sepet" style="position:fixed;bottom:20px;right:20px;z-index:9999">
+
+  <button onclick="alert('Emin Express sepeti hazırlanıyor!')" style="background:#ff7900;color:white;padding:15px;border:0;border-radius:12px;font-weight:bold">
+
+    🛒 Sepetim
+
+  </button>
+
+</div>
 </body></html>
