@@ -18,7 +18,7 @@ for all to authenticated using (user_id = auth.uid()) with check (user_id = auth
 create table if not exists public.customer_favorites (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  restaurant_id uuid not null references public.restaurants(id) on delete cascade,
+  restaurant_id bigint not null references public.restaurants(id) on delete cascade,
   created_at timestamptz not null default now(),
   unique(user_id, restaurant_id)
 );
