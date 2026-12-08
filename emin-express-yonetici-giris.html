@@ -1,117 +1,44 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emin Express | Yönetici Girişi</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111"><title>Emin Express | Yönetici Paneli</title>
 <style>
-:root{--orange:#f47721;--ink:#171717;--muted:#777}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:linear-gradient(145deg,#171717,#292929);color:#fff;display:grid;place-items:center;padding:20px}
-.wrap{width:min(100%,440px)}.brand{text-align:center;margin-bottom:24px}.logo{width:62px;height:62px;border-radius:18px;background:var(--orange);display:grid;place-items:center;margin:0 auto 12px;font-size:25px;font-weight:900;color:#171717}.brand h1{margin:0;font-size:27px}.brand h1 span{color:var(--orange)}.brand p{color:#bbb;margin:8px 0}
-.panel{background:#fff;color:#191919;border-radius:22px;padding:26px;box-shadow:0 18px 55px #0005}.panel h2{margin:0 0 8px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
-label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:14px;border:1px solid #ddd;border-radius:11px;font-size:16px;outline:none}input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f4772220}
-button{width:100%;border:0;border-radius:11px;background:var(--orange);color:#171717;font-size:16px;font-weight:800;padding:15px;margin-top:20px;cursor:pointer}button:disabled{opacity:.6}
-.linkbtn{background:transparent;color:#a94c0d;padding:8px;margin-top:10px;font-size:14px}.msg{font-size:13px;line-height:1.5;margin-top:14px;color:#a33;min-height:18px}.hint{text-align:center;color:#777;font-size:12px;margin-top:18px}
-#dashboard,#forgot,#recovery{display:none}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top button{width:auto;margin:0;padding:10px 14px;font-size:13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.stat{background:#f6f6f6;padding:18px;border-radius:14px}.stat b{display:block;font-size:27px;color:var(--orange)}.stat span{font-size:13px;color:#555}
-</style>
-</head>
-<body>
+:root{--o:#ff7900;--ink:#171717;--muted:#707070;--line:#e9e9e9}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f5f5f5;color:var(--ink)}header{background:#151515;color:#fff;padding:16px max(16px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:21px}.brand span{color:var(--o)}button{cursor:pointer;border:0;border-radius:9px;background:var(--o);padding:11px 14px;font-weight:800;color:#171717}button:disabled{opacity:.55;cursor:wait}.wrap{max-width:1180px;margin:26px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}.login{max-width:440px;margin:8vh auto}.hidden{display:none!important}h1,h2,h3{margin-top:0}.muted{color:var(--muted);font-size:13px}.field{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font:inherit;margin:6px 0 12px}label{font-size:13px;font-weight:750}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff;border:1px solid var(--line);padding:18px;border-radius:14px}.stat b{display:block;font-size:27px;color:var(--o)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#e8e8e8}.tabs button.active{background:var(--o)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.item small{display:block;color:var(--muted);margin-top:4px}.item button{padding:8px 10px}.msg{margin-top:10px;color:#a33;font-size:13px;white-space:pre-wrap}.ok{color:#26733c}.badge{display:inline-block;background:#fff0df;border-radius:99px;padding:4px 8px;font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}td,th{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{background:#fafafa}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{margin:16px auto}.panel{padding:15px}}
+</style></head><body>
+<header><div class="brand">EMİN <span>EXPRESS</span> <small style="font-size:12px;color:#bbb">Yönetici</small></div><button id="logout" class="hidden">Çıkış yap</button></header>
 <main class="wrap">
- <div class="brand"><div class="logo">EE</div><h1>EMİN <span>EXPRESS</span></h1><p>Yönetici Paneli</p></div>
- <section class="panel" id="login">
-  <h2>Yönetici girişi</h2><p class="sub">Yetkili hesabınızla giriş yapın.</p>
-  <form id="loginForm">
-   <label for="email">E-posta</label><input id="email" type="email" autocomplete="username" required placeholder="E-posta adresiniz">
-   <label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz">
-   <button id="submit" type="submit">Giriş yap</button>
-  </form>
-  <button class="linkbtn" id="showForgot" type="button">Şifremi unuttum</button>
-  <div class="msg" id="message" role="status"></div>
-  <div class="hint">Bu panel yalnızca yönetici rolü tanımlı hesaplara açıktır.</div>
- </section>
- <section class="panel" id="forgot">
-  <h2>Şifre yenileme</h2><p class="sub">Hesabınıza ait e-posta adresine güvenli yenileme bağlantısı göndereceğiz.</p>
-  <form id="forgotForm"><label for="resetEmail">E-posta</label><input id="resetEmail" type="email" required placeholder="E-posta adresiniz"><button id="resetButton" type="submit">Yenileme bağlantısı gönder</button></form>
-  <button class="linkbtn" id="backLogin" type="button">Giriş ekranına dön</button>
-  <div class="msg" id="forgotMessage" role="status"></div>
- </section>
- <section class="panel" id="recovery">
-  <h2>Yeni şifre belirle</h2><p class="sub">E-posta bağlantısı doğrulandı. Yeni şifrenizi iki kez girin.</p>
-  <form id="recoveryForm">
-   <label for="newPassword">Yeni şifre</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter">
-   <label for="confirmPassword">Yeni şifre tekrar</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Şifrenizi tekrar girin">
-   <button id="savePassword" type="submit">Yeni şifreyi kaydet</button>
-  </form>
-  <div class="msg" id="recoveryMessage" role="status"></div>
- </section>
- <section class="panel" id="dashboard">
-  <div class="top"><div><h2>Kontrol paneli</h2><p class="sub" id="welcome">Giriş başarılı.</p></div><button id="logout">Çıkış</button></div>
-  <div class="stats">
-   <div class="stat"><b id="restaurants">—</b><span>Aktif restoran</span></div>
-   <div class="stat"><b id="orders">—</b><span>Toplam sipariş</span></div>
-   <div class="stat"><b id="couriers">—</b><span>Aktif kurye</span></div>
-   <div class="stat"><b id="menus">—</b><span>Menü ürünü</span></div>
-  </div>
-  <div class="msg" id="dashMessage"></div>
- </section>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://xmdvxzpicksrcpcbyvke.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
-const REDIRECT_URL = "https://ozgurgorogluu.github.io/emin-express/emin-express-yonetici-giris.html";
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const $ = id => document.getElementById(id);
-function say(message){$("message").textContent=message}
-function show(which){
- ["login","forgot","recovery","dashboard"].forEach(id=>$(id).style.display=id===which?"block":"none");
-}
-async function showDashboard(user){
- const {data:roleRow,error:roleError}=await client.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
- if(roleError || !roleRow || roleRow.role!=="admin"){
-   await client.auth.signOut(); show("login"); say("Bu hesapta yönetici yetkisi bulunamadı."); return;
- }
- show("dashboard"); $("welcome").textContent=user.email+" hesabıyla giriş yapıldı.";
- const queries=[["restaurants","restaurants","is_active"],["orders","orders",null],["couriers","couriers","is_active"],["menus","menu_items",null]];
- for(const [target,table,filter] of queries){
-  let q=client.from(table).select("*",{count:"exact",head:true});
-  if(filter) q=q.eq(filter,true);
-  const {count,error}=await q; $(target).textContent=error?"—":(count??0);
-  if(error) $("dashMessage").textContent="Bazı özet bilgiler yüklenemedi.";
- }
-}
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault(); $("submit").disabled=true; $("submit").textContent="Kontrol ediliyor…"; say("");
- const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- $("submit").disabled=false; $("submit").textContent="Giriş yap";
- if(error){say("Giriş başarısız. E-posta ve şifrenizi kontrol edin.");return;}
- await showDashboard(data.user);
-});
-$("showForgot").addEventListener("click",()=>{ $("resetEmail").value=$("email").value; $("forgotMessage").textContent=""; show("forgot"); });
-$("backLogin").addEventListener("click",()=>show("login"));
-$("forgotForm").addEventListener("submit",async e=>{
- e.preventDefault(); $("resetButton").disabled=true; $("resetButton").textContent="Gönderiliyor…"; $("forgotMessage").textContent="";
- const {error}=await client.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:REDIRECT_URL});
- $("resetButton").disabled=false; $("resetButton").textContent="Yenileme bağlantısı gönder";
- $("forgotMessage").style.color=error?"#a33":"#287a39";
- $("forgotMessage").textContent=error?"Bağlantı gönderilemedi. E-posta adresini ve yönlendirme ayarlarını kontrol edin.":"Eğer bu e-posta kayıtlıysa şifre yenileme bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
-});
-$("recoveryForm").addEventListener("submit",async e=>{
- e.preventDefault(); const p=$("newPassword").value, c=$("confirmPassword").value;
- if(p.length<8){$("recoveryMessage").textContent="Şifre en az 8 karakter olmalı.";return;}
- if(p!==c){$("recoveryMessage").textContent="Şifreler aynı değil.";return;}
- $("savePassword").disabled=true; $("savePassword").textContent="Kaydediliyor…";
- const {error}=await client.auth.updateUser({password:p});
- $("savePassword").disabled=false; $("savePassword").textContent="Yeni şifreyi kaydet";
- if(error){$("recoveryMessage").textContent="Şifre kaydedilemedi. Yeni bir yenileme bağlantısı iste.";return;}
- $("recoveryMessage").style.color="#287a39"; $("recoveryMessage").textContent="Şifren kaydedildi. Şimdi giriş yapabilirsin.";
- await client.auth.signOut(); $("recoveryForm").reset(); setTimeout(()=>show("login"),1200);
-});
-$("logout").addEventListener("click",async()=>{await client.auth.signOut();show("login");say("Güvenli çıkış yapıldı.");});
-client.auth.onAuthStateChange(async(event,session)=>{
- if(event==="PASSWORD_RECOVERY"){show("recovery");}
- else if(event==="SIGNED_IN" && session && $("recovery").style.display!=="block"){await showDashboard(session.user);}
-});
-client.auth.getSession().then(({data})=>{if(data.session && $("recovery").style.display!=="block") showDashboard(data.session.user);});
-</script>
-</body></html>
+<section id="login" class="panel login"><h2>Yönetici girişi</h2><p class="muted">Yetkili yönetici hesabınızla giriş yapın.</p><form id="loginForm"><label>E-posta</label><input class="field" id="email" type="email" autocomplete="username" required><label>Şifre</label><input class="field" id="password" type="password" autocomplete="current-password" required><button id="loginBtn" style="width:100%">Giriş yap</button></form><button id="forgot" style="width:100%;background:#eee;margin-top:8px">Şifremi unuttum</button><div id="loginMsg" class="msg"></div></section>
+<section id="app" class="hidden">
+<div class="stats"><div class="stat"><b id="sRestaurants">—</b><span>Aktif restoran</span></div><div class="stat"><b id="sOrders">—</b><span>Toplam sipariş</span></div><div class="stat"><b id="sCouriers">—</b><span>Aktif kurye</span></div><div class="stat"><b id="sMenus">—</b><span>Aktif menü ürünü</span></div></div>
+<nav class="tabs"><button data-tab="orders" class="active">Siparişler</button><button data-tab="restaurants">Restoranlar</button><button data-tab="menu">Menüler</button><button data-tab="couriers">Kuryeler</button><button data-tab="staff">Personel hesabı</button></nav>
+<section id="orders" class="panel tab"><div class="row"><div><h2>Sipariş yönetimi</h2><p class="muted">Siparişleri görüntüle ve kurye ata.</p></div><button id="refreshOrders" style="flex:0 0 auto">Yenile</button></div><div id="orderList" class="tablewrap"></div></section>
+<section id="restaurants" class="panel tab hidden"><h2>Restoranlar</h2><form id="restaurantForm"><div class="grid"><div><label>Restoran adı</label><input class="field" id="rName" required maxlength="120"></div><div><label>Telefon</label><input class="field" id="rPhone" maxlength="30"></div><div><label>Adres</label><input class="field" id="rAddress" maxlength="300"></div><div><label>Komisyon (%)</label><input class="field" id="rCommission" type="number" min="0" max="100" step=".1" value="36" required></div></div><button>Restoran ekle</button></form><div id="restaurantList" class="list" style="margin-top:16px"></div></section>
+<section id="menu" class="panel tab hidden"><h2>Menü yönetimi</h2><form id="menuForm"><label>Restoran</label><select class="field" id="mRestaurant" required></select><div class="grid"><div><label>Ürün adı</label><input class="field" id="mName" required maxlength="120"></div><div><label>Fiyat (TL)</label><input class="field" id="mPrice" type="number" min=".01" step=".01" required></div></div><label>Açıklama</label><input class="field" id="mDescription" maxlength="300"><button>Ürün ekle</button></form><div id="menuList" class="list" style="margin-top:16px"></div></section>
+<section id="couriers" class="panel tab hidden"><h2>Kurye yönetimi</h2><form id="courierForm"><div class="grid"><div><label>Kurye adı soyadı</label><input class="field" id="cName" required maxlength="120"></div><div><label>Telefon</label><input class="field" id="cPhone" maxlength="30"></div></div><button>Kurye ekle</button></form><div id="courierList" class="list" style="margin-top:16px"></div></section>
+<section id="staff" class="panel tab hidden"><h2>Personel hesabı oluştur</h2><p class="muted">Hesap oluşturulduğunda giriş bilgilerini ilgili restoran veya kuryeye güvenli şekilde ilet.</p><form id="staffForm"><div class="grid"><div><label>Görev</label><select class="field" id="staffRole"><option value="restaurant">Restoran personeli</option><option value="courier">Kurye</option></select></div><div><label>Bağlanacak kayıt</label><select class="field" id="staffEntity" required></select></div><div><label>E-posta</label><input class="field" id="staffEmail" type="email" required></div><div><label>Geçici şifre (en az 12 karakter)</label><input class="field" id="staffPassword" type="password" minlength="12" required></div></div><button>Personel hesabı oluştur</button></form><div id="staffMsg" class="msg"></div></section>
+<div id="globalMsg" class="msg"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+const $=id=>document.getElementById(id);let restaurants=[],couriers=[],orders=[];
+const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)||0);
+function msg(t,ok=false,id="globalMsg"){const el=$(id);el.textContent=t;el.className="msg"+(ok?" ok":"");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==name));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+async function adminCheck(user){const {data,error}=await db.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();if(error||data?.role!=="admin"){await db.auth.signOut();$("login").classList.remove("hidden");$("app").classList.add("hidden");msg("Bu hesapta yönetici yetkisi bulunamadı.",false,"loginMsg");return false;}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");await loadAll();return true;}
+async function loadAll(){msg("");const [r,o,c,m]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("*").order("created_at",{ascending:false}).limit(150),db.from("couriers").select("*").order("name"),db.from("menu_items").select("*").order("name")]);for(const x of [r,o,c,m])if(x.error){msg("Veriler yüklenirken hata: "+x.error.message);return;}restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];$("sRestaurants").textContent=restaurants.filter(x=>x.is_active).length;$("sOrders").textContent=orders.length;$("sCouriers").textContent=couriers.filter(x=>x.is_active).length;$("sMenus").textContent=(m.data||[]).filter(x=>x.is_available).length;renderRestaurants();renderCouriers();renderMenu(m.data||[]);renderOrders();fillSelects();}
+function renderRestaurants(){$("restaurantList").innerHTML=restaurants.map(r=>'<div class="item"><div><b>'+esc(r.name)+'</b><small>'+esc(r.address||"Adres yok")+' · Komisyon %'+esc(r.commission_rate??36)+' · '+(r.is_active?"Aktif":"Pasif")+'</small></div><button data-r="'+r.id+'" data-active="'+(!r.is_active)+'">'+(r.is_active?"Pasife al":"Aktifleştir")+'</button></div>').join("")||'<p class="muted">Henüz restoran eklenmedi.</p>';document.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("restaurants").update({is_active:b.dataset.active==="true"}).eq("id",b.dataset.r);if(error)msg(error.message);else loadAll();});}
+function renderCouriers(){$("courierList").innerHTML=couriers.map(c=>'<div class="item"><div><b>'+esc(c.name)+'</b><small>'+esc(c.phone||"Telefon yok")+' · '+(c.is_active?"Aktif":"Pasif")+'</small></div><button data-c="'+c.id+'" data-active="'+(!c.is_active)+'">'+(c.is_active?"Pasife al":"Aktifleştir")+'</button></div>').join("")||'<p class="muted">Henüz kurye eklenmedi.</p>';document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("couriers").update({is_active:b.dataset.active==="true"}).eq("id",b.dataset.c);if(error)msg(error.message);else loadAll();});}
+function renderMenu(items){$("menuList").innerHTML=items.map(i=>{const r=restaurants.find(x=>x.id===i.restaurant_id);return '<div class="item"><div><b>'+esc(i.name)+'</b><small>'+esc(r?.name||"Restoran")+' · '+money(i.price)+' · '+(i.is_available?"Satışta":"Pasif")+'</small></div><button data-m="'+i.id+'" data-active="'+(!i.is_available)+'">'+(i.is_available?"Pasife al":"Satışa aç")+'</button></div>';}).join("")||'<p class="muted">Henüz ürün eklenmedi.</p>';document.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("menu_items").update({is_available:b.dataset.active==="true"}).eq("id",b.dataset.m);if(error)msg(error.message);else loadAll();});}
+function fillSelects(){const opts=restaurants.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");$("mRestaurant").innerHTML=opts;$("staffRole").dispatchEvent(new Event("change")); }
+function renderOrders(){const html=orders.map(o=>{const r=restaurants.find(x=>x.id===o.restaurant_id),c=couriers.find(x=>x.id===o.courier_id);return '<tr><td>#'+o.id+'<br><small>'+new Date(o.created_at).toLocaleString("tr-TR")+'</small></td><td><b>'+esc(o.customer_name)+'</b><br>'+esc(o.customer_phone)+'<br>'+esc(o.delivery_address)+'</td><td>'+esc(r?.name||"—")+'<br>'+money(o.total)+'<br>'+esc(o.payment_method)+'</td><td><span class="badge">'+esc(o.status||"new")+'</span><br>'+esc(c?.name||"Kurye atanmadı")+'</td><td><select class="field" data-assign="'+o.id+'"><option value="">Kurye seç</option>'+couriers.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'" '+(x.id===o.courier_id?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select><button data-saveassign="'+o.id+'">Ata</button></td></tr>';}).join("");$("orderList").innerHTML=html?'<table><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Restoran / Tutar</th><th>Durum / Kurye</th><th>Kurye ata</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="muted">Henüz sipariş yok.</p>';document.querySelectorAll("[data-saveassign]").forEach(b=>b.onclick=async()=>{const sel=document.querySelector('[data-assign="'+b.dataset.saveassign+'"]');const id=sel.value?Number(sel.value):null;const {error}=await db.from("orders").update({courier_id:id}).eq("id",b.dataset.saveassign);if(error)msg("Kurye atanamadı: "+error.message);else{msg("Kurye ataması kaydedildi.",true);loadAll();}});}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){msg("Giriş başarısız. E-posta ve şifreyi kontrol edin.",false,"loginMsg");return;}await adminCheck(data.user);};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+$("forgot").onclick=async()=>{const email=$("email").value.trim();if(!email){msg("Önce e-posta adresini yaz.",false,"loginMsg");return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/emin-express-yonetici-giris.html"});msg(error?error.message:"Eğer hesap kayıtlıysa şifre yenileme bağlantısı gönderildi.",!error,"loginMsg");};
+$("restaurantForm").onsubmit=async e=>{e.preventDefault();const row={name:$("rName").value.trim(),phone:$("rPhone").value.trim()||null,address:$("rAddress").value.trim()||null,commission_rate:Number($("rCommission").value),is_active:true};const {error}=await db.from("restaurants").insert(row);if(error)msg(error.message);else{e.target.reset();$("rCommission").value=36;msg("Restoran eklendi.",true);loadAll();}};
+$("menuForm").onsubmit=async e=>{e.preventDefault();const row={restaurant_id:Number($("mRestaurant").value),name:$("mName").value.trim(),description:$("mDescription").value.trim()||null,price:Number($("mPrice").value),is_available:true};const {error}=await db.from("menu_items").insert(row);if(error)msg(error.message);else{e.target.reset();msg("Menü ürünü eklendi.",true);loadAll();}};
+$("courierForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.from("couriers").insert({name:$("cName").value.trim(),phone:$("cPhone").value.trim()||null,is_active:true});if(error)msg(error.message);else{e.target.reset();msg("Kurye eklendi.",true);loadAll();}};
+$("staffRole").onchange=()=>{const isR=$("staffRole").value==="restaurant";const rows=isR?restaurants:couriers;$("staffEntity").innerHTML=rows.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");};
+$("staffForm").onsubmit=async e=>{e.preventDefault();const role=$("staffRole").value,entity=Number($("staffEntity").value);const body={email:$("staffEmail").value.trim(),password:$("staffPassword").value,role};body[role==="restaurant"?"restaurant_id":"courier_id"]=entity;const {data,error}=await db.functions.invoke("admin-create-staff",{body});if(error||data?.error){msg("Hesap oluşturulamadı: "+(data?.error||error?.message||"Bilinmeyen hata"),false,"staffMsg");return;}e.target.reset();msg("Personel hesabı oluşturuldu. Giriş bilgilerini ilgili personele güvenli şekilde ilet.",true,"staffMsg");};
+$("refreshOrders").onclick=loadAll;
+db.auth.getSession().then(({data})=>{if(data.session)adminCheck(data.session.user);});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){ $("app").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");}});
+</script></body></html>
