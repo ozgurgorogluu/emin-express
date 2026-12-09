@@ -25,7 +25,10 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 .account-modal{width:min(100%,620px);padding:0;border-radius:20px}.account-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 22px 17px;border-bottom:1px solid #f0eee9;background:linear-gradient(120deg,#fff8f2,#fff)}.account-heading h2{margin:4px 0 5px;font-size:25px}.account-kicker{font-size:10px;letter-spacing:1.3px;font-weight:900;color:var(--orange)}.account-heading .hint{margin:0}.account-x{border:0;border-radius:50%;width:36px;height:36px;background:#f2f2f2;font-size:23px;line-height:1;color:#555;flex:none}.account-modal #accountSignedOut,.account-modal #accountSignedIn{padding:17px 22px 22px}.account-profile{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #f1e5dc;background:#fffaf6;border-radius:13px;margin-bottom:15px}.account-avatar{width:45px;height:45px;display:grid;place-items:center;border-radius:50%;background:#ffeadc;font-size:22px}.account-profile p{margin:4px 0 0;font-weight:800;overflow-wrap:anywhere}.account-sections{display:grid;grid-template-columns:1fr;gap:10px}.account-card{border:1px solid #eee!important;border-radius:13px!important;padding:15px!important;box-shadow:0 2px 8px #00000005}.account-card-title{display:flex;align-items:center;gap:9px;font-size:15px;margin-bottom:8px}.account-card-title span{font-size:19px}.account-card .hint{line-height:1.5}.account-card .secondary{margin-top:6px}.account-logout{width:100%;margin-top:15px;padding:12px;border:1px solid #f1d5c6;border-radius:10px;background:#fff7f2;color:#b94b12;font-weight:800}.account-quick-nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:10px 0 12px;margin:4px 0 8px;position:sticky;top:0;background:#fff;z-index:4;scrollbar-width:none}.account-quick-nav::-webkit-scrollbar{display:none}.account-quick-nav button,.order-tabs button{flex:0 0 auto;border:1px solid #f0d8ca;background:#fff8f3;color:#9f4516;border-radius:999px;padding:10px 13px;font-size:13px;font-weight:800}.account-quick-nav button:active,.order-tabs button.active{background:#ef6b2e;color:#fff;border-color:#ef6b2e}.account-card[id]{scroll-margin-top:90px}.order-tabs{display:flex;gap:8px;margin:10px 0}.order-tabs button.active{background:#ef6b2e;color:white}.wallet-balance{display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:12px;background:#fff7f1;margin:10px 0}.wallet-balance strong{font-size:21px;color:#b94b12}.wallet-load{display:grid;gap:8px;margin-top:12px}.wallet-load label{font-size:13px;font-weight:700}.wallet-load button:disabled,.wallet-load input:disabled{opacity:.55;cursor:not-allowed}.help-card details{border-top:1px solid #eee;padding:12px 2px}.help-card summary{font-weight:750;cursor:pointer}.help-card details p{margin:10px 0 2px;line-height:1.6}.account-modal .field{background:#fff}.account-modal #authMessage{padding:0 22px}.account-modal>[data-close]{margin:0 22px 20px}@media(min-width:560px){.account-sections{grid-template-columns:1fr 1fr}.account-sections .account-card:first-child{grid-column:1/-1}}@media(max-width:560px){.account-modal{max-height:92vh}.account-heading{padding:18px}.account-modal #accountSignedOut,.account-modal #accountSignedIn{padding:14px 18px 18px}.account-modal .field{font-size:16px}}
 
 
-/* Hesap ana ekranı: yatay kısayollar, cüzdan ve daha fazla */
+
+/* Hesap ayarları ve iletişim izinleri */
+.account-profile{position:relative}.account-profile-copy{flex:1;min-width:0}.account-settings-button{width:42px;height:42px;flex:none;border:1px solid #f0d8ca;border-radius:13px;background:#fff;font-size:22px;color:#444}.settings-label,.settings-group-title{display:block;font-size:14px;font-weight:800;margin:10px 0}.settings-divider{height:1px;background:#eee;margin:18px 0}.settings-consent{display:flex;align-items:flex-start;gap:11px;padding:14px 10px;margin:8px 0;border:1px solid #eee;border-radius:12px;background:#fff;cursor:pointer}.settings-consent input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:#ed6b2d}.settings-consent span{display:flex;flex-direction:column;gap:5px}.settings-consent b{font-size:13px}.settings-consent small{font-size:11px;line-height:1.45;color:#888}.settings-card .primary{width:100%;margin-top:10px}
+\n/* Hesap ana ekranı: yatay kısayollar, cüzdan ve daha fazla */
 .account-main-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 12px}
 .account-main-strip button{min-width:0;min-height:86px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #eee;border-radius:13px;background:#fff;color:#292929;box-shadow:0 3px 12px #00000008}
 .account-main-strip button span{font-size:23px;line-height:1}.account-main-strip button b{font-size:11px;text-align:center;white-space:nowrap}
@@ -123,7 +126,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <label id="authTargetLabel">E-posta adresi</label><input class="field" id="authTarget" type="email" placeholder="ornek@mail.com">
 <button class="primary" id="sendOtp">Doğrulama kodu gönder</button>
 <div id="otpArea" style="display:none"><label>Doğrulama kodu</label><input class="field" id="otpCode" inputmode="numeric" placeholder="Gelen kod"><button class="primary" id="verifyOtp">Giriş yap</button></div></div>
-<div id="accountSignedIn" style="display:none"><div class="account-profile"><div class="account-avatar">👤</div><div><span class="account-kicker">MÜŞTERİ HESABI</span><p id="accountIdentity"></p></div></div><div id="accountHome"><div class="account-home-title">Hesabım</div><div class="account-main-strip" aria-label="Hesap kısayolları">
+<div id="accountSignedIn" style="display:none"><div class="account-profile"><div class="account-avatar">👤</div><div class="account-profile-copy"><span class="account-kicker">MÜŞTERİ HESABI</span><p id="accountIdentity"></p></div><button type="button" id="accountSettingsButton" class="account-settings-button" aria-label="Ayarlar" title="Ayarlar">⚙️</button></div><div id="accountHome"><div class="account-home-title">Hesabım</div><div class="account-main-strip" aria-label="Hesap kısayolları">
 <button type="button" data-account-page="accountOrders"><span>📦</span><b>Siparişlerim</b></button>
 <button type="button" data-account-page="accountFavorites"><span>❤️</span><b>Favori listem</b></button>
 <button type="button" data-account-page="accountAddresses"><span>📍</span><b>Adreslerim</b></button>
@@ -135,6 +138,18 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <button type="button" data-account-page="accountHelp" data-help-topic="terms"><span>📄</span><b>Kullanım Koşulları</b><i>›</i></button>
 <button type="button" data-account-page="accountHelp" data-help-topic="privacy"><span>🔒</span><b>Veri ve Gizlilik Politikası</b><i>›</i></button>
 </div></div><div id="accountPageHeader" style="display:none"><button type="button" id="accountBack" class="secondary">← Hesabıma dön</button><h3 id="accountPageTitle"></h3></div><div class="account-sections">
+<section id="accountSettings" class="category account-card settings-card" style="margin:10px 0;text-align:left">
+<div class="account-card-title"><span>⚙️</span><strong>Ayarlar</strong></div>
+<label class="settings-label" for="accountLanguage">Dil seçeneği</label>
+<select class="field" id="accountLanguage"><option value="tr">Türkçe</option><option value="en">English</option></select>
+<div class="settings-divider"></div>
+<strong class="settings-group-title">Kampanya bildirimleri</strong>
+<p class="hint">İzin verirsen kampanya ve fırsat duyurularını seçtiğin kanaldan alabilirsin. İzin vermediğin kanaldan tanıtım mesajı gönderilmez.</p>
+<label class="settings-consent"><input type="checkbox" id="campaignEmailConsent"><span><b>Kampanyalarla ilgili e-posta al</b><small>E-posta adresine kampanya ve fırsat duyuruları gönderilsin.</small></span></label>
+<label class="settings-consent"><input type="checkbox" id="campaignSmsConsent"><span><b>Kampanyalar için SMS al</b><small>Telefon numarana kampanya ve fırsat SMS'leri gönderilsin.</small></span></label>
+<button type="button" class="primary" id="saveAccountSettings">Ayarları kaydet</button>
+<p id="settingsMessage" class="hint" role="status"></p>
+</section>
 <section id="accountOrders" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>📦</span><strong>Siparişlerim</strong></div><div id="myOrders" class="hint" style="margin-top:8px">Yükleniyor…</div></section>
 <section id="accountAddresses" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>📍</span><strong>Adreslerim</strong></div><div id="myAddresses" style="margin-top:8px"></div>
 <form id="addressForm"><input class="field" id="addressTitle" placeholder="Adres başlığı (Ev, İş)" required maxlength="40"><input class="field" id="addressRecipient" placeholder="Teslim alacak kişi" required maxlength="100"><input class="field" id="addressPhone" placeholder="Telefon" required maxlength="30"><textarea class="field" id="addressText" placeholder="Açık adres" required minlength="8" maxlength="500"></textarea><button class="primary" type="submit">Adresi kaydet</button></form></section>
@@ -170,7 +185,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  function authMsg(t){authMessage.textContent=t||"";}
  // Hesap ana menüsü ve bağımsız alt sayfalar
  function openAccountPage(id){
-  const pages={accountOrders:"Siparişlerim",accountFavorites:"Favori listem",accountAddresses:"Adreslerim",accountWallet:"Cüzdanım",accountHelp:"Yardım Merkezi"};
+  const pages={accountOrders:"Siparişlerim",accountFavorites:"Favori listem",accountAddresses:"Adreslerim",accountWallet:"Cüzdanım",accountHelp:"Yardım Merkezi",accountSettings:"Ayarlar"};
   const home=$("accountHome"),head=$("accountPageHeader");
   if(!pages[id])return;
   $("accountSignedIn").querySelectorAll(".account-sections .account-card").forEach(card=>card.classList.toggle("account-page-active",card.id===id));
@@ -184,7 +199,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   $("accountHome").style.display="block";$("accountPageHeader").style.display="none";
  }
  $("accountHome").addEventListener("click",e=>{const btn=e.target.closest("[data-account-page]");if(btn)openAccountPage(btn.dataset.accountPage);});
- $("accountBack").addEventListener("click",showAccountHome);
+ $("accountBack").addEventListener("click",showAccountHome);\n $("accountSettingsButton").addEventListener("click",()=>openAccountPage("accountSettings"));
  $("accountSignedIn").addEventListener("click",e=>{
   const filter=e.target.closest("[data-order-filter]");
   if(!filter)return;
@@ -193,8 +208,30 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   activeBox.style.display=showPast?"none":"block";pastBox.style.display=showPast?"block":"none";
   $("accountSignedIn").querySelectorAll("[data-order-filter]").forEach(b=>b.classList.toggle("active",b===filter));
  });
- function refreshAccount(user){if(user)showAccountHome();$("accountSignedOut").style.display=user?"none":"block";$("accountSignedIn").style.display=user?"block":"none";$("accountIdentity").textContent=user?(user.email||user.phone||"Hesabınız"):"";}
+ function refreshAccount(user){if(user)showAccountHome();$("accountSignedOut").style.display=user?"none":"block";$("accountSignedIn").style.display=user?"block":"none";$("accountIdentity").textContent=user?(user.email||user.phone||"Hesabınız"):"";if(user)loadAccountSettings(user);}
 
+ function loadAccountSettings(user){
+  const prefs=user.user_metadata||{};
+  $("accountLanguage").value=prefs.ee_language||"tr";
+  $("campaignEmailConsent").checked=prefs.ee_campaign_email_consent===true;
+  $("campaignSmsConsent").checked=prefs.ee_campaign_sms_consent===true;
+  $("settingsMessage").textContent="";
+ }
+ $("saveAccountSettings").addEventListener("click",async()=>{
+  const btn=$("saveAccountSettings");btn.disabled=true;$("settingsMessage").textContent="Ayarlar kaydediliyor…";
+  try{
+   const {data,error}=await db.auth.updateUser({data:{
+    ee_language:$("accountLanguage").value,
+    ee_campaign_email_consent:$("campaignEmailConsent").checked,
+    ee_campaign_sms_consent:$("campaignSmsConsent").checked,
+    ee_campaign_consent_updated_at:new Date().toISOString()
+   }});
+   if(error)throw error;
+   if(data.user)loadAccountSettings(data.user);
+   $("settingsMessage").textContent="Ayarların kaydedildi. Kampanya duyuruları yalnızca izin verdiğin kanallardan gönderilebilir.";
+  }catch(err){$("settingsMessage").textContent="Ayarlar kaydedilemedi. Lütfen tekrar dene.";}
+  finally{btn.disabled=false;}
+ });
  async function currentUser(){const {data}=await db.auth.getUser();return data.user||null;}
  async function loadAccountData(){
   const user=await currentUser();if(!user)return;
