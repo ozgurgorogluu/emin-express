@@ -48,7 +48,6 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 
 <nav class="mobile-bottom-nav" aria-label="Ana gezinme">
  <button type="button" id="navFood" class="active"><span class="nav-icon">🍽️</span><span>Yemek</span></button>
- <button type="button" id="navMarkets"><span class="nav-icon">🏪</span><span>Marketler</span></button>
  <button type="button" id="navSearch"><span class="nav-icon">⌕</span><span>Arama</span></button>
  <button type="button" id="navBaskets"><span class="nav-icon">🛍️</span><span class="mobile-bottom-bottom-badge" id="navCartCount" style="display:none">0</span><span>Sepetler</span></button>
  <button type="button" id="navAccount"><span class="nav-icon">♙</span><span>Hesabım</span></button>
@@ -137,9 +136,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  db.auth.onAuthStateChange((_event,session)=>refreshAccount(session?.user||null));
  
  function setNavActive(id){document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.classList.toggle("active",b.id===id));}
- $("navFood").onclick=()=>{setNavActive("navFood");window.scrollTo({top:0,behavior:"smooth"});};
- $("navMarkets").onclick=()=>{setNavActive("navMarkets");authMsg("Marketler bölümü için market işletmelerinin sisteme eklenmesi gerekiyor. Bu bölüm hazır olduğunda burada listelenecek.");show("accountOverlay");};
- $("navSearch").onclick=()=>{setNavActive("navSearch");$("search").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("search").focus(),350);};
+ $("navFood").onclick=()=>{setNavActive("navFood");hide("accountOverlay");hide("cartOverlay");hide("orderOverlay");hide("successOverlay");hide("restaurantOverlay");$("restaurants").scrollIntoView({behavior:"smooth",block:"start"});};
+ $("navSearch").onclick=()=>{setNavActive("navSearch");hide("accountOverlay");hide("cartOverlay");hide("orderOverlay");hide("successOverlay");hide("restaurantOverlay");window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>{$("search").focus();$("search").click();},450);};
  $("navBaskets").onclick=()=>{setNavActive("navBaskets");renderCart();show("cartOverlay");};
  $("navAccount").onclick=async()=>{setNavActive("navAccount");authMsg("");await refreshSession();show("accountOverlay");};
  
