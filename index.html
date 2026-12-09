@@ -146,6 +146,26 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  const {data:items,error:iErr}=await db.from("menu_items").select("id,restaurant_id,name,description,price,category").eq("is_available",true).order("name");if(iErr){message("Menüler yüklenemedi. Lütfen sayfayı yenileyin.");return;}catalog=restaurants.map(r=>({...r,items:(items||[]).filter(i=>i.restaurant_id===r.id)})).filter(r=>r.items.length);renderCatalog();}
  const authMethod=$("authMethod"),authTarget=$("authTarget"),authMessage=$("authMessage");
  function authMsg(t){authMessage.textContent=t||"";}
+ // Hesap içi kısayollar: ilgili bölüme hesap penceresinin içinde kaydır.
+ $("accountSignedIn").addEventListener("click",e=>{
+  const jump=e.target.closest("[data-account-jump]");
+  if(jump){
+   const target=$(jump.dataset.accountJump);
+   if(!target)return;
+   document.querySelectorAll("[data-account-jump]").forEach(b=>b.classList.toggle("active",b===jump));
+   target.scrollIntoView({behavior:"smooth",block:"start"});
+   return;
+  }
+  const filter=e.target.closest("[data-order-filter]");
+  if(filter){
+   const showPast=filter.dataset.orderFilter==="past";
+   const activeBox=$("activeOrders"),pastBox=$("pastOrders");
+   if(!activeBox||!pastBox)return;
+   activeBox.style.display=showPast?"none":"block";
+   pastBox.style.display=showPast?"block":"none";
+   document.querySelectorAll("[data-order-filter]").forEach(b=>b.classList.toggle("active",b===filter));
+  }
+ });
  function refreshAccount(user){$("accountSignedOut").style.display=user?"none":"block";$("accountSignedIn").style.display=user?"block":"none";$("accountIdentity").textContent=user?(user.email||user.phone||"Hesabınız"):"";}
 
  async function currentUser(){const {data}=await db.auth.getUser();return data.user||null;}
