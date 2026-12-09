@@ -351,7 +351,29 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  if(!(addresses||[]).length){const empty=document.createElement("div");empty.className="home-address-option";empty.textContent="Henüz kayıtlı adresiniz yok.";host.append(empty);}
  }
  $("homeAddressTrigger").onclick=()=>{const menu=$("homeAddressMenu");menu.hidden=!menu.hidden;$("homeAddressTrigger").setAttribute("aria-expanded",String(!menu.hidden));};
- $("homeUseCurrentLocation").onclick=()=>{if(!navigator.geolocation){message("Bu cihaz konum bilgisini desteklemiyor.");return;}const btn=$("homeUseCurrentLocation");btn.disabled=true;btn.querySelector("b").textContent="Konum alınıyor…";navigator.geolocation.getCurrentPosition(async pos=>{let address="Konumum ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+")";try{const res=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(pos.coords.latitude)+"&lon="+encodeURIComponent(pos.coords.longitude)+"&zoom=18&addressdetails=1",{headers:{Accept:"application/json"}});if(res.ok){const data=await res.json();if(data.display_name)address=data.display_name;}}catch(e){}saveHomeAddress({kind:"current",title:"Mevcut Konumum",address,latitude:pos.coords.latitude,longitude:pos.coords.longitude});btn.disabled=false;btn.querySelector("b").textContent="Mevcut Konumumu Kullan";},err=>{btn.disabled=false;btn.querySelector("b").textContent="Mevcut Konumumu Kullan";message(err.code===1?"Konum izni verilmedi. Tarayıcı ayarlarından konum iznini açın.":"Konumunuz alınamadı. Tekrar deneyin.");},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
+ $("homeUseCurrentLocation").onclick=()=>{
+  const btn=$("homeUseCurrentLocation"),label=btn.querySelector("b");
+  if(!window.isSecureContext){message("Konum için siteyi HTTPS bağlantısıyla Safari'de açın.");return;}
+  if(!navigator.geolocation){message("Bu tarayıcı konum erişimini desteklemiyor. Siteyi Safari'de açıp tekrar deneyin.");return;}
+  btn.disabled=true;label.textContent="Konumunuz alınıyor…";message("Cihazınızdan konum izni bekleniyor. Ekrana gelen izin isteğini onaylayın.");
+  const reset=()=>{btn.disabled=false;label.textContent="Mevcut Konumumu Kullan";};
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   try{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude;
+    let address="Konumum ("+lat.toFixed(5)+", "+lon.toFixed(5)+")";
+    try{const res=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)+"&zoom=18&addressdetails=1",{headers:{Accept:"application/json"}});if(res.ok){const data=await res.json();if(data.display_name)address=data.display_name;}}catch(e){}
+    saveHomeAddress({kind:"current",title:"Mevcut Konumum",address,latitude:lat,longitude:lon});
+    message("Konumunuz teslimat adresi olarak seçildi.");
+   }catch(e){message("Konum seçilemedi. Sayfayı yenileyip tekrar deneyin.");}
+   finally{reset();}
+  },err=>{
+   reset();
+   if(err.code===1)message("Konum izni reddedildi. iPhone Ayarlar > Gizlilik ve Güvenlik > Konum Servisleri bölümünden Safari web sitelerine izin verin; siteyi Safari'de açıp yeniden deneyin.");
+   else if(err.code===2)message("Cihaz konumu belirleyemedi. Konum Servisleri'ni açıp tekrar deneyin.");
+   else if(err.code===3)message("Konum isteği zaman aşımına uğradı. Açık alanda tekrar deneyin.");
+   else message("Konum alınamadı. Siteyi Safari'de açıp tekrar deneyin.");
+  },{enableHighAccuracy:false,timeout:20000,maximumAge:30000});
+ };
  $("homeAddNewAddress").onclick=async()=>{const user=await currentUser();$("homeAddressMenu").hidden=true;if(!user){authMsg("Yeni adres eklemek için önce giriş yapın.");show("accountOverlay");return;}await refreshSession();show("accountOverlay");openAccountPage("accountAddresses");$("addNewAddress").click();};
  document.addEventListener("click",e=>{if(!e.target.closest(".home-delivery")){$("homeAddressMenu").hidden=true;$("homeAddressTrigger").setAttribute("aria-expanded","false");}});
 
