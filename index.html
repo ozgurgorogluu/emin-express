@@ -29,6 +29,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 /* Hesap ayarları ve iletişim izinleri */
 .account-profile{position:relative}.account-profile-copy{flex:1;min-width:0}.account-settings-button{width:42px;height:42px;flex:none;border:1px solid #f0d8ca;border-radius:13px;background:#fff;font-size:22px;color:#444}.settings-label,.settings-group-title{display:block;font-size:14px;font-weight:800;margin:10px 0}.settings-divider{height:1px;background:#eee;margin:18px 0}.settings-consent{display:flex;align-items:flex-start;gap:11px;padding:14px 10px;margin:8px 0;border:1px solid #eee;border-radius:12px;background:#fff;cursor:pointer}.settings-consent input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:#ed6b2d}.settings-consent span{display:flex;flex-direction:column;gap:5px}.settings-consent b{font-size:13px}.settings-consent small{font-size:11px;line-height:1.45;color:#888}.settings-card .primary{width:100%;margin-top:10px}
 \n/* Hesap ana ekranı: yatay kısayollar, cüzdan ve daha fazla */
+.favorite-restaurant-card{position:relative;display:flex;align-items:center;gap:12px;padding:9px;margin:9px 0;border:1px solid #eee;border-radius:13px;background:#fff;cursor:pointer;box-shadow:0 2px 8px #00000008}.favorite-restaurant-card:active{background:#fff8f3}.favorite-restaurant-photo{width:92px;height:82px;flex:none;object-fit:cover;border-radius:10px;background:#f2f2f2}.favorite-restaurant-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}.favorite-restaurant-info strong{font-size:14px;color:#292929}.favorite-restaurant-info small{font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favorite-open-label{font-size:12px;font-weight:800;color:#e85d18}.favorite-remove{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#fff0e7;color:#d6530d;font-size:20px}.favorite-remove:disabled{opacity:.5}
 .account-main-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:14px 0 12px}
 .account-main-strip button{width:100%;min-width:0;min-height:86px;padding:10px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #eee;border-radius:13px;background:#fff;color:#292929;box-shadow:0 3px 12px #00000008}
 .account-main-strip button span{font-size:23px;line-height:1}.account-main-strip button b{font-size:11px;text-align:center;white-space:nowrap}
@@ -254,11 +255,32 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   if(ae){$("myAddresses").textContent="Adresler yüklenemedi. SQL kurulumunu kontrol edin.";}
   else if(!addresses?.length){$("myAddresses").textContent="Henüz kayıtlı adresiniz yok.";}
   else addresses.forEach(a=>{const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #eee";const b=document.createElement("b");b.textContent=a.title+(a.is_default?" · Varsayılan":"");const p=document.createElement("p");p.className="hint";p.textContent=a.recipient_name+" · "+a.phone+" · "+a.address;const del=document.createElement("button");del.className="secondary";del.textContent="Sil";del.onclick=()=>deleteAddress(a.id);row.append(b,p,del);$("myAddresses").append(row);});
-  const {data:favs,error:fe}=await db.from("customer_favorites").select("restaurant_id,restaurants(name)").eq("user_id",user.id);
-  $("myFavorites").innerHTML="";
-  if(fe){$("myFavorites").textContent="Favoriler yüklenemedi. SQL kurulumunu kontrol edin.";}
-  else if(!favs?.length){$("myFavorites").textContent="Henüz favori restoranınız yok. Bir restoran menüsünden favoriye ekleyebilirsiniz.";}
-  else favs.forEach(f=>{const row=document.createElement("div");row.style.cssText="padding:7px 0";row.textContent=(f.restaurants?.name||"Restoran")+" ";const del=document.createElement("button");del.className="secondary";del.textContent="Kaldır";del.onclick=async()=>{const {error}=await db.from("customer_favorites").delete().eq("restaurant_id",f.restaurant_id).eq("user_id",user.id);if(error)authMsg(error.message);else loadAccountData();};row.append(del);$("myFavorites").append(row);});
+  const {data:favs,error:fe}=await db.from("customer_favorites").select("restaurant_id,restaurants(id,name,address,is_campaign)").eq("user_id",user.id);
+  const favHost=$("myFavorites");favHost.innerHTML="";
+  if(fe){favHost.textContent="Favoriler yüklenemedi. Lütfen tekrar deneyin.";}
+  else if(!favs?.length){favHost.textContent="Henüz favori restoranınız yok. Bir restoran menüsünden favoriye ekleyebilirsiniz.";}
+  else{
+   const ids=favs.map(f=>f.restaurant_id);
+   const {data:favItems,error:fi}=await db.from("menu_items").select("id,restaurant_id,name,description,price,category").in("restaurant_id",ids).eq("is_available",true).order("name");
+   if(fi){favHost.textContent="Favori restoran menüleri şu anda yüklenemedi.";}
+   else favs.forEach((f,index)=>{
+    const base=f.restaurants||catalog.find(x=>x.id===f.restaurant_id)||{id:f.restaurant_id,name:"Restoran",address:""};
+    const restaurant={...base,items:(favItems||[]).filter(item=>item.restaurant_id===f.restaurant_id)};
+    const card=document.createElement("article");card.className="favorite-restaurant-card";card.setAttribute("role","button");card.tabIndex=0;card.setAttribute("aria-label",restaurant.name+" restoranını aç");
+    const img=document.createElement("img");img.className="favorite-restaurant-photo";img.src=restaurantPhoto(restaurant,index);img.alt=restaurant.name;img.loading="lazy";
+    const info=document.createElement("div");info.className="favorite-restaurant-info";
+    const name=document.createElement("strong");name.textContent=restaurant.name;
+    const address=document.createElement("small");address.textContent=restaurant.address||"Eminönü";
+    const open=document.createElement("span");open.className="favorite-open-label";open.textContent="Menüyü görüntüle →";
+    info.append(name,address,open);
+    const del=document.createElement("button");del.type="button";del.className="favorite-remove";del.textContent="♡";del.title="Favorilerden kaldır";del.setAttribute("aria-label",restaurant.name+" favorilerden kaldır");
+    del.onclick=async e=>{e.stopPropagation();del.disabled=true;const {error}=await db.from("customer_favorites").delete().eq("restaurant_id",f.restaurant_id).eq("user_id",user.id);if(error){authMsg("Favori kaldırılamadı. Tekrar deneyin.");del.disabled=false;}else loadAccountData();};
+    const catalogIndex=catalog.findIndex(x=>x.id===restaurant.id);
+    const openCard=()=>openRestaurant(restaurant,catalogIndex>=0?catalogIndex:index);
+    card.addEventListener("click",openCard);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard();}});
+    card.append(img,info,del);favHost.append(card);
+   });
+  }
  }
  async function toggleFavorite(restaurantId,button){const user=await currentUser();if(!user){authMsg("Favori eklemek için önce hesabınıza giriş yapın.");show("accountOverlay");return;}const {data}=await db.from("customer_favorites").select("id").eq("user_id",user.id).eq("restaurant_id",restaurantId).maybeSingle();if(data){const {error}=await db.from("customer_favorites").delete().eq("id",data.id);if(error)authMsg(error.message);else{button.textContent="♡ Favoriye ekle";authMsg("Favorilerden çıkarıldı.");}}else{const {error}=await db.from("customer_favorites").insert({user_id:user.id,restaurant_id:restaurantId});if(error)authMsg(error.message);else{button.textContent="♥ Favorilerde";authMsg("Favorilere eklendi.");}}}
  async function deleteAddress(id){const user=await currentUser();if(!user)return;const {error}=await db.from("customer_addresses").delete().eq("id",id).eq("user_id",user.id);if(error)authMsg(error.message);else loadAccountData();}
