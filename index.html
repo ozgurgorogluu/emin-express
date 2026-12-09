@@ -199,7 +199,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   $("accountHome").style.display="block";$("accountPageHeader").style.display="none";
  }
  $("accountHome").addEventListener("click",e=>{const btn=e.target.closest("[data-account-page]");if(btn)openAccountPage(btn.dataset.accountPage);});
- $("accountBack").addEventListener("click",showAccountHome);\n $("accountSettingsButton").addEventListener("click",()=>openAccountPage("accountSettings"));
+ $("accountBack").addEventListener("click",showAccountHome);
+ $("accountSettingsButton").addEventListener("click",()=>openAccountPage("accountSettings"));
  $("accountSignedIn").addEventListener("click",e=>{
   const filter=e.target.closest("[data-order-filter]");
   if(!filter)return;
