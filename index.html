@@ -105,7 +105,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  <button type="button" id="navFood" class="active"><span class="nav-icon">🍽️</span><span>Yemek</span></button>
  <button type="button" id="navCampaigns"><span class="nav-icon">🔥</span><span>Kampanyalar</span></button>
  <button type="button" id="navSearch"><span class="nav-icon">⌕</span><span>Arama</span></button>
- <button type="button" id="navBaskets"><span class="nav-icon">🛍️</span><span class="mobile-bottom-bottom-badge" id="navCartCount" style="display:none">0</span><span>Sepetler</span></button>
+ <button type="button" id="navBaskets"><span class="nav-icon">🛍️</span><span class="mobile-bottom-bottom-badge" id="navCartCount" style="display:none">0</span><span>Sepetim</span></button>
  <button type="button" id="navAccount"><span class="nav-icon">♙</span><span>Hesabım</span></button>
 </nav>
 
@@ -297,7 +297,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  $("navFood").onclick=()=>{catalogMode="all";$("search").value="";renderCatalog();setNavActive("navFood");["accountOverlay","cartOverlay","orderOverlay","successOverlay","restaurantOverlay"].forEach(hide);$("restaurants").scrollIntoView({behavior:"smooth",block:"start"});};
  $("navCampaigns").onclick=()=>{catalogMode="campaigns";$("search").value="";renderCatalog();setNavActive("navCampaigns");hide("accountOverlay");hide("cartOverlay");hide("orderOverlay");hide("successOverlay");hide("restaurantOverlay");$("restaurants").scrollIntoView({behavior:"smooth",block:"start"});};
  $("navSearch").onclick=()=>{catalogMode="all";renderCatalog();setNavActive("navSearch");hide("accountOverlay");hide("cartOverlay");hide("orderOverlay");hide("successOverlay");hide("restaurantOverlay");window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("search").focus(),450);};
- $("navBaskets").onclick=()=>{setNavActive("navBaskets");renderCart();show("cartOverlay");};
+ $("navBaskets").onclick=()=>{setNavActive("navBaskets");["accountOverlay","orderOverlay","successOverlay","restaurantOverlay"].forEach(hide);renderCart();show("cartOverlay");};
  $("navAccount").onclick=async()=>{setNavActive("navAccount");authMsg("");await refreshSession();show("accountOverlay");};
  
  $("restaurantSort").addEventListener("change",renderCatalog);$("categoryRail").addEventListener("click",e=>{const btn=e.target.closest("[data-category]");if(!btn)return;selectedCategory=btn.dataset.category;document.querySelectorAll(".category-chip").forEach(x=>x.classList.toggle("active",x===btn));renderCatalog();$("restaurants").scrollIntoView({behavior:"smooth",block:"start"});});$("search").addEventListener("input",renderCatalog);$("searchBtn").addEventListener("click",renderCatalog);$("headerCart").onclick=()=>{renderCart();show("cartOverlay")};$("cart-fab").onclick=()=>{renderCart();show("cartOverlay")};
