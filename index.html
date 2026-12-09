@@ -48,12 +48,12 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 .ee-splash-line{width:min(78vw,330px);height:3px;background:#ffffff24;border-radius:9px;margin:28px 0 17px;position:relative;overflow:hidden}
 .ee-splash-line:after{content:"";position:absolute;inset:0;background:#ff792e;transform:translateX(-100%);animation:eeLoad 2.45s ease forwards}
 .ee-scooter-track{position:relative;width:min(82vw,360px);height:76px;margin-top:18px;overflow:hidden}
-.ee-scooter{position:absolute;left:-65px;top:4px;font-size:53px;filter:drop-shadow(0 5px 8px #0008);animation:eeRide 2.15s cubic-bezier(.35,.05,.25,1) forwards}
-.ee-slogan{font-size:clamp(16px,4.4vw,20px);font-weight:800;letter-spacing:.2px;text-align:center;margin-top:4px}
+.ee-scooter{position:absolute;left:-65px;top:4px;font-size:53px;filter:drop-shadow(0 5px 8px #0008);animation:eeRide 3.35s cubic-bezier(.35,.05,.25,1) forwards}.ee-scooter-icon{display:inline-block;transform:scaleX(-1)}
+.ee-slogan{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(17px,4.6vw,21px);font-weight:850;letter-spacing:.2px;text-align:center;margin-top:4px;line-height:1.25}.ee-slogan span{display:block;opacity:0;animation:eeSloganIn .8s cubic-bezier(.2,.8,.2,1) forwards}.ee-slogan span:first-child{transform:translateY(-28px);animation-delay:.45s}.ee-slogan span:last-child{transform:translateY(28px);animation-delay:.65s}@keyframes eeSloganIn{to{opacity:1;transform:translateY(0)}}
 .ee-sub{font-size:13px;color:#bdbdbd;margin-top:9px;letter-spacing:1.5px}
-@keyframes eeRide{0%{left:-65px;transform:translateY(0) rotate(-4deg)}18%{transform:translateY(-7px) rotate(2deg)}38%{transform:translateY(0) rotate(0)}65%{transform:translateY(-4px)}100%{left:calc(100% + 10px);transform:translateY(0)}}
+@keyframes eeRide{0%{left:-65px;transform:translateY(0) rotate(-4deg)}18%{transform:translateY(-6px) rotate(1deg)}38%{transform:translateY(0) rotate(0)}65%{transform:translateY(-3px)}100%{left:calc(100% + 10px);transform:translateY(0)}}
 @keyframes eeLoad{to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.ee-scooter{animation:none;left:calc(50% - 27px)}.ee-splash-line:after{animation:none;transform:none}#eeSplash{transition:none}}
+@media(prefers-reduced-motion:reduce){.ee-scooter{animation:none;left:calc(50% - 27px)}.ee-slogan span{opacity:1;animation:none;transform:none}.ee-splash-line:after{animation:none;transform:none}#eeSplash{transition:none}}
 
 
 /* Restoran filtreleri */
@@ -68,13 +68,13 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <body>
 <div id="eeSplash" role="status" aria-label="Emin Express açılıyor">
   <div class="ee-splash-logo">EMİN <span>EXPRESS</span></div>
-  <div class="ee-scooter-track"><div class="ee-scooter">🛵</div></div>
-  <div class="ee-slogan">Lezzet kapında, teslimat bizden!</div>
+  <div class="ee-scooter-track"><div class="ee-scooter"><span class="ee-scooter-icon">🛵</span></div></div>
+  <div class="ee-slogan"><span>Lezzet kapında</span><span>Teslimat bizden!</span></div>
   <div class="ee-sub">EMİNÖNÜ · İSTANBUL</div>
   <div class="ee-splash-line"></div>
 </div>
 <script>
-(function(){var splash=document.getElementById("eeSplash");if(!splash)return;window.setTimeout(function(){splash.classList.add("ee-hide");window.setTimeout(function(){splash.remove();},650);},2700);})();
+(function(){var splash=document.getElementById("eeSplash");if(!splash)return;window.setTimeout(function(){splash.classList.add("ee-hide");window.setTimeout(function(){splash.remove();},650);},3900);})();
 </script>
 
 <header><div class="logo">EMİN <span>EXPRESS</span></div><div style="display:flex;gap:8px;align-items:center"><button class="secondary" id="accountBtn">Hesabım</button><button class="pill" id="headerCart">🛒 Sepet <span id="count">0</span></button></div></header>
