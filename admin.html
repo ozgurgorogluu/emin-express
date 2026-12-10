@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emin Express | Yönetici Paneli</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--brand:#f59e0b;--nav:#111827;--green:#15803d;--red:#dc2626;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--brand);color:#201506}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#eef2f7;color:#253047}.danger{background:#fee2e2;color:#991b1b}.shell{min-height:100vh}.top{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}.brand{font-weight:900;letter-spacing:.04em;font-size:19px}.brand span{color:#d97706}.top small{color:var(--muted)}.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 68px)}aside{background:var(--nav);padding:22px 14px;color:#fff}aside .caption{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.12em;padding:0 12px 12px}nav button{width:100%;text-align:left;background:transparent;color:#cbd5e1;margin:3px 0;padding:12px;border-radius:9px}nav button.active,nav button:hover{background:#263244;color:#fff}main{padding:28px;max-width:1500px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.pagehead h1{margin:0;font-size:26px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 18px #18233a08}.statlabel{color:var(--muted);font-size:13px}.stat{font-size:27px;font-weight:850;margin-top:5px}.section{margin-top:20px}.section h2{font-size:17px;margin:0 0 12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select,.formgrid input,.formgrid select,.loginbox input{background:#fff;border:1px solid #dce2eb;border-radius:10px;padding:11px 12px;min-width:0;color:var(--ink)}.toolbar input{flex:1;min-width:180px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:720px}.table th,.table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.table th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}.table td{font-size:14px}.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:750;background:#eef2ff;color:#3730a3}.pill.green{background:#dcfce7;color:#166534}.pill.red{background:#fee2e2;color:#991b1b}.pill.amber{background:#fef3c7;color:#92400e}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formgrid label{display:grid;gap:6px;color:#475569;font-size:13px;font-weight:650}.formgrid .wide{grid-column:1/-1}.formrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.formrow input{flex:1;min-width:150px}.hidden{display:none!important}.notice{padding:12px 14px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;margin:12px 0}.error{color:#b91c1c}.success{color:#15803d}.empty{padding:30px;text-align:center;color:var(--muted)}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#111827,#263244)}.loginbox{width:min(420px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 20px 60px #0004}.loginbox h1{margin:0 0 4px}.loginbox p{color:var(--muted);margin:0 0 20px}.loginbox label{display:grid;gap:7px;margin:13px 0;font-weight:650}.loginbox input{width:100%}.loginbox button{width:100%;margin-top:10px;padding:13px}.loginbrand{font-size:13px;font-weight:900;color:#b45309;letter-spacing:.12em;margin-bottom:18px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.subtle{font-size:12px;color:var(--muted)}@media(max-width:900px){.layout{grid-template-columns:1fr}aside{padding:8px 10px;position:sticky;top:68px;z-index:4}aside .caption{display:none}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}main{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.top{padding:0 14px}.grid{gap:9px}.card{padding:13px}.stat{font-size:22px}.pagehead h1{font-size:22px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+ <form id="loginForm" class="loginbox">
+  <div class="loginbrand">EMİN EXPRESS</div><h1>Yönetici Girişi</h1><p>Bu alan yalnızca yetkili yönetici hesapları içindir.</p>
+  <label>E-posta<input id="email" type="email" autocomplete="username" required placeholder="yonetici@..."></label>
+  <label>Şifre<input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz"></label>
+  <button id="loginBtn" type="submit">Güvenli giriş yap</button><p id="loginMessage" class="subtle" role="status"></p>
+  <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
+ </form>
+</div>
+<div id="appView" class="shell hidden">
+ <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
+ <div class="layout">
+  <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
+   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="couriers">♧ Kuryeler</button><button data-page="links">⇄ Hesap eşleştirme</button>
+  </nav></aside>
+  <main>
+   <section id="page-overview" class="page">
+    <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Emin Express operasyon özeti</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
+    <div class="grid">
+     <div class="card"><div class="statlabel">Toplam sipariş</div><div class="stat" id="statOrders">—</div></div>
+     <div class="card"><div class="statlabel">Yeni / işlem bekleyen</div><div class="stat" id="statNew">—</div></div>
+     <div class="card"><div class="statlabel">Aktif restoran</div><div class="stat" id="statRestaurants">—</div></div>
+     <div class="card"><div class="statlabel">Aktif kurye</div><div class="stat" id="statCouriers">—</div></div>
+    </div>
+    <div class="section card"><h2>Son siparişler</h2><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="notice">Güvenlik: Yönetici yetkisi giriş yapan hesabın veritabanındaki rolünden kontrol edilir. Bu sayfada yönetici anahtarı veya servis rolü anahtarı bulunmaz.</div>
+   </section>
+   <section id="page-orders" class="page hidden">
+    <div class="pagehead"><div><h1>Sipariş Yönetimi</h1><div class="muted">Tüm restoranların siparişlerini görüntüle ve durumlarını takip et.</div></div><button class="secondary" data-refresh="orders">↻ Yenile</button></div>
+    <div class="toolbar"><input id="orderSearch" placeholder="Sipariş no, müşteri veya restoran ara"><select id="orderFilter"><option value="">Tüm durumlar</option><option value="new">Yeni</option><option value="accepted">Onaylandı</option><option value="preparing">Hazırlanıyor</option><option value="ready">Kurye bekliyor</option><option value="picked_up">Kurye aldı</option><option value="delivered">Teslim edildi</option><option value="rejected">Reddedildi</option><option value="cancelled">İptal</option></select></div>
+    <div class="card tablewrap" id="ordersTable"><div class="empty">Yükleniyor…</div></div>
+   </section>
+   <section id="page-restaurants" class="page hidden">
+    <div class="pagehead"><div><h1>Restoran Yönetimi</h1><div class="muted">Restoran ekle, düzenle ve yayına al / kapat.</div></div></div>
+    <div class="card section"><h2 id="restaurantFormTitle">Yeni restoran ekle</h2><form id="restaurantForm" class="formgrid">
+     <input type="hidden" id="restaurantId"><label>Restoran adı<input id="restaurantName" required></label><label>Telefon<input id="restaurantPhone" type="tel"></label><label class="wide">Adres<input id="restaurantAddress"></label><label>Komisyon oranı (%)<input id="restaurantCommission" type="number" min="0" max="100" step=".1" value="36"></label><label class="formrow">Yayında <input id="restaurantActive" type="checkbox" checked style="width:auto"></label>
+     <div class="wide formrow"><button type="submit">Kaydet</button><button type="button" id="restaurantCancel" class="secondary">Formu temizle</button><span id="restaurantMessage" class="subtle"></span></div>
+    </form></div>
+    <div class="section card"><div class="toolbar"><input id="restaurantSearch" placeholder="Restoran ara"></div><div id="restaurantsTable" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+   </section>
+   <section id="page-couriers" class="page hidden">
+    <div class="pagehead"><div><h1>Kurye Yönetimi</h1><div class="muted">Kurye kayıtlarını ve aktiflik durumunu yönet.</div></div></div>
+    <div class="card"><h2>Kurye ekle</h2><form id="courierForm" class="formrow"><input id="courierName" required placeholder="Kurye adı soyadı"><input id="courierPhone" placeholder="Telefon"><button type="submit">Kurye ekle</button></form><p id="courierMessage" class="subtle"></p></div>
+    <div class="section card"><div id="couriersTable" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+   </section>
+   <section id="page-links" class="page hidden">
+    <div class="pagehead"><div><h1>Hesap Eşleştirme</h1><div class="muted">Restoran sahibi veya kurye kullanıcısını ilgili kayda bağla.</div></div></div>
+    <div class="notice">Kullanıcıyı güvenli şekilde eşleştirmek için Supabase Auth kullanıcı UUID'si gerekir. Kullanıcı UUID'sini Supabase panelindeki Authentication → Users bölümünden al. E-posta adresi tek başına yetkilendirme için kullanılmaz.</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+     <div class="card"><h2>Restoran hesabı bağla</h2><form id="restaurantLinkForm" class="formgrid"><label class="wide">Restoran<select id="linkRestaurant" required></select></label><label class="wide">Kullanıcı UUID<input id="restaurantUserId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><div class="wide"><button type="submit">Restoran hesabını bağla</button></div></form><p id="restaurantLinkMessage" class="subtle"></p><div id="restaurantLinks"></div></div>
+     <div class="card"><h2>Kurye hesabı bağla</h2><form id="courierLinkForm" class="formgrid"><label class="wide">Kurye<select id="linkCourier" required></select></label><label class="wide">Kullanıcı UUID<input id="courierUserId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><div class="wide"><button type="submit">Kurye hesabını bağla</button></div></form><p id="courierLinkMessage" class="subtle"></p><div id="courierLinks"></div></div>
+    </div>
+   </section>
+  </main>
+ </div>
+</div>
+<script>
+(function(){
+ const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
+ const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ let currentUser=null,restaurants=[],orders=[],couriers=[];
+ const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
+ const statusNames={new:"Yeni",accepted:"Onaylandı",preparing:"Hazırlanıyor",ready:"Kurye bekliyor",picked_up:"Kurye aldı",delivered:"Teslim edildi",rejected:"Reddedildi",cancelled:"İptal"};
+ const statusClass=s=>["delivered","accepted","picked_up"].includes(s)?"green":["rejected","cancelled"].includes(s)?"red":["new","preparing","ready"].includes(s)?"amber":"";
+ function showMessage(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className=kind||"subtle";}
+ function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="orders")renderOrders();if(name==="restaurants")renderRestaurants();if(name==="couriers")renderCouriers();if(name==="links")loadLinks();}
+ async function requireAdmin(session){
+  if(!session?.user)return false;
+  const {data,error}=await db.from("user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
+  if(error)throw error;
+  if(data?.role!=="admin")return false;
+  currentUser=session.user;$("adminEmail").textContent=session.user.email||"Yönetici";
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
+  await loadAll();return true;
+ }
+ async function checkSession(){
+  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
+  const ok=await requireAdmin(session);
+  if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
+ }
+ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
+ $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
+ $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
+ $("refreshBtn").addEventListener("click",loadAll);
+ document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",loadAll));
+ async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(300),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderOrders();renderRestaurants();renderCouriers();populateSelects();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
+ function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"Restoran")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
+ function renderOverview(){$("statOrders").textContent=orders.length;$("statNew").textContent=orders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(orders,8)+'</tbody></table>';}
+ function renderOrders(){const term=($("orderSearch")?.value||"").toLocaleLowerCase("tr-TR"),filter=$("orderFilter")?.value||"";const list=orders.filter(o=>(!filter||o.status===filter)&&(!term||[o.id,o.customer_name,o.customer_phone,o.restaurants?.name].join(" ").toLocaleLowerCase("tr-TR").includes(term)));$("ordersTable").innerHTML=list.length?'<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody>'+list.map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"—")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><select data-order-status="'+esc(o.id)+'">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table>':'<div class="empty">Bu filtrede sipariş bulunamadı.</div>';}
+ $("orderSearch").addEventListener("input",renderOrders);$("orderFilter").addEventListener("change",renderOrders);
+ $("ordersTable").addEventListener("change",async e=>{const sel=e.target.closest("[data-order-status]");if(!sel)return;const id=Number(sel.dataset.orderStatus),old=orders.find(o=>o.id===id);if(!old)return;const next=sel.value;if(!confirm("#"+id+" siparişinin durumu '"+(statusNames[next]||next)+"' olarak değiştirilsin mi?")){sel.value=old.status;return;}sel.disabled=true;try{const {error}=await db.from("orders").update({status:next}).eq("id",id);if(error)throw error;await loadAll();}catch(err){alert("Sipariş güncellenemedi: "+err.message);sel.value=old.status;}finally{sel.disabled=false;}});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-order-detail]");if(!b)return;const o=orders.find(x=>x.id===Number(b.dataset.orderDetail));if(!o)return;const lines=(o.order_items||[]).map(i=>i.item_name+" × "+i.quantity+" — "+money(i.line_total)).join("\n");alert("Sipariş #"+o.id+"\n"+o.customer_name+" / "+o.customer_phone+"\n"+(o.restaurants?.name||"")+"\n"+o.delivery_address+"\nÖdeme: "+o.payment_method+"\n\n"+lines+"\n\nNot / ret nedeni: "+(o.cancellation_reason||"—"))});
+ function renderRestaurants(){const term=($("restaurantSearch")?.value||"").toLocaleLowerCase("tr-TR");const list=restaurants.filter(r=>r.name.toLocaleLowerCase("tr-TR").includes(term));$("restaurantsTable").innerHTML=list.length?'<table class="table"><thead><tr><th>Restoran</th><th>Telefon</th><th>Komisyon</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+list.map(r=>'<tr><td><b>'+esc(r.name)+'</b><div class="subtle">'+esc(r.address)+'</div></td><td>'+esc(r.phone||"—")+'</td><td>%'+esc(r.commission_rate??36)+'</td><td><span class="pill '+(r.is_active?"green":"red")+'">'+(r.is_active?"Yayında":"Kapalı")+'</span></td><td><div class="actions"><button class="secondary" data-edit-restaurant="'+r.id+'">Düzenle</button><button class="secondary" data-toggle-restaurant="'+r.id+'">'+(r.is_active?"Kapat":"Yayına al")+'</button></div></td></tr>').join("")+'</tbody></table>':'<div class="empty">Restoran bulunamadı.</div>';}
+ $("restaurantSearch").addEventListener("input",renderRestaurants);
+ $("restaurantsTable").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-restaurant]"),toggle=e.target.closest("[data-toggle-restaurant]");if(edit){const r=restaurants.find(x=>x.id===Number(edit.dataset.editRestaurant));if(!r)return;$("restaurantId").value=r.id;$("restaurantName").value=r.name;$("restaurantPhone").value=r.phone||"";$("restaurantAddress").value=r.address||"";$("restaurantCommission").value=r.commission_rate??36;$("restaurantActive").checked=r.is_active;$("restaurantFormTitle").textContent="Restoranı düzenle";window.scrollTo({top:0,behavior:"smooth"});}if(toggle){const r=restaurants.find(x=>x.id===Number(toggle.dataset.toggleRestaurant));if(!r)return;try{const {error}=await db.from("restaurants").update({is_active:!r.is_active}).eq("id",r.id);if(error)throw error;await loadAll();}catch(err){alert("Restoran durumu değiştirilemedi: "+err.message);}}});
+ $("restaurantForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("restaurantId").value;const payload={name:$("restaurantName").value.trim(),phone:$("restaurantPhone").value.trim()||null,address:$("restaurantAddress").value.trim()||null,commission_rate:Number($("restaurantCommission").value),is_active:$("restaurantActive").checked};try{const q=id?db.from("restaurants").update(payload).eq("id",id):db.from("restaurants").insert(payload);const {error}=await q;if(error)throw error;showMessage("restaurantMessage","Restoran kaydedildi.","success");resetRestaurantForm();await loadAll();}catch(err){showMessage("restaurantMessage",err.message,"error");}});
+ function resetRestaurantForm(){$("restaurantForm").reset();$("restaurantId").value="";$("restaurantCommission").value=36;$("restaurantActive").checked=true;$("restaurantFormTitle").textContent="Yeni restoran ekle";}
+ $("restaurantCancel").addEventListener("click",resetRestaurantForm);
+ function renderCouriers(){$("couriersTable").innerHTML=couriers.length?'<table class="table"><thead><tr><th>Kurye</th><th>Telefon</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+couriers.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||"—")+'</td><td><span class="pill '+(c.is_active?"green":"red")+'">'+(c.is_active?"Aktif":"Pasif")+'</span></td><td><button class="secondary" data-toggle-courier="'+c.id+'">'+(c.is_active?"Pasife al":"Aktifleştir")+'</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz kurye eklenmemiş.</div>';}
+ $("couriersTable").addEventListener("click",async e=>{const b=e.target.closest("[data-toggle-courier]");if(!b)return;const c=couriers.find(x=>x.id===Number(b.dataset.toggleCourier));try{const {error}=await db.from("couriers").update({is_active:!c.is_active}).eq("id",c.id);if(error)throw error;await loadAll();}catch(err){alert(err.message);}});
+ $("courierForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("couriers").insert({name:$("courierName").value.trim(),phone:$("courierPhone").value.trim()||null});if(error)throw error;$("courierForm").reset();showMessage("courierMessage","Kurye eklendi.","success");await loadAll();}catch(err){showMessage("courierMessage",err.message,"error");}});
+ function populateSelects(){$("linkRestaurant").innerHTML=restaurants.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");$("linkCourier").innerHTML=couriers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");}
+ async function loadLinks(){try{const [rm,cm]=await Promise.all([db.from("restaurant_members").select("id,user_id,restaurant_id,restaurants(name)").order("id",{ascending:false}),db.from("courier_members").select("id,user_id,courier_id,couriers(name)").order("id",{ascending:false})]);if(rm.error)throw rm.error;if(cm.error)throw cm.error;$("restaurantLinks").innerHTML='<h3>Bağlı restoran hesapları</h3>'+(rm.data||[]).map(x=>'<p class="subtle">'+esc(x.restaurants?.name||x.restaurant_id)+' · '+esc(x.user_id)+' <button class="danger" data-unlink-r="'+x.id+'">Kaldır</button></p>').join("")||'<p class="subtle">Henüz eşleştirme yok.</p>';$("courierLinks").innerHTML='<h3>Bağlı kurye hesapları</h3>'+(cm.data||[]).map(x=>'<p class="subtle">'+esc(x.couriers?.name||x.courier_id)+' · '+esc(x.user_id)+' <button class="danger" data-unlink-c="'+x.id+'">Kaldır</button></p>').join("")||'<p class="subtle">Henüz eşleştirme yok.</p>';}catch(err){console.error(err);}}
+ $("restaurantLinkForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("restaurant_members").insert({restaurant_id:Number($("linkRestaurant").value),user_id:$("restaurantUserId").value.trim()});if(error)throw error;showMessage("restaurantLinkMessage","Restoran hesabı bağlandı.","success");$("restaurantUserId").value="";await loadLinks();}catch(err){showMessage("restaurantLinkMessage",err.message,"error");}});
+ $("courierLinkForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("courier_members").insert({courier_id:Number($("linkCourier").value),user_id:$("courierUserId").value.trim()});if(error)throw error;showMessage("courierLinkMessage","Kurye hesabı bağlandı.","success");$("courierUserId").value="";await loadLinks();}catch(err){showMessage("courierLinkMessage",err.message,"error");}});
+ document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
+ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");}});
+ checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
+})();
+</script>
+</body>
+</html>
