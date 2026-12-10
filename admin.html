@@ -19,7 +19,7 @@
 .menu-product-list .table{min-width:650px}
 @media(max-width:560px){.restaurant-cards{grid-template-columns:1fr}.restaurant-card img,.restaurant-placeholder{width:68px;height:68px}}.formgrid .wide{grid-column:1/-1}.formrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.formrow input{flex:1;min-width:150px}.hidden{display:none!important}.notice{padding:12px 14px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;margin:12px 0}.error{color:#b91c1c}.success{color:#15803d}.empty{padding:30px;text-align:center;color:var(--muted)}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#111827,#263244)}.linkbtn{display:block;width:100%;margin-top:10px;background:transparent;color:#d66a16;border:0;padding:8px;text-decoration:underline;font:inherit;cursor:pointer}
  .loginbox{width:min(420px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 20px 60px #0004}.loginbox h1{margin:0 0 4px}.loginbox p{color:var(--muted);margin:0 0 20px}.loginbox label{display:grid;gap:7px;margin:13px 0;font-weight:650}.loginbox input{width:100%}.loginbox button{width:100%;margin-top:10px;padding:13px}.loginbrand{font-size:13px;font-weight:900;color:#b45309;letter-spacing:.12em;margin-bottom:18px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.subtle{font-size:12px;color:var(--muted)}@media(max-width:900px){.layout{grid-template-columns:1fr}aside{padding:8px 10px;position:sticky;top:68px;z-index:4}aside .caption{display:none}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}main{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.top{padding:0 14px}.grid{gap:9px}.card{padding:13px}.stat{font-size:22px}.pagehead h1{font-size:22px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
-.menu-category-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}.menu-category-tab{flex:0 0 auto;border:1px solid var(--border,#ddd);border-radius:999px;padding:9px 15px;background:var(--card,#fff);color:var(--text,inherit);font-weight:800;cursor:pointer}.menu-category-tab.active{background:#d66a16;color:#fff;border-color:#d66a16}.menu-category-tab small{opacity:.85;margin-left:5px;font-weight:700}</style>
+.category-order-list{display:grid;gap:8px;margin-top:14px}.category-order-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}.category-order-row strong{flex:1}.category-order-row .order-actions{display:flex;gap:6px}.category-order-row button{padding:6px 10px}.menu-category-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}.menu-category-tab{flex:0 0 auto;border:1px solid var(--border,#ddd);border-radius:999px;padding:9px 15px;background:var(--card,#fff);color:var(--text,inherit);font-weight:800;cursor:pointer}.menu-category-tab.active{background:#d66a16;color:#fff;border-color:#d66a16}.menu-category-tab small{opacity:.85;margin-left:5px;font-weight:700}</style>
 </head>
 <body>
 <div id="loginView" class="login">
@@ -66,6 +66,7 @@
    <section id="page-restaurants" class="page hidden">
      <div id="restaurantListView">
       <div class="pagehead"><div><h1>Restoranlar</h1><div class="muted">Bir restoran seçerek kendi menüsüne gir ve yemeklerini yönet.</div></div></div>
+      <div class="card section category-order-card"><h2>Müşteri paneli kategori sıralaması</h2><div class="muted">Buradaki sırayı değiştirince müşteri uygulamasındaki kategori görsellerinin sırası da değişir. “Tümü” kategorisi sabit olarak ilk sırada kalır.</div><div id="customerCategoryOrderList" class="category-order-list"></div><div class="formrow" style="margin-top:12px"><button type="button" id="saveCategoryOrderBtn">Sıralamayı kaydet</button><span id="categoryOrderMessage" class="subtle"></span></div></div>
       <div class="card section"><h2 id="restaurantFormTitle">Yeni restoran ekle</h2><form id="restaurantForm" class="formgrid">
        <input type="hidden" id="restaurantId"><label>Restoran adı<input id="restaurantName" required></label><label>Telefon<input id="restaurantPhone" type="tel"></label><label class="wide">Adres<input id="restaurantAddress"></label><label class="wide">Restoran açıklaması<textarea id="restaurantDescription" placeholder="Restoranı kısaca tanıtın"></textarea></label><label>Logo fotoğrafı<input id="restaurantLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="restaurantLogoPreview" class="preview hidden" alt="Restoran logosu"></label><label>Kapak fotoğrafı<input id="restaurantCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="restaurantCoverPreview" class="preview hidden" alt="Restoran kapak fotoğrafı"></label><label>Komisyon oranı (%)<input id="restaurantCommission" type="number" min="0" max="100" step=".1" value="36"></label><label class="formrow">Yayında <input id="restaurantActive" type="checkbox" checked style="width:auto"></label>
        <div class="wide formrow"><button type="submit">Restoranı kaydet</button><button type="button" id="restaurantCancel" class="secondary">Formu temizle</button><span id="restaurantMessage" class="subtle"></span></div>
@@ -108,7 +109,7 @@
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[];
+ let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[];\n const customerCategoryDefs=[{key:"main",label:"Ana Yemek"},{key:"sweets",label:"Tatlılar"},{key:"drinks",label:"İçecekler"},{key:"toast",label:"Tost"},{key:"home",label:"Ev Yemekleri"},{key:"kebab",label:"Kebap"},{key:"lahmacun",label:"Lahmacun"}];\n let customerCategoryOrder=customerCategoryDefs.map(x=>x.key);
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
@@ -158,7 +159,7 @@
  $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
  $("refreshBtn").addEventListener("click",loadAll);
  document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",loadAll));
- async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(300),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
+ async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(300),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];await loadCustomerCategoryOrder();renderOverview();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"Restoran")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
  function renderOverview(){$("statOrders").textContent=orders.length;$("statNew").textContent=orders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(orders,8)+'</tbody></table>';}
  function renderOrders(){const term=($("orderSearch")?.value||"").toLocaleLowerCase("tr-TR"),filter=$("orderFilter")?.value||"";const list=orders.filter(o=>(!filter||o.status===filter)&&(!term||[o.id,o.customer_name,o.customer_phone,o.restaurants?.name].join(" ").toLocaleLowerCase("tr-TR").includes(term)));$("ordersTable").innerHTML=list.length?'<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody>'+list.map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"—")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><select data-order-status="'+esc(o.id)+'">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table>':'<div class="empty">Bu filtrede sipariş bulunamadı.</div>';}
@@ -196,6 +197,33 @@
    if(old&&restaurants.some(r=>String(r.id)===old))sel.value=old;
    updateMenuCategoryOptions();
   }
+  async function loadCustomerCategoryOrder(){
+   const {data,error}=await db.from("app_settings").select("settings_value").eq("settings_key","customer_category_order").maybeSingle();
+   if(error){console.warn("Kategori sıralaması okunamadı:",error.message);return;}
+   const saved=data?.settings_value?.order;
+   if(Array.isArray(saved)){const valid=saved.filter(k=>customerCategoryDefs.some(x=>x.key===k));customerCategoryOrder=[...valid,...customerCategoryDefs.map(x=>x.key).filter(k=>!valid.includes(k))];}
+   renderCustomerCategoryOrder();
+  }
+  function renderCustomerCategoryOrder(){
+   const host=$("customerCategoryOrderList");if(!host)return;
+   host.innerHTML=customerCategoryOrder.map((key,index)=>{const item=customerCategoryDefs.find(x=>x.key===key);return '<div class="category-order-row"><strong>'+(index+1)+'. '+esc(item?.label||key)+'</strong><div class="order-actions"><button type="button" class="secondary" data-category-up="'+index+'" '+(index===0?'disabled':'')+' aria-label="Yukarı taşı">↑</button><button type="button" class="secondary" data-category-down="'+index+'" '+(index===customerCategoryOrder.length-1?'disabled':'')+' aria-label="Aşağı taşı">↓</button></div></div>';}).join("");
+  }
+  function moveCustomerCategory(index,delta){
+   const next=index+delta;if(next<0||next>=customerCategoryOrder.length)return;
+   [customerCategoryOrder[index],customerCategoryOrder[next]]=[customerCategoryOrder[next],customerCategoryOrder[index]];
+   renderCustomerCategoryOrder();
+  }
+  $("customerCategoryOrderList").addEventListener("click",e=>{
+   const up=e.target.closest("[data-category-up]"),down=e.target.closest("[data-category-down]");
+   if(up)moveCustomerCategory(Number(up.dataset.categoryUp),-1);
+   if(down)moveCustomerCategory(Number(down.dataset.categoryDown),1);
+  });
+  $("saveCategoryOrderBtn").addEventListener("click",async()=>{
+   const btn=$("saveCategoryOrderBtn"),msg=$("categoryOrderMessage");btn.disabled=true;msg.textContent="Kaydediliyor…";
+   try{const {error}=await db.from("app_settings").update({settings_value:{order:customerCategoryOrder},updated_at:new Date().toISOString()}).eq("settings_key","customer_category_order");if(error)throw error;msg.textContent="Sıralama kaydedildi. Müşteri panelinde yenileyince güncel sıra görünecek.";msg.className="subtle success";}
+   catch(err){msg.textContent="Kaydedilemedi: "+err.message;msg.className="subtle error";}
+   finally{btn.disabled=false;}
+  });
   async function loadMenuItems(){
    const rid=Number($("menuRestaurantSelect").value);if(!rid){$("menuItemsTable").innerHTML='<div class="empty">Önce restoran ekleyin.</div>';return;}
    $("menuItemsTable").innerHTML='<div class="empty">Menü yükleniyor…</div>';
