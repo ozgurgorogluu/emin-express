@@ -116,7 +116,9 @@
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[];\n const customerCategoryDefs=[{key:"main",label:"Ana Yemek"},{key:"sweets",label:"Tatlılar"},{key:"drinks",label:"İçecekler"},{key:"toast",label:"Tost"},{key:"home",label:"Ev Yemekleri"},{key:"kebab",label:"Kebap"},{key:"lahmacun",label:"Lahmacun"}];\n let customerCategoryOrder=customerCategoryDefs.map(x=>x.key);
+ let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[];
+ const customerCategoryDefs=[{key:"main",label:"Ana Yemek"},{key:"sweets",label:"Tatlılar"},{key:"drinks",label:"İçecekler"},{key:"toast",label:"Tost"},{key:"home",label:"Ev Yemekleri"},{key:"kebab",label:"Kebap"},{key:"lahmacun",label:"Lahmacun"}];
+ let customerCategoryOrder=customerCategoryDefs.map(x=>x.key);
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
