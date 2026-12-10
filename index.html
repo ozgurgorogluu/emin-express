@@ -139,6 +139,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <button type="button" data-account-page="accountFavorites"><span>❤️</span><b>Favori listem</b></button>
 <button type="button" data-account-page="accountAddresses"><span>📍</span><b>Adreslerim</b></button>
 </div>
+<button type="button" class="account-wallet-shortcut" data-account-page="accountNotifications"><span class="wallet-shortcut-icon">🔔</span><span class="wallet-shortcut-copy"><b>Bildirimler</b><small>Sipariş güncellemeleri</small></span><strong id="notificationUnreadCount">0 yeni</strong><i>›</i></button>
+<button type="button" id="restaurantPortalShortcut" class="account-wallet-shortcut" data-account-page="accountRestaurantPortal" style="display:none"><span class="wallet-shortcut-icon">🍽️</span><span class="wallet-shortcut-copy"><b>Restoran Siparişleri</b><small>Gelen siparişleri yönet</small></span><strong>Panel</strong><i>›</i></button>
 <button type="button" class="account-wallet-shortcut" data-account-page="accountWallet"><span class="wallet-shortcut-icon">💳</span><span class="wallet-shortcut-copy"><b>Cüzdanım</b><small>Kullanılabilir bakiye</small></span><strong id="walletHomeBalance">0,00 TL</strong><i>›</i></button>
 <div class="account-more-title">Daha Fazla</div>
 <div class="account-more-list">
@@ -158,6 +160,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <button type="button" class="primary" id="saveAccountSettings">Ayarları kaydet</button>
 <p id="settingsMessage" class="hint" role="status"></p>
 </section>
+<section id="accountNotifications" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>🔔</span><strong>Bildirimler</strong></div><div id="myNotifications" class="hint" style="margin-top:8px">Bildirimler yükleniyor…</div></section>
+<section id="accountRestaurantPortal" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>🍽️</span><strong>Restoran Sipariş Paneli</strong></div><p class="hint">Bu panel yalnızca yönetici tarafından hesabına atanmış restoranların siparişlerini gösterir.</p><div id="restaurantOrders" style="margin-top:10px">Restoran erişimi kontrol ediliyor…</div></section>
 <section id="accountOrders" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>📦</span><strong>Siparişlerim</strong></div><div id="myOrders" class="hint" style="margin-top:8px">Yükleniyor…</div></section>
 <section id="accountAddresses" class="category account-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>📍</span><strong>Adreslerim</strong></div><div id="myAddresses" style="margin-top:8px"></div><button type="button" class="primary" id="addNewAddress" style="width:100%;margin:12px 0">＋ Yeni Adres Ekle</button><button type="button" class="primary" id="returnToCheckout" style="display:none;width:100%;margin:10px 0">Siparişe geri dön</button>
 <form id="addressForm" style="display:none"><div class="address-form-heading"><b>Yeni adres bilgileri</b><button type="button" class="secondary" id="cancelAddressForm">Vazgeç</button></div>
@@ -213,14 +217,14 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  function authMsg(t){authMessage.textContent=t||"";}
  // Hesap ana menüsü ve bağımsız alt sayfalar
  function openAccountPage(id){
-  const pages={accountOrders:"Siparişlerim",accountFavorites:"Favori listem",accountAddresses:"Adreslerim",accountWallet:"Cüzdanım",accountHelp:"Yardım Merkezi",accountSettings:"Ayarlar"};
+  const pages={accountOrders:"Siparişlerim",accountFavorites:"Favori listem",accountAddresses:"Adreslerim",accountWallet:"Cüzdanım",accountHelp:"Yardım Merkezi",accountSettings:"Ayarlar",accountNotifications:"Bildirimler",accountRestaurantPortal:"Restoran Sipariş Paneli"};
   const home=$("accountHome"),head=$("accountPageHeader");
   if(!pages[id])return;
   $("accountSignedIn").querySelectorAll(".account-sections .account-card").forEach(card=>card.classList.toggle("account-page-active",card.id===id));
   $("accountHelp").querySelectorAll("details[data-help-section]").forEach(d=>{d.open=false;});
   const topicButton=$("accountHome").querySelector('[data-account-page="'+id+'"][data-help-topic]');
   if(id==="accountHelp"&&topicButton){const detail=$("accountHelp").querySelector('details[data-help-section="'+topicButton.dataset.helpTopic+'"]');if(detail)detail.open=true;}
-  home.style.display="none";head.style.display="block";$("accountPageTitle").textContent=topicButton?({help:"Yardım Merkezi",terms:"Kullanım Koşulları",privacy:"Veri ve Gizlilik Politikası"}[topicButton.dataset.helpTopic]):pages[id];
+  home.style.display="none";head.style.display="block";$("accountPageTitle").textContent=topicButton?({help:"Yardım Merkezi",terms:"Kullanım Koşulları",privacy:"Veri ve Gizlilik Politikası"}[topicButton.dataset.helpTopic]):pages[id];if(id==="accountNotifications")loadNotifications();if(id==="accountRestaurantPortal")loadRestaurantOrders();
  }
  function showAccountHome(){
   $("accountSignedIn").querySelectorAll(".account-sections .account-card").forEach(card=>card.classList.remove("account-page-active"));
@@ -237,7 +241,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   activeBox.style.display=showPast?"none":"block";pastBox.style.display=showPast?"block":"none";
   $("accountSignedIn").querySelectorAll("[data-order-filter]").forEach(b=>b.classList.toggle("active",b===filter));
  });
- function refreshAccount(user){if(user)showAccountHome();$("accountSignedOut").style.display=user?"none":"block";$("accountSignedIn").style.display=user?"block":"none";$("accountIdentity").textContent=user?(user.email||user.phone||"Hesabınız"):"";if(user)loadAccountSettings(user);}
+ function refreshAccount(user){if(user)showAccountHome();$("accountSignedOut").style.display=user?"none":"block";$("accountSignedIn").style.display=user?"block":"none";$("accountIdentity").textContent=user?(user.email||user.phone||"Hesabınız"):"";if(user){loadAccountSettings(user);loadPortalAccess(user);}else{currentPortalRestaurantIds=[];$("restaurantPortalShortcut").style.display="none";$("notificationUnreadCount").textContent="0 yeni";}}
 
  function loadAccountSettings(user){
   const prefs=user.user_metadata||{};
@@ -261,7 +265,66 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   }catch(err){$("settingsMessage").textContent="Ayarlar kaydedilemedi. Lütfen tekrar dene.";}
   finally{btn.disabled=false;}
  });
+ let currentPortalRestaurantIds=[];
  async function currentUser(){const {data}=await db.auth.getUser();return data.user||null;}
+ async function loadPortalAccess(user){
+  currentPortalRestaurantIds=[];
+  const shortcut=$("restaurantPortalShortcut");
+  if(!user){shortcut.style.display="none";return;}
+  const {data,error}=await db.from("restaurant_members").select("restaurant_id").eq("user_id",user.id);
+  if(error){shortcut.style.display="none";return;}
+  currentPortalRestaurantIds=(data||[]).map(x=>x.restaurant_id);
+  shortcut.style.display=currentPortalRestaurantIds.length?"flex":"none";
+  if(currentPortalRestaurantIds.length&&$("accountRestaurantPortal").classList.contains("account-page-active"))await loadRestaurantOrders();
+ }
+ async function loadNotifications(){
+  const host=$("myNotifications");if(!host)return;
+  const user=await currentUser();if(!user){host.textContent="Bildirimleri görmek için giriş yap.";return;}
+  const {data,error}=await db.from("notifications").select("id,title,body,event_key,read_at,created_at,order_id").eq("recipient_user_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error){host.textContent="Bildirimler yüklenemedi. Lütfen tekrar deneyin.";return;}
+  const unread=(data||[]).filter(n=>!n.read_at).length;
+  $("notificationUnreadCount").textContent=unread+" yeni";
+  host.innerHTML="";
+  if(!data?.length){host.textContent="Henüz bildirimin bulunmuyor.";return;}
+  data.forEach(n=>{
+   const row=document.createElement("article");row.style.cssText="padding:12px 0;border-bottom:1px solid #eee";
+   const title=document.createElement("b");title.textContent=n.title;const body=document.createElement("p");body.className="hint";body.style.margin="5px 0";body.textContent=n.body;
+   const meta=document.createElement("small");meta.className="hint";meta.textContent=new Date(n.created_at).toLocaleString("tr-TR");
+   row.append(title,body,meta);
+   if(!n.read_at){const mark=document.createElement("button");mark.type="button";mark.className="secondary";mark.textContent="Okundu olarak işaretle";mark.onclick=async()=>{const {error:updateError}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(!updateError)loadNotifications();};row.append(mark);}
+   host.append(row);
+  });
+ }
+ async function loadRestaurantOrders(){
+  const host=$("restaurantOrders");if(!host)return;
+  if(!currentPortalRestaurantIds.length){host.textContent="Bu hesap için henüz restoran yetkisi tanımlanmamış.";return;}
+  host.textContent="Siparişler yükleniyor…";
+  const {data:orders,error}=await db.from("orders").select("id,customer_name,customer_phone,delivery_address,note,payment_method,status,total,restaurant_id,created_at,cancellation_reason,order_items(item_name,quantity,unit_price,line_total)").in("restaurant_id",currentPortalRestaurantIds).order("created_at",{ascending:false}).limit(50);
+  if(error){host.textContent="Siparişler yüklenemedi. Restoran yetkilerini kontrol edin.";return;}
+  host.innerHTML="";
+  if(!orders?.length){host.textContent="Henüz restoran siparişi bulunmuyor.";return;}
+  const labels={new:"Yeni sipariş",accepted:"Onaylandı",preparing:"Hazırlanıyor",ready:"Kurye bekliyor",picked_up:"Kurye aldı",delivered:"Teslim edildi",rejected:"Reddedildi",cancelled:"İptal edildi"};
+  orders.forEach(o=>{
+   const card=document.createElement("article");card.style.cssText="border:1px solid #eee;border-radius:12px;padding:13px;margin:10px 0;background:#fff";
+   const head=document.createElement("div");head.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center";
+   const id=document.createElement("b");id.textContent="Sipariş #"+o.id;
+   const status=document.createElement("span");status.textContent=labels[o.status]||o.status;status.style.cssText="font-size:12px;font-weight:800;color:#b94b12";
+   head.append(id,status);card.append(head);
+   const info=document.createElement("p");info.className="hint";info.textContent=(o.customer_name||"")+(o.customer_phone?" · "+o.customer_phone:"")+" · "+new Date(o.created_at).toLocaleString("tr-TR");card.append(info);
+   const address=document.createElement("p");address.style.cssText="font-size:13px;margin:6px 0";address.textContent="📍 "+(o.delivery_address||"");card.append(address);
+   const itemList=document.createElement("div");itemList.style.cssText="font-size:13px;border-top:1px solid #f0f0f0;padding-top:7px";
+   (o.order_items||[]).forEach(it=>{const line=document.createElement("div");line.textContent=it.quantity+" × "+it.item_name+" — "+money(it.line_total??it.unit_price*it.quantity);itemList.append(line);});
+   card.append(itemList);
+   if(o.note){const note=document.createElement("p");note.className="hint";note.textContent="Not: "+o.note;card.append(note);}
+   if(o.status==="rejected"&&o.cancellation_reason){const why=document.createElement("p");why.style.cssText="color:#b42318;font-size:13px";why.textContent="Ret nedeni: "+o.cancellation_reason;card.append(why);}
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px";
+   const action=(label,next,color)=>{const b=document.createElement("button");b.type="button";b.className="primary";b.textContent=label;b.style.background=color||"var(--orange)";b.onclick=async()=>{let reason=null;if(next==="rejected"){reason=window.prompt("Siparişi reddetme nedenini yazın:");if(!reason||reason.trim().length<3){if(reason!==null)window.alert("Lütfen en az 3 karakterlik bir neden girin.");return;}}b.disabled=true;const patch={status:next};if(next==="rejected")patch.cancellation_reason=reason.trim();const {error:updateError}=await db.from("orders").update(patch).eq("id",o.id);if(updateError){window.alert(updateError.message||"Sipariş durumu güncellenemedi.");b.disabled=false;return;}await loadRestaurantOrders();};actions.append(b);};
+   if(o.status==="new"){action("✓ Onayla","accepted");action("✕ Reddet","rejected","#b42318");}
+   if(o.status==="accepted")action("Hazırlanıyor","preparing");
+   if(o.status==="preparing")action("Kurye bekliyor","ready");
+   card.append(actions);host.append(card);
+  });
+ }
  async function loadAccountData(){
   const user=await currentUser();if(!user)return;
   $("myOrders").textContent="Siparişler yükleniyor…";
@@ -325,7 +388,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  $("addressDistrict").addEventListener("change",async()=>{const provinceId=$("addressProvince").value,districtId=$("addressDistrict").value;fillAddressSelect($("addressNeighborhood"),[],"Mahalleler yükleniyor…");if(!provinceId||!districtId){$("addressNeighborhood").disabled=true;return;}try{const items=await addressData("/neighborhoods?provinceId="+encodeURIComponent(provinceId)+"&districtId="+encodeURIComponent(districtId)+"&limit=1000");fillAddressSelect($("addressNeighborhood"),items,"Mahalle seçin");}catch(err){fillAddressSelect($("addressNeighborhood"),[],"Mahalleler yüklenemedi");authMsg("Mahalleler yüklenemedi. Tekrar deneyin.");}});
  $("addressForm").addEventListener("submit",async e=>{e.preventDefault();const user=await currentUser();if(!user)return;const btn=e.submitter;const province=$("addressProvince").selectedOptions[0]?.textContent||"",district=$("addressDistrict").selectedOptions[0]?.textContent||"",neighborhood=$("addressNeighborhood").selectedOptions[0]?.textContent||"",street=$("addressStreet").value.trim(),building=$("addressBuildingNo").value.trim(),apartment=$("addressApartmentNo").value.trim(),extra=$("addressText").value.trim();let address;if(editingAddressId&&(!$("addressProvince").value||!$("addressDistrict").value||!$("addressNeighborhood").value)){address=extra;}else{if(!$("addressProvince").value||!$("addressDistrict").value||!$("addressNeighborhood").value||!street){authMsg("Lütfen il, ilçe, mahalle ve cadde/sokak bilgilerini seçip girin.");return;}address=[province,district,neighborhood,street,building?"Bina No: "+building:"",apartment?"Daire No: "+apartment:"",extra].filter(Boolean).join(", ");}btn.disabled=true;const values={title:$("addressTitle").value.trim(),recipient_name:$("addressRecipient").value.trim(),phone:$("addressPhone").value.trim(),address};const result=editingAddressId?await db.from("customer_addresses").update(values).eq("id",editingAddressId).eq("user_id",user.id):await db.from("customer_addresses").insert({...values,user_id:user.id});btn.disabled=false;if(result.error){authMsg(result.error.message);return;}$("addressForm").reset();$("addressTitle").value="Ev";document.querySelectorAll("[data-address-type]").forEach(x=>x.classList.toggle("active",x.dataset.addressType==="Ev"));$("addressForm").style.display="none";$("addNewAddress").style.display="block";editingAddressId=null;btn.textContent="Adresi kaydet";authMsg("Adresiniz kaydedildi.");await loadAccountData();if(returnToCheckoutAfterAddressEdit){$("returnToCheckout").style.display="block";}});
  
- let customerOrderChannel=null;async function refreshSession(){const {data}=await db.auth.getSession();const user=data.session?.user||null;refreshAccount(user);if(customerOrderChannel){await db.removeChannel(customerOrderChannel);customerOrderChannel=null;}if(user){await loadAccountData();customerOrderChannel=db.channel("customer-orders-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"user_id=eq."+user.id},()=>loadAccountData()).subscribe();}}
+ let customerOrderChannel=null;async function refreshSession(){const {data}=await db.auth.getSession();const user=data.session?.user||null;refreshAccount(user);if(customerOrderChannel){await db.removeChannel(customerOrderChannel);customerOrderChannel=null;}if(user){await loadAccountData();await loadPortalAccess(user);customerOrderChannel=db.channel("emin-account-live-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"user_id=eq."+user.id},()=>loadAccountData()).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_user_id=eq."+user.id},()=>{loadNotifications();}).on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{if(currentPortalRestaurantIds.length)loadRestaurantOrders();}).subscribe();}}
  $("accountBtn").onclick=async()=>{authMsg("");await refreshSession();show("accountOverlay");};
  authMethod.onchange=()=>{const p=authMethod.value==="phone";$("authTargetLabel").textContent=p?"Telefon numarası (+905...)":"E-posta adresi";authTarget.type=p?"tel":"email";authTarget.placeholder=p?"+905xxxxxxxxx":"ornek@mail.com";};
  $("sendOtp").onclick=async()=>{const v=authTarget.value.trim(),p=authMethod.value==="phone";if(!v){authMsg("Telefon veya e-posta adresini gir.");return;}if(p&&!/^\+?[1-9]\d{7,14}$/.test(v)){authMsg("Telefonu ülke koduyla gir. Örnek: +905xxxxxxxxx");return;}const btn=$("sendOtp");btn.disabled=true;authMsg("Kod gönderiliyor…");try{const {error}=await db.auth.signInWithOtp(p?{phone:v}:{email:v,options:{shouldCreateUser:true}});if(error)throw error;$("otpArea").style.display="block";authMsg(p?"SMS gönderim isteği verildi; SMS sağlayıcısının etkin olması gerekir.":"E-posta kodu gönderildi. Gelen kutunu ve spam klasörünü kontrol et.");}catch(e){authMsg(e.message||"Kod gönderilemedi.");}finally{btn.disabled=false;}};
