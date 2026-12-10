@@ -205,7 +205,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  let selectedCategory="all";function filtered(){const q=$("search").value.trim().toLocaleLowerCase("tr-TR");return catalog.filter(r=>catalogMode!=="campaigns"||r.is_campaign).map(r=>({...r,items:r.items.filter(i=>{const text=(r.name+" "+(r.address||"")+" "+i.name+" "+(i.description||"")+" "+(i.category||"")).toLocaleLowerCase("tr-TR");const searchMatch=!q||text.includes(q);const categoryMatch=selectedCategory==="all"||(i.category||"Ana Yemek")===selectedCategory||(selectedCategory==="Ana Yemek"&&/ev yemeği|sote|makarna|ciğer|köfte|pilav|tavuk|çorba/i.test(i.name||""))||(selectedCategory==="Kebap"&&/kebap|şiş|adana|urfa/i.test(i.name||""))||(selectedCategory==="Pide & Lahmacun"&&/pide|lahmacun/i.test(i.name||""))||(selectedCategory==="Sandviç & Tost"&&/tost|sandviç|wrap/i.test(i.name||""));return searchMatch&&categoryMatch;})})).filter(r=>r.items.length>0||(!q&&selectedCategory==="all"&&r.name.toLocaleLowerCase("tr-TR").includes(q)));}
  function renderCategoryRail(){
   const rail=$("categoryRail");if(!rail)return;
-  const categories=[{key:"all",label:"Tümü",value:"all",photo:"photo-1490645935967-10de6ba17061"},...customerCategoryOrder.map(key=>categoryDefinitions.find(x=>x.key===key)).filter(Boolean)];
+  const availableValues=[...new Set(catalog.flatMap(r=>r.items.map(item=>(item.category||"Ana Yemek").trim())).filter(Boolean))];
+  const categories=[{key:"all",label:"Tümü",value:"all",photo:"photo-1490645935967-10de6ba17061"},...availableValues.map((value,index)=>{const match=categoryDefinitions.find(x=>x.value===value);return {key:"menu-"+index,label:value,value,photo:match?.photo||"photo-1547592180-85f173990554"};})];
   rail.innerHTML="";
   categories.forEach((category,index)=>{
    const btn=document.createElement("button");btn.type="button";
