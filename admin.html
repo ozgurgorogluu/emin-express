@@ -32,6 +32,13 @@
   <p id="loginMessage" class="subtle" role="status"></p>
   <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
  </form>
+ <form id="forgotEmailForm" class="loginbox hidden" style="margin-top:16px">
+  <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. Şifre yenileme bağlantısını bu adrese göndereceğiz.</p>
+  <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
+  <button id="sendRecoveryBtn" type="submit">E-posta gönder</button>
+  <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
+  <p id="recoveryMessage" class="subtle" role="status"></p>
+ </form>
  <form id="resetForm" class="loginbox hidden" style="margin-top:16px">
   <h2>Yeni şifre belirle</h2><p class="subtle">E-posta bağlantısıyla geldiniz. Yeni şifrenizi iki kez yazın.</p>
   <label>Yeni şifre<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter"></label>
@@ -134,16 +141,24 @@
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
  }
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
- $("forgotBtn").addEventListener("click",async()=>{
-  const email=$("email").value.trim();
-  if(!email){$("loginMessage").textContent="Şifre yenileme bağlantısı gönderebilmem için önce e-posta adresini yaz."; $("email").focus();return;}
-  $("forgotBtn").disabled=true;$("loginMessage").textContent="Gönderiliyor…";
+ $("forgotBtn").addEventListener("click",()=>{
+  $("loginView").querySelector("#forgotEmailForm").classList.remove("hidden");
+  $("recoveryMessage").textContent="";
+  $("recoveryEmail").value="";
+  $("recoveryEmail").focus();
+ });
+ $("backToLoginBtn").addEventListener("click",()=>$("forgotEmailForm").classList.add("hidden"));
+ $("forgotEmailForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("recoveryEmail").value.trim();
+  if(!email)return;
+  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Gönderiliyor…";
   try{
    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
    if(error)throw error;
-   $("loginMessage").textContent="Şifre yenileme bağlantısı talebi gönderildi. E-posta kutunu ve spam klasörünü kontrol et.";
-  }catch(err){$("loginMessage").textContent="Bağlantı gönderilemedi: "+(err.message||"Bir hata oluştu.");}
-  finally{$("forgotBtn").disabled=false;}
+   $("recoveryMessage").textContent="Şifre yenileme bağlantısı gönderme isteği tamamlandı. E-posta kutunu ve spam klasörünü kontrol et.";
+  }catch(err){$("recoveryMessage").textContent="E-posta gönderilemedi: "+(err.message||"Bir hata oluştu.");}
+  finally{$("sendRecoveryBtn").disabled=false;}
  });
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
