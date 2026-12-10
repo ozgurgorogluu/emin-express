@@ -215,7 +215,7 @@
     showMessage("menuMessage",id?"Yemek güncellendi.":"Yemek bu restoranın menüsüne eklendi.","success");resetMenuForm();await loadMenuItems();
    }catch(err){showMessage("menuMessage",err.message,"error");}finally{$("menuSaveBtn").disabled=false;}
   });
-  function resetMenuForm(){$("menuForm").reset();$("menuItemId").value="";$("menuImageUrl").value="";updateMenuCategoryOptions("Ana Yemek");$("menuCustomCategory").value="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");}
+  function resetMenuForm(){const selectedRestaurant=$("menuRestaurantSelect").value;$("menuForm").reset();$("menuRestaurantSelect").value=selectedRestaurant;$("menuItemId").value="";$("menuImageUrl").value="";updateMenuCategoryOptions("Ana Yemek");$("menuCustomCategory").value="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");}
   $("menuCancel").addEventListener("click",resetMenuForm);
   $("menuItemsTable").addEventListener("click",async e=>{
    const edit=e.target.closest("[data-edit-menu]"),toggle=e.target.closest("[data-toggle-menu]"),del=e.target.closest("[data-delete-menu]");
