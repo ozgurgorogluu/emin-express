@@ -191,8 +191,33 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  function message(text){$("status").textContent=text;$("status").style.display=text?"block":"none";}
  function syncCartFab(){const inRestaurant=$("restaurantOverlay").style.display==="flex";const cartOpen=$("cartOverlay").style.display==="flex";$("cart-fab").style.zIndex=inRestaurant&&!cartOpen?"40":"20";}function show(id){$(id).style.display="flex";syncCartFab()}function hide(id){$(id).style.display="none";syncCartFab()}
- let selectedCategory="all";function filtered(){const q=$("search").value.trim().toLocaleLowerCase("tr-TR");return catalog.filter(r=>catalogMode!=="campaigns"||r.is_campaign).map(r=>({...r,items:r.items.filter(i=>{const text=(r.name+" "+(r.address||"")+" "+i.name+" "+(i.description||"")+" "+(i.category||"")).toLocaleLowerCase("tr-TR");const searchMatch=!q||text.includes(q);const categoryMatch=selectedCategory==="all"||(i.category||"Ana Yemek")===selectedCategory;return searchMatch&&categoryMatch;})})).filter(r=>r.items.length>0||(!q&&selectedCategory==="all"&&r.name.toLocaleLowerCase("tr-TR").includes(q)));}
- function renderCategoryRail(){const rail=$("categoryRail");if(!rail)return;const map=new Map();catalog.forEach(r=>r.items.forEach(item=>{const name=(item.category||"Ana Yemek").trim();if(name&&!map.has(name))map.set(name,item);}));if(selectedCategory!=="all"&&!map.has(selectedCategory))selectedCategory="all";rail.innerHTML="";const add=(name,item,all=false)=>{const btn=document.createElement("button");btn.type="button";btn.className="category-chip"+((all?selectedCategory==="all":selectedCategory===name)?" active":"");btn.dataset.category=all?"all":name;btn.setAttribute("aria-label",all?"Tümü":name);const img=document.createElement("img");img.src=item?foodPhoto(item,0):"https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=88";img.alt=name;img.loading="lazy";const label=document.createElement("span");label.textContent=name;btn.append(img,label);rail.append(btn);};add("Tümü",null,true);[...map.entries()].sort((x,y)=>x[0].localeCompare(y[0],"tr")).forEach(([name,item])=>add(name,item));}
+ let selectedCategory="all";function filtered(){const q=$("search").value.trim().toLocaleLowerCase("tr-TR");return catalog.filter(r=>catalogMode!=="campaigns"||r.is_campaign).map(r=>({...r,items:r.items.filter(i=>{const text=(r.name+" "+(r.address||"")+" "+i.name+" "+(i.description||"")+" "+(i.category||"")).toLocaleLowerCase("tr-TR");const searchMatch=!q||text.includes(q);const categoryMatch=selectedCategory==="all"||(i.category||"Ana Yemek")===selectedCategory||(selectedCategory==="Ana Yemek"&&/ev yemeği|sote|makarna|ciğer|köfte|pilav|tavuk|çorba/i.test(i.name||""))||(selectedCategory==="Kebap"&&/kebap|şiş|adana|urfa/i.test(i.name||""))||(selectedCategory==="Pide & Lahmacun"&&/pide|lahmacun/i.test(i.name||""))||(selectedCategory==="Sandviç & Tost"&&/tost|sandviç|wrap/i.test(i.name||""));return searchMatch&&categoryMatch;})})).filter(r=>r.items.length>0||(!q&&selectedCategory==="all"&&r.name.toLocaleLowerCase("tr-TR").includes(q)));}
+ function renderCategoryRail(){
+  const rail=$("categoryRail");if(!rail)return;
+  const categories=[
+   {label:"Tümü",value:"all",photo:"photo-1490645935967-10de6ba17061"},
+   {label:"Ana Yemek",value:"Ana Yemek",photo:"photo-1547592180-85f173990554"},
+   {label:"Tatlılar",value:"Tatlı",photo:"photo-1488477181946-6428a0291777"},
+   {label:"İçecekler",value:"İçecek",photo:"photo-1544145945-f90425340c7e"},
+   {label:"Tost",value:"Sandviç & Tost",photo:"photo-1528735602780-2552fd46c7af"},
+   {label:"Ev Yemekleri",value:"Ana Yemek",photo:"photo-1547592180-85f173990554"},
+   {label:"Kebap",value:"Kebap",photo:"photo-1544025162-d76694265947"},
+   {label:"Lahmacun",value:"Pide & Lahmacun",photo:"photo-1601050690597-df0568f70950"}
+  ];
+  rail.innerHTML="";
+  categories.forEach((category,index)=>{
+   const btn=document.createElement("button");btn.type="button";
+   btn.className="category-chip"+(selectedCategory===category.value?" active":"");
+   btn.dataset.category=category.value;btn.setAttribute("aria-label",category.label);
+   const img=document.createElement("img");
+   img.src="https://images.unsplash.com/"+category.photo+"?auto=format&fit=crop&w=700&q=85";
+   img.alt=category.label;img.loading="eager";img.decoding="async";
+   const fallbackIds=[1640777,1639562,70497,109275,1437267,958545,8697539,161519];
+   img.onerror=()=>{img.onerror=null;img.src="https://images.pexels.com/photos/"+fallbackIds[index]+"/pexels-photo-"+fallbackIds[index]+".jpeg?auto=compress&cs=tinysrgb&w=700";};
+   const label=document.createElement("span");label.textContent=category.label;
+   btn.append(img,label);rail.append(btn);
+  });
+ }
  const restaurantPhotos=["photo-1517248135467-4c7edcad34c4","photo-1559339352-11d035aa65de","photo-1514933651103-005eec06c04b","photo-1555396273-367ea4eb4db5","photo-1414235077428-338989a2e8c0","photo-1552566626-52f8b828add9"];
  const foodPhotos=["photo-1546069901-ba9599a7e63c","photo-1568901346375-23c9450c58cd","photo-1565299624946-b28f40a0ae38","photo-1555939594-58d7cb561ad1","photo-1565958011703-44f9829ba187","photo-1551024506-0"];
  function photo(id,w=900){return "https://images.unsplash.com/"+id+"?auto=format&fit=crop&w="+w+"&q=80";}
