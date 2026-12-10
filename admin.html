@@ -189,7 +189,7 @@
  function updateMenuCategoryOptions(keepValue){
    const select=$("menuItemCategory"),current=keepValue||select.value;
    const restaurant=restaurants.find(r=>String(r.id)===String($("menuRestaurantSelect").value));
-   const cats=[...new Set([...(restaurant?.menu_categories||[]),...MENU_CATEGORIES,...menuItems.map(m=>m.category)].filter(Boolean))];
+   const cats=[...new Set([...menuItems.map(m=>m.category),current].filter(Boolean))];
    select.innerHTML=cats.map(cat=>'<option value="'+esc(cat)+'">'+esc(cat)+'</option>').join("");
    if(current&&cats.includes(current))select.value=current;
   }
@@ -229,7 +229,7 @@
    const r=activeRestaurant();
    const fromItems=menuItems.map(m=>(m.category||"Ana Yemek").trim()).filter(Boolean);
    const stored=Array.isArray(r?.menu_categories)?r.menu_categories:[];
-   return [...new Set([...stored,...fromItems])];
+   return [...new Set([...stored.filter(cat=>fromItems.includes(cat)),...fromItems])];
   }
   function renderRestaurantMenuCategories(){
    const host=$("restaurantMenuCategoryList");if(!host)return;
@@ -264,13 +264,13 @@
     const {data,error}=await db.from("menu_items").select("*").eq("restaurant_id",rid).order("category").order("sort_order").order("id");
     if(error)throw error;menuItems=data||[];
     const names=categoryNames();menuCategoryOrder=names;
-    const r=activeRestaurant();if(r&&!Array.isArray(r.menu_categories)){r.menu_categories=[...names];}
+    const r=activeRestaurant();if(r){r.menu_categories=[...names];}
     renderRestaurantMenuCategories();updateMenuCategoryOptions();renderMenuItems();
    }catch(err){$("menuItemsTable").innerHTML='<div class="error">Menü yüklenemedi: '+esc(err.message)+'</div>';}
   }
   function renderMenuItems(){
-   const categories=menuCategoryOrder.length?menuCategoryOrder:categoryNames();
    const existing=[...new Set(menuItems.map(m=>(m.category||"Ana Yemek").trim()).filter(Boolean))];
+   const categories=menuCategoryOrder.filter(c=>existing.includes(c));
    const orderedCategories=[...categories,...existing.filter(c=>!categories.includes(c))];
    if(selectedMenuCategory!=="Tümü"&&!orderedCategories.includes(selectedMenuCategory))selectedMenuCategory="Tümü";
    const tabs=["Tümü",...orderedCategories];
