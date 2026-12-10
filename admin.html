@@ -87,11 +87,11 @@
         <h2>Bu restoranın menü kategorileri</h2>
         <div class="muted">Kategorileri yukarı-aşağı taşıyarak müşteri panelindeki menü sırasını belirle. Yeni kategori ekleyebilir, yemekleri düzenlerken başka kategoriye taşıyabilirsin.</div>
         <div id="restaurantMenuCategoryList" class="category-order-list"></div>
-        <form id="menuCategoryForm" class="formrow" style="margin-top:12px"><input id="newMenuCategoryName" placeholder="Yeni kategori adı (ör. Çorbalar)" required><button type="submit">Kategori ekle</button><span id="menuCategoryMessage" class="subtle"></span></form>
+        <span id="menuCategoryMessage" class="subtle"></span>
        </div>
        <form id="menuForm" class="formgrid">
         <input type="hidden" id="menuItemId"><input type="hidden" id="menuImageUrl"><select id="menuRestaurantSelect" class="hidden" aria-hidden="true"></select>
-        <label>Yemek adı<input id="menuItemName" required placeholder="Örn. Tavuk döner"></label><label>Yemek kategorisi<select id="menuItemCategory" required><option>Ana Yemek</option><option>Döner &amp; Dürüm</option><option>Kebap</option><option>Burger</option><option>Pizza</option><option>Pide &amp; Lahmacun</option><option>Sandviç &amp; Tost</option><option>Kahvaltı</option><option>Çorba</option><option>Salata</option><option>Atıştırmalık</option><option>Tatlı</option><option>Pasta &amp; Kek</option><option>Dondurma</option><option>İçecek</option><option>Sos</option><option>Yan Ürün</option><option>Diğer</option></select></label><label>Özel kategori (isteğe bağlı)<input id="menuCustomCategory" placeholder="Örn. Vegan tatlılar"></label><label>Fiyat (₺)<input id="menuItemPrice" type="number" min="0" step=".01" required placeholder="0,00"></label>
+        <label>Yemek adı<input id="menuItemName" required placeholder="Örn. Tavuk döner"></label><label>Mevcut yemek kategorisi<select id="menuItemCategory"><option value="">Kategori seçin</option></select></label><label>Yeni kategori oluştur<input id="menuCustomCategory" placeholder="Örn. Ana Yemek, Çorbalar, İçecekler"></label><label>Fiyat (₺)<input id="menuItemPrice" type="number" min="0" step=".01" required placeholder="0,00"></label>
         <label class="wide">Yemek fotoğrafı<input id="menuItemFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="menuItemPreview" class="preview hidden" alt="Yemek fotoğrafı"></label><label class="wide">Açıklama<textarea id="menuItemDescription" placeholder="Yemeğin içeriğini ve özelliklerini yaz"></textarea></label><label class="formrow">Satışta <input id="menuItemAvailable" type="checkbox" checked style="width:auto"></label>
         <div class="wide formrow"><button type="submit" id="menuSaveBtn">Bu restorana yemek ekle</button><button type="button" id="menuCancel" class="secondary">Temizle</button><span id="menuMessage" class="subtle"></span></div>
        </form>
@@ -250,13 +250,6 @@
    try{await saveRestaurantMenuCategories();showMessage("menuCategoryMessage","Kategori sırası kaydedildi.","success");}
    catch(err){showMessage("menuCategoryMessage","Kaydedilemedi: "+err.message,"error");}
   });
-  $("menuCategoryForm").addEventListener("submit",async e=>{
-   e.preventDefault();const name=$("newMenuCategoryName").value.trim();if(!name)return;
-   if(menuCategoryOrder.some(x=>x.toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"))){showMessage("menuCategoryMessage","Bu kategori zaten var.","error");return;}
-   menuCategoryOrder.push(name);renderRestaurantMenuCategories();renderMenuItems();
-   try{await saveRestaurantMenuCategories();$("newMenuCategoryName").value="";showMessage("menuCategoryMessage","Kategori eklendi ve kaydedildi.","success");updateMenuCategoryOptions(name);}
-   catch(err){menuCategoryOrder=categoryNames();renderRestaurantMenuCategories();showMessage("menuCategoryMessage","Kaydedilemedi: "+err.message,"error");}
-  });
   async function loadMenuItems(){
    const rid=Number($("menuRestaurantSelect").value);if(!rid){$("menuItemsTable").innerHTML='<div class="empty">Önce restoran ekleyin.</div>';return;}
    $("menuItemsTable").innerHTML='<div class="empty">Menü yükleniyor…</div>';
@@ -295,6 +288,7 @@
   $("menuForm").addEventListener("submit",async e=>{
    e.preventDefault();const id=$("menuItemId").value,old=id?menuItems.find(x=>Number(x.id)===Number(id)):null;
    const category=($("menuCustomCategory").value.trim()||$("menuItemCategory").value.trim());
+   if(!category){showMessage("menuMessage","Bir kategori seç veya yeni kategori adı yaz.","error");return;}
    const payload={restaurant_id:Number($("menuRestaurantSelect").value),name:$("menuItemName").value.trim(),category,price:Number($("menuItemPrice").value),description:$("menuItemDescription").value.trim()||null,is_available:$("menuItemAvailable").checked};
    if(!old||((old.category||"Ana Yemek").trim()!==category)){payload.sort_order=menuItems.filter(m=>(m.category||"Ana Yemek").trim()===category).reduce((max,m)=>Math.max(max,Number(m.sort_order)||0),0)+1;}
    $("menuSaveBtn").disabled=true;showMessage("menuMessage","Kaydediliyor…");
@@ -305,7 +299,7 @@
     showMessage("menuMessage",id?"Yemek güncellendi.":"Yemek bu restoranın menüsüne eklendi.","success");resetMenuForm();await loadMenuItems();
    }catch(err){showMessage("menuMessage",err.message,"error");}finally{$("menuSaveBtn").disabled=false;}
   });
-  function resetMenuForm(){const selectedRestaurant=$("menuRestaurantSelect").value;$("menuForm").reset();$("menuRestaurantSelect").value=selectedRestaurant;$("menuItemId").value="";$("menuImageUrl").value="";$("menuCustomCategory").value="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");updateMenuCategoryOptions("Ana Yemek");}
+  function resetMenuForm(){const selectedRestaurant=$("menuRestaurantSelect").value;$("menuForm").reset();$("menuRestaurantSelect").value=selectedRestaurant;$("menuItemId").value="";$("menuImageUrl").value="";$("menuCustomCategory").value="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");updateMenuCategoryOptions();}
   $("menuCancel").addEventListener("click",resetMenuForm);
   $("menuItemsTable").addEventListener("click",async e=>{
    const edit=e.target.closest("[data-edit-menu]"),toggle=e.target.closest("[data-toggle-menu]"),del=e.target.closest("[data-delete-menu]"),move=e.target.closest("[data-move-menu]");
