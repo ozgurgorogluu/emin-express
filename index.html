@@ -187,7 +187,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let catalog=[],basket=[],restaurantId=null,checkoutRestaurantId=null,catalogMode="all";\n const categoryDefinitions=[
+ let catalog=[],basket=[],restaurantId=null,checkoutRestaurantId=null,catalogMode="all";
+ const categoryDefinitions=[
    {key:"main",label:"Ana Yemek",value:"Ana Yemek",photo:"photo-1547592180-85f173990554"},
    {key:"sweets",label:"Tatlılar",value:"Tatlı",photo:"photo-1488477181946-6428a0291777"},
    {key:"drinks",label:"İçecekler",value:"İçecek",photo:"photo-1544145945-f90425340c7e"},
