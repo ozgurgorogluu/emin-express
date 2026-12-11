@@ -64,6 +64,7 @@
     $("otpEmail").value=value;
     $("forgotEmailForm").classList.add("hidden");
     $("forgotEmailForm").classList.remove("recovery-overlay");
+    $("loginForm").classList.add("hidden");
     $("recoveryOtpForm").classList.remove("hidden");
     $("otpMessage").textContent="E-postana gelen 6 haneli kodu gir.";
     $("recoveryToken").value="";
@@ -202,7 +203,7 @@
   $("loginForm").classList.remove("hidden");
  });
  $("backToRecoveryBtn").addEventListener("click",()=>{
-  $("recoveryOtpForm").classList.add("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
+  $("recoveryOtpForm").classList.add("hidden");$("loginForm").classList.remove("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
  });
  $("recoveryOtpForm").addEventListener("submit",async e=>{
   e.preventDefault();$("verifyRecoveryBtn").disabled=true;$("otpMessage").textContent="Kod doğrulanıyor…";
