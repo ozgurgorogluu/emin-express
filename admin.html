@@ -58,17 +58,12 @@
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
-    const recoveryClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
-    const {error}=await recoveryClient.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
+    const {error}=await db.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
-    $("otpEmail").value=value;
     $("forgotEmailForm").classList.add("hidden");
     $("forgotEmailForm").classList.remove("recovery-overlay");
-    $("loginForm").classList.add("hidden");
-    $("recoveryOtpForm").classList.remove("hidden");
-    $("otpMessage").textContent="E-postana gelen 8 haneli kodu gir.";
-    $("recoveryToken").value="";
-    $("recoveryToken").focus();
+    $("loginForm").classList.remove("hidden");
+    $("loginMessage").textContent="Şifre yenileme bağlantısı e-posta adresine gönderildi. E-postandaki bağlantıya tıkla; yeni şifreni bu sayfada belirle.";
    }catch(err){msg.textContent="Gönderim başarısız: "+(err.message||String(err));}
    finally{button.disabled=false;}
   });
@@ -172,7 +167,7 @@
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=false;
+ let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery");
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
