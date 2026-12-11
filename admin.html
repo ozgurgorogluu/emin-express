@@ -186,8 +186,16 @@
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
   await loadAll();return true;
  }
+ function showPasswordRecovery(){
+  isPasswordRecovery=true;
+  $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+  $("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.add("hidden");
+  $("resetForm").classList.remove("hidden");
+  $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
+ }
  async function checkSession(){
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  if(isPasswordRecovery){showPasswordRecovery();return;}
   if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
   const ok=await requireAdmin(session);
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
@@ -422,9 +430,7 @@
  document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
  db.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"){
-   isPasswordRecovery=true;
-   $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
-   $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
+   showPasswordRecovery();
   }
   if(event==="SIGNED_IN" && session && !isPasswordRecovery){
    $("loginMessage").textContent="Google oturumu doğrulanıyor…";
