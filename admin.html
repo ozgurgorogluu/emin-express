@@ -92,7 +92,7 @@
        <form id="menuForm" class="formgrid">
         <input type="hidden" id="menuItemId"><input type="hidden" id="menuImageUrl"><select id="menuRestaurantSelect" class="hidden" aria-hidden="true"></select>
         <label>Yemek adı<input id="menuItemName" required placeholder="Örn. Tavuk döner"></label><label>Mevcut yemek kategorisi<select id="menuItemCategory"><option value="">Kategori seçin</option></select></label><label>Yeni kategori oluştur<input id="menuCustomCategory" placeholder="Örn. Ana Yemek, Çorbalar, İçecekler"></label><label>Fiyat (₺)<input id="menuItemPrice" type="number" min="0" step=".01" required placeholder="0,00"></label>
-        <label class="wide">Yemek fotoğrafı<input id="menuItemFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="menuItemPreview" class="preview hidden" alt="Yemek fotoğrafı"></label><label class="wide">Açıklama<textarea id="menuItemDescription" placeholder="Yemeğin içeriğini ve özelliklerini yaz"></textarea></label><label class="formrow">Satışta <input id="menuItemAvailable" type="checkbox" checked style="width:auto"></label>
+        <label class="wide">Yemek fotoğrafı<input id="menuItemFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="menuItemPreview" class="preview hidden" alt="Yemek fotoğrafı"></label><label class="wide">Kısa açıklama<textarea id="menuItemDescription" placeholder="Menüde görünen kısa açıklama"></textarea></label><label class="wide">Ürün detayları<textarea id="menuItemDetailDescription" rows="5" placeholder="Ürünün içeriği, porsiyonu, malzemeleri ve diğer detayları"></textarea></label><label class="wide">Bununla iyi gider <select id="menuRecommendedItems" multiple size="5"></select><small class="subtle">Aynı restoranın menüsünden birden fazla ürün seçebilirsin. Örn. Kola, ayran veya patates kızartması.</small></label><label class="formrow">Satışta <input id="menuItemAvailable" type="checkbox" checked style="width:auto"></label>
         <div class="wide formrow"><button type="submit" id="menuSaveBtn">Bu restorana yemek ekle</button><button type="button" id="menuCancel" class="secondary">Temizle</button><span id="menuMessage" class="subtle"></span></div>
        </form>
        <div class="section"><h2>Restoran menüsü</h2><div class="muted">Yemekler kategorilerine göre toplu görünür. Kategoriye dokunarak içindeki ürünleri görüntüle.</div><div id="menuCategoryTabs" class="menu-category-tabs"></div><div id="menuItemsTable" class="menu-product-list"><div class="empty">Yemekler yükleniyor…</div></div></div>
@@ -258,10 +258,10 @@
     if(error)throw error;menuItems=data||[];
     const names=categoryNames();menuCategoryOrder=names;
     const r=activeRestaurant();if(r){r.menu_categories=[...names];}
-    renderRestaurantMenuCategories();updateMenuCategoryOptions();renderMenuItems();
+    renderRestaurantMenuCategories();updateMenuCategoryOptions();populateRecommendedItems($("menuItemId").value);renderMenuItems();
    }catch(err){$("menuItemsTable").innerHTML='<div class="error">Menü yüklenemedi: '+esc(err.message)+'</div>';}
   }
-  function renderMenuItems(){
+  function populateRecommendedItems(currentId,selectedIds=[]){const select=$("menuRecommendedItems");const rid=Number($("menuRestaurantSelect").value);const choices=menuItems.filter(m=>Number(m.restaurant_id)===rid&&Number(m.id)!==Number(currentId));select.innerHTML=choices.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' · '+money(m.price)+'</option>').join("");Array.from(select.options).forEach(o=>{o.selected=selectedIds.map(String).includes(String(o.value));});if(!choices.length)select.innerHTML='<option disabled>Önce bu restorana başka ürün ekleyin</option>';}\n  function renderMenuItems(){
    const existing=[...new Set(menuItems.map(m=>(m.category||"Ana Yemek").trim()).filter(Boolean))];
    const categories=menuCategoryOrder.filter(c=>existing.includes(c));
    const orderedCategories=[...categories,...existing.filter(c=>!categories.includes(c))];
@@ -289,7 +289,7 @@
    e.preventDefault();const id=$("menuItemId").value,old=id?menuItems.find(x=>Number(x.id)===Number(id)):null;
    const category=($("menuCustomCategory").value.trim()||$("menuItemCategory").value.trim());
    if(!category){showMessage("menuMessage","Bir kategori seç veya yeni kategori adı yaz.","error");return;}
-   const payload={restaurant_id:Number($("menuRestaurantSelect").value),name:$("menuItemName").value.trim(),category,price:Number($("menuItemPrice").value),description:$("menuItemDescription").value.trim()||null,is_available:$("menuItemAvailable").checked};
+   const payload={restaurant_id:Number($("menuRestaurantSelect").value),name:$("menuItemName").value.trim(),category,price:Number($("menuItemPrice").value),description:$("menuItemDescription").value.trim()||null,detail_description:$("menuItemDetailDescription").value.trim()||null,recommended_item_ids:Array.from($("menuRecommendedItems").selectedOptions).map(o=>Number(o.value)),is_available:$("menuItemAvailable").checked};
    if(!old||((old.category||"Ana Yemek").trim()!==category)){payload.sort_order=menuItems.filter(m=>(m.category||"Ana Yemek").trim()===category).reduce((max,m)=>Math.max(max,Number(m.sort_order)||0),0)+1;}
    $("menuSaveBtn").disabled=true;showMessage("menuMessage","Kaydediliyor…");
    try{
@@ -299,13 +299,13 @@
     showMessage("menuMessage",id?"Yemek güncellendi.":"Yemek bu restoranın menüsüne eklendi.","success");resetMenuForm();await loadMenuItems();
    }catch(err){showMessage("menuMessage",err.message,"error");}finally{$("menuSaveBtn").disabled=false;}
   });
-  function resetMenuForm(){const selectedRestaurant=$("menuRestaurantSelect").value;$("menuForm").reset();$("menuRestaurantSelect").value=selectedRestaurant;$("menuItemId").value="";$("menuImageUrl").value="";$("menuCustomCategory").value="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");updateMenuCategoryOptions();}
+  function resetMenuForm(){const selectedRestaurant=$("menuRestaurantSelect").value;$("menuForm").reset();$("menuRestaurantSelect").value=selectedRestaurant;$("menuItemId").value="";$("menuImageUrl").value="";$("menuCustomCategory").value="";$("menuItemDetailDescription").value="";$("menuRecommendedItems").innerHTML="";$("menuItemAvailable").checked=true;$("menuSaveBtn").textContent="Bu restorana yemek ekle";setPreview("menuItemPreview","");updateMenuCategoryOptions();}
   $("menuCancel").addEventListener("click",resetMenuForm);
   $("menuItemsTable").addEventListener("click",async e=>{
    const edit=e.target.closest("[data-edit-menu]"),toggle=e.target.closest("[data-toggle-menu]"),del=e.target.closest("[data-delete-menu]"),move=e.target.closest("[data-move-menu]");
    try{
     if(move){await moveMenuItem(move.dataset.moveMenu,Number(move.dataset.delta));return;}
-    if(edit){const m=menuItems.find(x=>x.id===Number(edit.dataset.editMenu));if(!m)return;$("menuItemId").value=m.id;$("menuItemName").value=m.name;updateMenuCategoryOptions(m.category);$("menuItemCategory").value=m.category||"Ana Yemek";$("menuCustomCategory").value="";$("menuItemPrice").value=m.price;$("menuItemDescription").value=m.description||"";$("menuItemAvailable").checked=m.is_available;$("menuImageUrl").value=m.image_url||"";setPreview("menuItemPreview",m.image_url);$("menuSaveBtn").textContent="Yemeği güncelle";window.scrollTo({top:$("menuForm").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});}
+    if(edit){const m=menuItems.find(x=>x.id===Number(edit.dataset.editMenu));if(!m)return;$("menuItemId").value=m.id;$("menuItemName").value=m.name;updateMenuCategoryOptions(m.category);$("menuItemCategory").value=m.category||"Ana Yemek";$("menuCustomCategory").value="";$("menuItemPrice").value=m.price;$("menuItemDescription").value=m.description||"";$("menuItemDetailDescription").value=m.detail_description||"";populateRecommendedItems(m.id,Array.isArray(m.recommended_item_ids)?m.recommended_item_ids:[]);$("menuItemAvailable").checked=m.is_available;$("menuImageUrl").value=m.image_url||"";setPreview("menuItemPreview",m.image_url);$("menuSaveBtn").textContent="Yemeği güncelle";window.scrollTo({top:$("menuForm").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});}
     if(toggle){const m=menuItems.find(x=>x.id===Number(toggle.dataset.toggleMenu));if(!m)return;const {error}=await db.from("menu_items").update({is_available:!m.is_available}).eq("id",m.id);if(error)throw error;await loadMenuItems();}
     if(del){const m=menuItems.find(x=>x.id===Number(del.dataset.deleteMenu));if(!m||!confirm('"'+m.name+'" menüden silinsin mi?'))return;const {error}=await db.from("menu_items").delete().eq("id",m.id);if(error)throw error;await loadMenuItems();}
    }catch(err){showMessage("menuMessage",err.message,"error");}
