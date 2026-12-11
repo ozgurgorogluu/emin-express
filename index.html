@@ -187,7 +187,7 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <label class="settings-label" for="partnerRestaurantName">Restoran adı</label><input class="field" id="partnerRestaurantName" name="restaurant_name" required minlength="2" maxlength="120" placeholder="Restoranınızın adı">
 <label class="settings-label" for="partnerContactName">Yetkili adı soyadı</label><input class="field" id="partnerContactName" name="contact_name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Adınız soyadınız">
 <label class="settings-label" for="partnerEmail">E-posta adresi</label><input class="field" id="partnerEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="ornek@restoran.com">
-<label class="settings-label" for="partnerPassword">Şifre oluştur</label><input class="field" id="partnerPassword" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" placeholder="En az 12 karakter"><small class="hint">Bu şifre restoran paneline giriş için kullanılacak.</small>
+<p class="hint partner-form-note">Başvurunuz onaylandığında restoran paneli için geçici giriş şifresi yönetici tarafından oluşturulacaktır.</p>
 <label class="settings-label" for="partnerPhone">Telefon numarası</label><input class="field" id="partnerPhone" name="phone" type="tel" required minlength="7" maxlength="40" autocomplete="tel" placeholder="05XX XXX XX XX">
 <label class="settings-label" for="partnerAddress">Restoran adresi</label><textarea class="field" id="partnerAddress" name="address" required minlength="5" maxlength="500" rows="3" placeholder="Mahalle, cadde, sokak, bina no"></textarea>
 <label class="settings-label" for="partnerNotes">Ek bilgi (isteğe bağlı)</label><textarea class="field" id="partnerNotes" name="notes" maxlength="1000" rows="3" placeholder="Çalışma saatleri, mutfak türü veya bize iletmek istediğiniz notlar"></textarea>
@@ -308,35 +308,14 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   e.preventDefault();
   const form=e.currentTarget,btn=$("sendPartnerApplication"),status=$("partnerApplicationMessage");
   if(!form.reportValidity())return;
-  const email=$("partnerEmail").value.trim().toLowerCase();
-  const password=$("partnerPassword").value;
-  if(password.length<12){status.textContent="Şifre en az 12 karakter olmalı.";status.style.color="#b94b12";return;}
-  const payload={restaurant_name:$("partnerRestaurantName").value.trim(),contact_name:$("partnerContactName").value.trim(),email,phone:$("partnerPhone").value.trim(),address:$("partnerAddress").value.trim(),notes:$("partnerNotes").value.trim()||null};
-  btn.disabled=true;btn.textContent="Başvuru gönderiliyor…";status.textContent="Restoran hesabınız oluşturuluyor…";status.style.color="#777";
+  const payload={restaurant_name:$("partnerRestaurantName").value.trim(),contact_name:$("partnerContactName").value.trim(),email:$("partnerEmail").value.trim().toLowerCase(),phone:$("partnerPhone").value.trim(),address:$("partnerAddress").value.trim(),notes:$("partnerNotes").value.trim()||null};
+  btn.disabled=true;btn.textContent="Başvuru gönderiliyor…";status.textContent="Başvurunuz kaydediliyor…";status.style.color="#777";
   try{
-   const {data:signupData,error:signupError}=await db.auth.signUp({
-    email,password,
-    options:{data:{account_type:"restaurant_applicant",full_name:payload.contact_name}}
-   });
-   if(signupError)throw signupError;
-   if(!signupData?.user)throw new Error("Hesap oluşturulamadı. Lütfen tekrar deneyin.");
-   if(Array.isArray(signupData.user.identities)&&signupData.user.identities.length===0){
-    throw new Error("Bu e-posta adresiyle daha önce hesap açılmış. Restoran başvurusu için mevcut hesabınızla giriş yapın veya farklı bir e-posta kullanın.");
-   }
-   const {error:applicationError}=await db.from("restaurant_applications").insert(payload);
-   if(applicationError){
-    status.textContent="Hesap oluşturuldu ancak başvuru kaydedilemedi. Aynı e-posta ile yeniden hesap açmayın. Hata: "+applicationError.message;
-    status.style.color="#b94b12";return;
-   }
-   form.reset();
-   status.textContent=signupData.session
-    ?"Başvurunuz alındı. E-posta hesabınız oluşturuldu. Yönetici onayından sonra restoran paneline giriş yapabilirsiniz."
-    :"Başvurunuz alındı. E-posta adresinize doğrulama bağlantısı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin. E-postanızı doğruladıktan sonra yönetici onayını bekleyin.";
-   status.style.color="#24743b";
-  }catch(err){
-   status.textContent="Başvuru gönderilemedi: "+(err.message||"Lütfen tekrar deneyin.");
-   status.style.color="#b94b12";
-  }finally{btn.disabled=false;btn.textContent="Başvuruyu gönder";}
+   const {error}=await db.from("restaurant_applications").insert(payload);
+   if(error)throw error;
+   form.reset();status.textContent="Başvurunuz alındı. Yönetici ekibimizin incelemesinden sonra hesabınız açılacaktır.";status.style.color="#24743b";
+  }catch(err){status.textContent="Başvuru gönderilemedi: "+(err.message||"Lütfen tekrar deneyin.");status.style.color="#b94b12";}
+  finally{btn.disabled=false;btn.textContent="Başvuruyu gönder";}
  });
  $("accountSettingsButton").addEventListener("click",()=>openAccountPage("accountSettings"));
  $("accountSignedIn").addEventListener("click",e=>{
