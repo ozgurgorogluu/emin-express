@@ -61,7 +61,13 @@
     const recoveryClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
     const {error}=await recoveryClient.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
-    msg.textContent="Şifre yenileme bağlantısı gönderildi. Gelen kutusu ve spam klasörünü kontrol et.";
+    $("otpEmail").value=value;
+    $("forgotEmailForm").classList.add("hidden");
+    $("forgotEmailForm").classList.remove("recovery-overlay");
+    $("recoveryOtpForm").classList.remove("hidden");
+    $("otpMessage").textContent="E-postana gelen 6 haneli kodu gir.";
+    $("recoveryToken").value="";
+    $("recoveryToken").focus();
    }catch(err){msg.textContent="Gönderim başarısız: "+(err.message||String(err));}
    finally{button.disabled=false;}
   });
