@@ -51,7 +51,7 @@
  <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
  <div class="layout">
   <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
-   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="couriers">♧ Kuryeler</button><button data-page="links">⇄ Hesap eşleştirme</button>
+   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="applications">✉ Başvurular</button><button data-page="couriers">♧ Kuryeler</button><button data-page="links">⇄ Hesap eşleştirme</button>
   </nav></aside>
   <main>
    <section id="page-overview" class="page">
@@ -99,7 +99,12 @@
       </div>
      </div>
     </section>
-    <section id="page-couriers" class="page hidden">
+    <section id="page-applications" class="page hidden">
+    <div class="pagehead"><div><h1>Restoran Başvuruları</h1><div class="muted">Başvuruları incele. Yalnızca onayladıkların için restoran hesabı açılır ve davet e-postası gönderilir.</div></div><button class="secondary" id="refreshApplications">↻ Yenile</button></div>
+    <div class="notice">Onaylama işlemi restoran kaydını oluşturur, başvuru e-postasına güvenli hesap daveti gönderir ve hesabı yalnızca o restorana bağlar. E-posta gönderimi Supabase Auth e-posta teslimat ayarlarına bağlıdır.</div>
+    <div class="card tablewrap" id="applicationsTable"><div class="empty">Başvurular yükleniyor…</div></div>
+   </section>
+   <section id="page-couriers" class="page hidden">
     <div class="pagehead"><div><h1>Kurye Yönetimi</h1><div class="muted">Kurye kayıtlarını ve aktiflik durumunu yönet.</div></div></div>
     <div class="card"><h2>Kurye ekle</h2><form id="courierForm" class="formrow"><input id="courierName" required placeholder="Kurye adı soyadı"><input id="courierPhone" placeholder="Telefon"><button type="submit">Kurye ekle</button></form><p id="courierMessage" class="subtle"></p></div>
     <div class="section card"><div id="couriersTable" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
@@ -129,7 +134,7 @@
  const statusClass=s=>["delivered","accepted","picked_up"].includes(s)?"green":["rejected","cancelled"].includes(s)?"red":["new","preparing","ready"].includes(s)?"amber":"";
  const MENU_CATEGORIES=["Ana Yemek","Döner & Dürüm","Kebap","Burger","Pizza","Pide & Lahmacun","Sandviç & Tost","Kahvaltı","Çorba","Salata","Atıştırmalık","Tatlı","Pasta & Kek","Dondurma","İçecek","Sos","Yan Ürün","Diğer"];
  function showMessage(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className=kind||"subtle";}
- function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="orders")renderOrders();if(name==="restaurants"){$("restaurantListView").classList.remove("hidden");$("restaurantDetailView").classList.add("hidden");renderRestaurants();populateMenuRestaurants();}if(name==="couriers")renderCouriers();if(name==="links")loadLinks();}
+ function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="orders")renderOrders();if(name==="applications")loadApplications();if(name==="restaurants"){$("restaurantListView").classList.remove("hidden");$("restaurantDetailView").classList.add("hidden");renderRestaurants();populateMenuRestaurants();}if(name==="couriers")renderCouriers();if(name==="links")loadLinks();}
  async function requireAdmin(session){
   if(!session?.user)return false;
   const {data,error}=await db.from("user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
@@ -311,6 +316,28 @@
     if(del){const m=menuItems.find(x=>x.id===Number(del.dataset.deleteMenu));if(!m||!confirm('"'+m.name+'" menüden silinsin mi?'))return;const {error}=await db.from("menu_items").delete().eq("id",m.id);if(error)throw error;await loadMenuItems();}
    }catch(err){showMessage("menuMessage",err.message,"error");}
   });
+
+ async function loadApplications(){
+  const host=$("applicationsTable");if(!host)return;host.innerHTML='<div class="empty">Başvurular yükleniyor…</div>';
+  try{
+   const {data,error}=await db.from("restaurant_applications").select("*").order("created_at",{ascending:false});
+   if(error)throw error;
+   const rows=data||[];
+   host.innerHTML=rows.length?'<table class="table"><thead><tr><th>Restoran / Yetkili</th><th>İletişim</th><th>Adres</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.restaurant_name)+'</b><div class="subtle">'+esc(x.contact_name)+'</div>'+(x.notes?'<div class="subtle">'+esc(x.notes)+'</div>':'')+'</td><td>'+esc(x.email)+'<div class="subtle">'+esc(x.phone)+'</div></td><td>'+esc(x.address)+'</td><td>'+date(x.created_at)+'</td><td><span class="pill '+(x.status==="approved"?"green":x.status==="rejected"?"red":"amber")+'">'+(x.status==="approved"?"Onaylandı":x.status==="rejected"?"Reddedildi":"Bekliyor")+'</span></td><td>'+(x.status==="pending"?'<div class="actions"><button data-application-action="approve" data-application-id="'+x.id+'">Onayla ve davet gönder</button><button class="danger" data-application-action="reject" data-application-id="'+x.id+'">Reddet</button></div>':(x.status==="approved"?"Davet gönderildi":"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz restoran başvurusu yok.</div>';
+  }catch(err){host.innerHTML='<div class="empty error">Başvurular alınamadı: '+esc(err.message)+'</div>';}
+ }
+ $("refreshApplications").addEventListener("click",loadApplications);
+ $("applicationsTable").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-application-action]");if(!b)return;
+  const id=Number(b.dataset.applicationId),action=b.dataset.applicationAction;
+  if(!confirm(action==="approve"?"Bu restoranı oluşturup başvuru e-posta adresine güvenli giriş daveti gönderelim mi?":"Bu başvuru reddedilsin mi?"))return;
+  b.disabled=true;b.textContent="İşleniyor…";
+  try{
+   const {data,error}=await db.functions.invoke("admin-approve-restaurant",{body:{application_id:id,action}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   alert(data?.message||"İşlem tamamlandı.");await loadApplications();await loadAll();
+  }catch(err){alert("İşlem tamamlanamadı: "+(err.message||"Bir hata oluştu."));b.disabled=false;b.textContent=action==="approve"?"Onayla ve davet gönder":"Reddet";}
+ });
  function renderCouriers(){$("couriersTable").innerHTML=couriers.length?'<table class="table"><thead><tr><th>Kurye</th><th>Telefon</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+couriers.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||"—")+'</td><td><span class="pill '+(c.is_active?"green":"red")+'">'+(c.is_active?"Aktif":"Pasif")+'</span></td><td><button class="secondary" data-toggle-courier="'+c.id+'">'+(c.is_active?"Pasife al":"Aktifleştir")+'</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz kurye eklenmemiş.</div>';}
  $("couriersTable").addEventListener("click",async e=>{const b=e.target.closest("[data-toggle-courier]");if(!b)return;const c=couriers.find(x=>x.id===Number(b.dataset.toggleCourier));try{const {error}=await db.from("couriers").update({is_active:!c.is_active}).eq("id",c.id);if(error)throw error;await loadAll();}catch(err){alert(err.message);}});
  $("courierForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("couriers").insert({name:$("courierName").value.trim(),phone:$("courierPhone").value.trim()||null});if(error)throw error;$("courierForm").reset();showMessage("courierMessage","Kurye eklendi.","success");await loadAll();}catch(err){showMessage("courierMessage",err.message,"error");}});
