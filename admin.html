@@ -35,7 +35,7 @@
  <form id="forgotEmailForm" class="loginbox recovery-overlay hidden">
   <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. İstek sonucunu burada açıkça göstereceğiz.</p>
   <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
-  <button id="sendRecoveryBtn" type="submit">E-posta gönder</button>
+  <button id="sendRecoveryBtn" type="button">E-posta gönder</button>
   <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
   <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
@@ -174,14 +174,17 @@
   $("forgotEmailForm").classList.remove("recovery-overlay");
   $("loginForm").classList.remove("hidden");
  });
- $("forgotEmailForm").addEventListener("submit",async e=>{
-  e.preventDefault();const email=$("recoveryEmail").value.trim();if(!email)return;
-  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Kod gönderiliyor…";
+ $("sendRecoveryBtn").addEventListener("click",async()=>{
+  const email=$("recoveryEmail").value.trim();
+  if(!email){$("recoveryMessage").textContent="Lütfen yönetici e-posta adresini yaz."; $("recoveryEmail").focus();return;}
+  if(!$("recoveryEmail").checkValidity()){$("recoveryMessage").textContent="Lütfen geçerli bir e-posta adresi yaz."; $("recoveryEmail").focus();return;}
+  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Gönderim isteği hazırlanıyor…";
   try{
+   $("recoveryMessage").textContent="Supabase’e bağlanılıyor…";
    const {error}=await db.auth.resetPasswordForEmail(email);
    if(error)throw error;
-   $("recoveryMessage").textContent="İstek Supabase’e iletildi. Bu, e-postanın teslim edildiğini garanti etmez. Gelen kutusu ve spam klasörünü kontrol et. E-posta ulaşmazsa gönderici sağlayıcısının test kısıtlaması devam ediyor olabilir.";
-  }catch(err){$("recoveryMessage").textContent="Kod gönderilemedi: "+(err.message||"Bir hata oluştu.");}
+   $("recoveryMessage").textContent="İstek Supabase tarafından kabul edildi; e-postanın teslim edildiği anlamına gelmez. Gelen kutusu ve spam klasörünü kontrol et. E-posta gelmezse Resend test kısıtlaması gönderimi engelliyor olabilir.";
+  }catch(err){$("recoveryMessage").textContent="Gönderim başarısız: "+(err?.message||String(err)||"Bilinmeyen hata");}
   finally{$("sendRecoveryBtn").disabled=false;}
  });
  $("backToRecoveryBtn").addEventListener("click",()=>{
