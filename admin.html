@@ -57,12 +57,11 @@
    if(!email.checkValidity()){msg.textContent="Geçerli bir e-posta adresi yaz.";email.focus();return;}
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
-    const response=await fetch("https://xmdvxzpicksrcpcbyvke.supabase.co/auth/v1/recover",{
-     method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"},
-     body:JSON.stringify({email:value,redirect_to:location.origin+location.pathname})
-    });
-    if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.msg||data.message||data.error_description||data.error||detail;}catch(_){}throw new Error(detail);}
-    msg.textContent="Şifre yenileme isteği kabul edildi. Gelen kutusu ve spam klasörünü kontrol et.";
+    if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
+    const recoveryClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+    const {error}=await recoveryClient.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
+    if(error)throw error;
+    msg.textContent="Şifre yenileme bağlantısı gönderildi. Gelen kutusu ve spam klasörünü kontrol et.";
    }catch(err){msg.textContent="Gönderim başarısız: "+(err.message||String(err));}
    finally{button.disabled=false;}
   });
