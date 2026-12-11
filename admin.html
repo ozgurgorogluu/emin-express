@@ -28,6 +28,7 @@
   <label>E-posta<input id="email" type="email" autocomplete="username" required placeholder="yonetici@..."></label>
   <label>Şifre<input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz"></label>
   <button id="loginBtn" type="submit">Güvenli giriş yap</button>
+  <button id="googleLoginBtn" type="button" class="secondary" style="width:100%;margin-top:10px">Google hesabımla giriş yap</button>
   <button id="forgotBtn" type="button" class="linkbtn">Şifremi unuttum</button>
   <div id="forgotEmailForm" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #e5e7eb">
    <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir.</p>
@@ -188,6 +189,7 @@
   const ok=await requireAdmin(session);
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
  }
+ $("googleLoginBtn").addEventListener("click",async()=>{const b=$("googleLoginBtn");b.disabled=true;$("loginMessage").textContent="Google girişine yönlendiriliyorsun…";try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(err){$("loginMessage").textContent=err.message||"Google ile giriş başlatılamadı.";b.disabled=false;}});
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
  $("backToLoginBtn").addEventListener("click",()=>{
   $("forgotEmailForm").classList.add("hidden");
