@@ -28,28 +28,29 @@
   <label>E-posta<input id="email" type="email" autocomplete="username" required placeholder="yonetici@..."></label>
   <label>Şifre<input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz"></label>
   <button id="loginBtn" type="submit">Güvenli giriş yap</button>
-  <a id="forgotBtn" href="#forgotEmailForm" class="linkbtn" onclick="window.eminExpressShowRecovery(event)">Şifremi unuttum</a>
+  <button id="forgotBtn" type="button" class="linkbtn">Şifremi unuttum</button>
+  <div id="forgotEmailForm" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #e5e7eb">
+   <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir.</p>
+   <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" placeholder="yonetici@..."></label>
+   <button id="sendRecoveryBtn" type="button">E-posta gönder</button>
+   <button id="backToLoginBtn" type="button" class="linkbtn">Vazgeç</button>
+   <p id="recoveryMessage" class="subtle" role="status"></p>
+  </div>
   <p id="loginMessage" class="subtle" role="status"></p>
   <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
- </form>
- <form id="forgotEmailForm" class="loginbox recovery-overlay hidden">
-  <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. İstek sonucunu burada açıkça göstereceğiz.</p>
-  <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
-  <button id="sendRecoveryBtn" type="button" >E-posta gönder</button>
-  <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
-  <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
  <script>
  (function(){
   const $=id=>document.getElementById(id);
-  const form=$("forgotEmailForm"),login=$("loginForm"),email=$("recoveryEmail"),msg=$("recoveryMessage");
-  $("backToLoginBtn").addEventListener("click",function(e){
-   e.preventDefault();e.stopPropagation();
-   form.classList.add("hidden");form.classList.remove("recovery-overlay");
-   login.classList.remove("hidden");msg.textContent="";
+  const form=$("forgotEmailForm"),email=$("recoveryEmail"),msg=$("recoveryMessage");
+  $("forgotBtn").addEventListener("click",function(){
+   form.classList.remove("hidden");$("forgotBtn").classList.add("hidden");
+   email.value=($("email").value||"").trim();email.focus();
   });
-  $("sendRecoveryBtn").addEventListener("click",async function(e){
-   e.preventDefault();e.stopPropagation();
+  $("backToLoginBtn").addEventListener("click",function(){
+   form.classList.add("hidden");$("forgotBtn").classList.remove("hidden");msg.textContent="";
+  });
+  $("sendRecoveryBtn").addEventListener("click",async function(){
    const value=email.value.trim();
    if(!value){msg.textContent="Lütfen yönetici e-posta adresini yaz.";email.focus();return;}
    if(!email.checkValidity()){msg.textContent="Geçerli bir e-posta adresi yaz.";email.focus();return;}
@@ -157,21 +158,7 @@
 </div>
 <script>
 
-window.eminExpressShowRecovery=function(event){
- if(event)event.preventDefault();
- const login=document.getElementById("loginForm");
- const form=document.getElementById("forgotEmailForm");
- const email=document.getElementById("recoveryEmail");
- const source=document.getElementById("email");
- if(!login||!form||!email)return;
- document.getElementById("loginView")?.classList.remove("hidden");
- login.classList.add("hidden");
- form.classList.remove("hidden");
- form.classList.add("recovery-overlay");
- email.value=(source?.value||"").trim();
- document.getElementById("recoveryMessage").textContent="";
- email.focus();
-};
+
 (function(){
  const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
