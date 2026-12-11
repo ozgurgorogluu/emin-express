@@ -35,7 +35,7 @@
  <form id="forgotEmailForm" class="loginbox recovery-overlay hidden">
   <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. İstek sonucunu burada açıkça göstereceğiz.</p>
   <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
-  <button id="sendRecoveryBtn" type="button">E-posta gönder</button>
+  <button id="sendRecoveryBtn" type="button" onclick="document.getElementById('recoveryMessage').textContent='Düğme çalıştı. E-posta isteği başlatılıyor…';">E-posta gönder</button>
   <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
   <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
