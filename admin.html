@@ -33,14 +33,14 @@
   <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
  </form>
  <form id="forgotEmailForm" class="loginbox recovery-overlay hidden">
-  <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. Şifre yenileme bağlantısını bu adrese göndereceğiz.</p>
+  <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. E-postana 6 haneli doğrulama kodu göndereceğiz.</p>
   <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
   <button id="sendRecoveryBtn" type="submit">E-posta gönder</button>
   <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
   <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
  <form id="resetForm" class="loginbox hidden" style="margin-top:16px">
-  <h2>Yeni şifre belirle</h2><p class="subtle">E-posta bağlantısıyla geldiniz. Yeni şifrenizi iki kez yazın.</p>
+  <h2>Yeni şifre belirle</h2><p class="subtle">Doğrulama tamamlandı. Yeni şifreni iki kez yaz.</p>
   <label>Yeni şifre<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter"></label>
   <label>Yeni şifre tekrar<input id="newPasswordAgain" type="password" minlength="8" autocomplete="new-password" required placeholder="Şifreyi tekrar yazın"></label>
   <button id="savePasswordBtn" type="submit">Şifremi güncelle</button>
