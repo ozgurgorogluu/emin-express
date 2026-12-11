@@ -167,16 +167,29 @@
   $("loginForm").classList.remove("hidden");
  });
  $("forgotEmailForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const email=$("recoveryEmail").value.trim();
-  if(!email)return;
-  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Gönderiliyor…";
+  e.preventDefault();const email=$("recoveryEmail").value.trim();if(!email)return;
+  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Kod gönderiliyor…";
   try{
-   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
+   const {error}=await db.auth.resetPasswordForEmail(email);
    if(error)throw error;
-   $("recoveryMessage").textContent="İstek Supabase’e iletildi. E-postanın ulaşması için e-posta gönderim servisi etkin olmalıdır; gelen kutusu ve spam klasörünü kontrol et.";
-  }catch(err){$("recoveryMessage").textContent="E-posta gönderilemedi: "+(err.message||"Bir hata oluştu.");}
+   $("otpEmail").value=email;$("forgotEmailForm").classList.add("hidden");$("forgotEmailForm").classList.remove("recovery-overlay");
+   $("recoveryOtpForm").classList.remove("hidden");$("recoveryToken").focus();
+   $("otpMessage").textContent="E-postana gelen 6 haneli kodu gir.";
+  }catch(err){$("recoveryMessage").textContent="Kod gönderilemedi: "+(err.message||"Bir hata oluştu.");}
   finally{$("sendRecoveryBtn").disabled=false;}
+ });
+ $("backToRecoveryBtn").addEventListener("click",()=>{
+  $("recoveryOtpForm").classList.add("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
+ });
+ $("recoveryOtpForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("verifyRecoveryBtn").disabled=true;$("otpMessage").textContent="Kod doğrulanıyor…";
+  try{
+   const {error}=await db.auth.verifyOtp({email:$("otpEmail").value.trim(),token:$("recoveryToken").value.trim(),type:"recovery"});
+   if(error)throw error;
+   $("recoveryOtpForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
+   $("resetMessage").textContent="Kod doğrulandı. Yeni şifreni belirleyebilirsin.";
+  }catch(err){$("otpMessage").textContent="Kod doğrulanamadı: "+(err.message||"Kodu kontrol edip tekrar dene.");}
+  finally{$("verifyRecoveryBtn").disabled=false;}
  });
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
