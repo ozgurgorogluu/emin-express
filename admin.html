@@ -261,7 +261,8 @@
     renderRestaurantMenuCategories();updateMenuCategoryOptions();populateRecommendedItems($("menuItemId").value);renderMenuItems();
    }catch(err){$("menuItemsTable").innerHTML='<div class="error">Menü yüklenemedi: '+esc(err.message)+'</div>';}
   }
-  function populateRecommendedItems(currentId,selectedIds=[]){const select=$("menuRecommendedItems");const rid=Number($("menuRestaurantSelect").value);const choices=menuItems.filter(m=>Number(m.restaurant_id)===rid&&Number(m.id)!==Number(currentId));select.innerHTML=choices.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' · '+money(m.price)+'</option>').join("");Array.from(select.options).forEach(o=>{o.selected=selectedIds.map(String).includes(String(o.value));});if(!choices.length)select.innerHTML='<option disabled>Önce bu restorana başka ürün ekleyin</option>';}\n  function renderMenuItems(){
+  function populateRecommendedItems(currentId,selectedIds=[]){const select=$("menuRecommendedItems");const rid=Number($("menuRestaurantSelect").value);const choices=menuItems.filter(m=>Number(m.restaurant_id)===rid&&Number(m.id)!==Number(currentId));select.innerHTML=choices.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' · '+money(m.price)+'</option>').join("");Array.from(select.options).forEach(o=>{o.selected=selectedIds.map(String).includes(String(o.value));});if(!choices.length)select.innerHTML='<option disabled>Önce bu restorana başka ürün ekleyin</option>';}
+  function renderMenuItems(){
    const existing=[...new Set(menuItems.map(m=>(m.category||"Ana Yemek").trim()).filter(Boolean))];
    const categories=menuCategoryOrder.filter(c=>existing.includes(c));
    const orderedCategories=[...categories,...existing.filter(c=>!categories.includes(c))];
