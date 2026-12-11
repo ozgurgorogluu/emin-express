@@ -74,8 +74,9 @@
   });
  })();
  </script>
+ </form>
  <form id="recoveryOtpForm" class="loginbox hidden" style="margin-top:16px">
-  <h2>Doğrulama kodu</h2><p class="subtle">E-postana gelen 6 haneli kodu gir.</p>
+  <h2>Doğrulama kodu</h2><p class="subtle">E-postana gelen 8 haneli kodu gir.</p>
   <label>E-posta<input id="otpEmail" type="email" readonly></label>
   <label>8 haneli kod<input id="recoveryToken" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" required placeholder="12345678"></label>
   <button id="verifyRecoveryBtn" type="submit">Kodu doğrula</button>
