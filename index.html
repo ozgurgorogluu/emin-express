@@ -154,6 +154,15 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <label class="settings-label" for="accountLanguage">Dil seçeneği</label>
 <select class="field" id="accountLanguage"><option value="tr">Türkçe</option><option value="en">English</option></select>
 <div class="settings-divider"></div>
+<strong class="settings-group-title">Şifre yenileme</strong>
+<p class="hint">Hesabın için yeni bir şifre belirle. En az 8 karakter kullan.</p>
+<label class="settings-label" for="customerNewPassword">Yeni şifre</label>
+<input class="field" id="customerNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Yeni şifren (en az 8 karakter)">
+<label class="settings-label" for="customerConfirmPassword">Yeni şifre tekrar</label>
+<input class="field" id="customerConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Yeni şifreni tekrar yaz">
+<button type="button" class="primary" id="changeCustomerPassword">Şifremi güncelle</button>
+<p id="customerPasswordMessage" class="hint" role="status" aria-live="polite"></p>
+<div class="settings-divider"></div>
 <strong class="settings-group-title">Kampanya bildirimleri</strong>
 <p class="hint">İzin verirsen kampanya ve fırsat duyurularını seçtiğin kanaldan alabilirsin. İzin vermediğin kanaldan tanıtım mesajı gönderilmez.</p>
 <label class="settings-consent"><input type="checkbox" id="campaignEmailConsent"><span><b>Kampanyalarla ilgili e-posta al</b><small>E-posta adresine kampanya ve fırsat duyuruları gönderilsin.</small></span></label>
@@ -333,6 +342,24 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   $("campaignSmsConsent").checked=prefs.ee_campaign_sms_consent===true;
   $("settingsMessage").textContent="";
  }
+ $("changeCustomerPassword").addEventListener("click",async()=>{
+  const btn=$("changeCustomerPassword"),password=$("customerNewPassword").value,confirm=$("customerConfirmPassword").value,status=$("customerPasswordMessage");
+  status.textContent="";
+  if(password.length<8){status.textContent="Şifre en az 8 karakter olmalı.";return;}
+  if(password!==confirm){status.textContent="Şifreler birbiriyle eşleşmiyor.";return;}
+  btn.disabled=true;btn.textContent="Şifre güncelleniyor…";status.textContent="Güvenli bağlantı kuruluyor…";
+  try{
+   const {data:{user},error:sessionError}=await db.auth.getUser();
+   if(sessionError)throw sessionError;
+   if(!user)throw new Error("Oturumun sona ermiş. Lütfen tekrar giriş yap.");
+   const {error}=await db.auth.updateUser({password});
+   if(error)throw error;
+   $("customerNewPassword").value="";$("customerConfirmPassword").value="";
+   status.textContent="Şifren başarıyla güncellendi.";
+   status.style.color="#24743b";
+  }catch(err){status.textContent=err.message||"Şifre güncellenemedi. Lütfen tekrar dene.";status.style.color="#b94b12";}
+  finally{btn.disabled=false;btn.textContent="Şifremi güncelle";}
+ });
  $("saveAccountSettings").addEventListener("click",async()=>{
   const btn=$("saveAccountSettings");btn.disabled=true;$("settingsMessage").textContent="Ayarlar kaydediliyor…";
   try{
