@@ -312,18 +312,23 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   const password=$("partnerPassword").value;
   if(password.length<12){status.textContent="Şifre en az 12 karakter olmalı.";status.style.color="#b94b12";return;}
   const payload={restaurant_name:$("partnerRestaurantName").value.trim(),contact_name:$("partnerContactName").value.trim(),email,phone:$("partnerPhone").value.trim(),address:$("partnerAddress").value.trim(),notes:$("partnerNotes").value.trim()||null};
-  btn.disabled=true;btn.textContent="Hesap oluşturuluyor…";status.textContent="Güvenli restoran hesabınız oluşturuluyor…";status.style.color="#777";
+  btn.disabled=true;btn.textContent="Hesap oluşturuluyor…";status.textContent="Restoran hesabınızın şifresi ayarlanıyor…";status.style.color="#777";
   try{
-   const {data:signup,error:signupError}=await db.auth.signUp({email,password,options:{data:{full_name:payload.contact_name,account_type:"restaurant_applicant"},emailRedirectTo:window.location.origin+window.location.pathname}});
-   if(signupError)throw signupError;
-   if(!signup?.user)throw new Error("Hesap oluşturulamadı. Lütfen tekrar deneyin.");
+   const {data:authData,error:authError}=await db.auth.getUser();
+   if(authError)throw authError;
+   const signedInUser=authData?.user;
+   if(!signedInUser?.email||signedInUser.email.toLowerCase()!==email){
+    throw new Error("Güvenlik için başvuruda yazdığınız e-posta, şu anda giriş yaptığınız hesapla aynı olmalı. Önce bu e-posta ile giriş yapın.");
+   }
+   const {error:passwordError}=await db.auth.updateUser({password,data:{account_type:"restaurant_applicant",full_name:payload.contact_name}});
+   if(passwordError)throw passwordError;
    const {error:applicationError}=await db.from("restaurant_applications").insert(payload);
    if(applicationError){
     status.textContent="Hesap oluşturuldu ancak başvuru kaydedilemedi. Aynı e-posta ve şifreyle yeniden kayıt açmayın; destekle iletişime geçin. Hata: "+applicationError.message;
     status.style.color="#b94b12";return;
    }
    form.reset();
-   status.textContent="Hesabınız oluşturuldu ve başvurunuz alındı. E-posta adresinizi doğrulayın. Yönetici onayından sonra bu e-posta ve belirlediğiniz şifreyle restoran paneline girebilirsiniz.";
+   status.textContent="Başvurunuz alındı. E-posta adresiniz doğrulanmış durumda. Yönetici onayından sonra bu e-posta ve belirlediğiniz şifreyle restoran paneline girebilirsiniz.";
    status.style.color="#24743b";
   }catch(err){
    status.textContent="Başvuru gönderilemedi: "+(err.message||"Lütfen tekrar deneyin.");
