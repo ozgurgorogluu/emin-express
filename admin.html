@@ -39,6 +39,33 @@
   <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
   <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
+ <script>
+ (function(){
+  const $=id=>document.getElementById(id);
+  const form=$("forgotEmailForm"),login=$("loginForm"),email=$("recoveryEmail"),msg=$("recoveryMessage");
+  $("backToLoginBtn").addEventListener("click",function(e){
+   e.preventDefault();e.stopPropagation();
+   form.classList.add("hidden");form.classList.remove("recovery-overlay");
+   login.classList.remove("hidden");msg.textContent="";
+  });
+  $("sendRecoveryBtn").addEventListener("click",async function(e){
+   e.preventDefault();e.stopPropagation();
+   const value=email.value.trim();
+   if(!value){msg.textContent="Lütfen yönetici e-posta adresini yaz.";email.focus();return;}
+   if(!email.checkValidity()){msg.textContent="Geçerli bir e-posta adresi yaz.";email.focus();return;}
+   const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
+   try{
+    const response=await fetch("https://xmdvxzpicksrcpcbyvke.supabase.co/auth/v1/recover",{
+     method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"},
+     body:JSON.stringify({email:value,redirect_to:location.origin+location.pathname})
+    });
+    if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.msg||data.message||data.error_description||data.error||detail;}catch(_){}throw new Error(detail);}
+    msg.textContent="Şifre yenileme isteği kabul edildi. Gelen kutusu ve spam klasörünü kontrol et.";
+   }catch(err){msg.textContent="Gönderim başarısız: "+(err.message||String(err));}
+   finally{button.disabled=false;}
+  });
+ })();
+ </script>
  <form id="recoveryOtpForm" class="loginbox hidden" style="margin-top:16px">
   <h2>Doğrulama kodu</h2><p class="subtle">E-postana gelen 6 haneli kodu gir.</p>
   <label>E-posta<input id="otpEmail" type="email" readonly></label>
@@ -175,19 +202,6 @@ window.eminExpressShowRecovery=function(event){
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
  }
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
- $("sendRecoveryBtn").addEventListener("click",async()=>{
-  const email=$("recoveryEmail").value.trim();
-  showMessage("recoveryMessage","Gönderim başlatılıyor…");
-  if(!email){showMessage("recoveryMessage","Lütfen yönetici e-posta adresini yaz.","error");$("recoveryEmail").focus();return;}
-  if(!$("recoveryEmail").checkValidity()){showMessage("recoveryMessage","Geçerli bir e-posta adresi yaz.","error");$("recoveryEmail").focus();return;}
-  const button=$("sendRecoveryBtn");button.disabled=true;
-  try{
-   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-   if(error)throw error;
-   showMessage("recoveryMessage","Şifre yenileme isteği kabul edildi. Gelen kutusu ve spam klasörünü kontrol et.","success");
-  }catch(err){showMessage("recoveryMessage","Gönderim başarısız: "+(err?.message||String(err)),"error");}
-  finally{button.disabled=false;}
- });
  $("backToLoginBtn").addEventListener("click",()=>{
   $("forgotEmailForm").classList.add("hidden");
   $("forgotEmailForm").classList.remove("recovery-overlay");
