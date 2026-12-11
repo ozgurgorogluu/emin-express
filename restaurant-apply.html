@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emin Express | Restoran Başvurusu</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:650px;margin:35px auto;padding:20px}.card{background:#fff;border:1px solid #e5e9f0;border-radius:18px;padding:25px;box-shadow:0 10px 30px #18233a0b}.brand{font-weight:900;letter-spacing:.1em;color:#b45309}.brand span{color:#172033}h1{margin:12px 0 4px;font-size:27px}.muted{color:#718096}.form{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:22px}.form label{display:grid;gap:6px;font-weight:650;font-size:13px}.form input,.form textarea{width:100%;padding:12px;border:1px solid #dce2eb;border-radius:10px;font:inherit}.wide{grid-column:1/-1}button{border:0;border-radius:10px;background:#f59e0b;color:#201506;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer}.msg{margin-top:12px;min-height:22px}.success{color:#15803d}.error{color:#b91c1c}@media(max-width:560px){.wrap{margin:12px auto;padding:12px}.form{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head><body><main class="wrap"><section class="card"><div class="brand">EMİN <span>EXPRESS</span></div><h1>Restoranını sisteme dahil et</h1><p class="muted">Başvurunu gönder. Bilgilerini inceledikten sonra onay verirsek hesabını oluşturup güvenli giriş bağlantısını e-posta adresine göndereceğiz.</p>
+<form id="applicationForm" class="form">
+<label>Restoran adı<input id="restaurantName" required minlength="2" maxlength="120" placeholder="Restoranınızın adı"></label>
+<label>Yetkili adı soyadı<input id="contactName" required minlength="2" maxlength="120" placeholder="Adınız soyadınız"></label>
+<label>E-posta<input id="email" type="email" required maxlength="254" placeholder="ornek@restoran.com"></label>
+<label>Telefon<input id="phone" type="tel" required minlength="7" maxlength="40" placeholder="05xx xxx xx xx"></label>
+<label class="wide">Restoran adresi<textarea id="address" required minlength="5" maxlength="500" rows="3" placeholder="Açık adres"></textarea></label>
+<label class="wide">Ek bilgi (isteğe bağlı)<textarea id="notes" maxlength="1000" rows="3" placeholder="Çalışma saatleri, mutfak türü vb."></textarea></label>
+<div class="wide"><button id="sendBtn" type="submit">Başvuruyu gönder</button><div id="message" class="msg" role="status"></div></div>
+</form></section></main>
+<script>
+(()=>{const URL="https://xmdvxzpicksrcpcbyvke.supabase.co",KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O",db=window.supabase.createClient(URL,KEY);const $=id=>document.getElementById(id);
+$("applicationForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("sendBtn"),msg=$("message");btn.disabled=true;msg.className="msg";msg.textContent="Başvurun gönderiliyor…";
+try{const payload={restaurant_name:$("restaurantName").value.trim(),contact_name:$("contactName").value.trim(),email:$("email").value.trim().toLowerCase(),phone:$("phone").value.trim(),address:$("address").value.trim(),notes:$("notes").value.trim()||null};const {error}=await db.from("restaurant_applications").insert(payload);if(error)throw error;$("applicationForm").reset();msg.className="msg success";msg.textContent="Başvurun alındı. İnceleme sonrası e-posta adresinden bilgilendirileceksin.";}
+catch(err){msg.className="msg error";msg.textContent="Başvuru gönderilemedi: "+(err.message||"Bir hata oluştu.");}finally{btn.disabled=false;}});
+})();
+</script></body></html>
