@@ -28,7 +28,7 @@
   <label>E-posta<input id="email" type="email" autocomplete="username" required placeholder="yonetici@..."></label>
   <label>Şifre<input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz"></label>
   <button id="loginBtn" type="submit">Güvenli giriş yap</button>
-  <button id="googleLoginBtn" type="button" class="secondary" style="width:100%;margin-top:10px">Google hesabımla giriş yap</button>
+  <button id="googleLoginBtn" type="button" class="secondary" style="width:100%;margin-top:10px" onclick="window.eminGoogleLogin()">Google hesabımla giriş yap</button>
   <button id="forgotBtn" type="button" class="linkbtn">Şifremi unuttum</button>
   <div id="forgotEmailForm" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #e5e7eb">
    <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir.</p>
@@ -416,6 +416,23 @@
  });
  checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
 })();
+</script>
+<script>
+window.eminGoogleLogin = async function(){
+ const b=document.getElementById("googleLoginBtn");
+ const m=document.getElementById("loginMessage");
+ if(b)b.disabled=true;
+ if(m)m.textContent="Google bağlantısı açılıyor…";
+ try{
+  if(!window.supabase){throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");}
+  const client=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"}});
+  if(error)throw error;
+ }catch(e){
+  if(m)m.textContent="Google girişi başlatılamadı: "+(e.message||String(e));
+  if(b)b.disabled=false;
+ }
+};
 </script>
 </body>
 </html>
