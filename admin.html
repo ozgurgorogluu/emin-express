@@ -35,7 +35,7 @@
  <form id="forgotEmailForm" class="loginbox recovery-overlay hidden">
   <h2>Şifre yenileme</h2><p class="subtle">Yönetici hesabına kayıtlı e-posta adresini gir. İstek sonucunu burada açıkça göstereceğiz.</p>
   <label>E-posta adresi<input id="recoveryEmail" type="email" autocomplete="email" required placeholder="yonetici@..."></label>
-  <button id="sendRecoveryBtn" type="button" onclick="document.getElementById('recoveryMessage').textContent='Düğme çalıştı. E-posta isteği başlatılıyor…';">E-posta gönder</button>
+  <button id="sendRecoveryBtn" type="button" onclick="window.eminExpressSendRecovery()">E-posta gönder</button>
   <button id="backToLoginBtn" type="button" class="linkbtn">Giriş ekranına dön</button>
   <p id="recoveryMessage" class="subtle" role="status"></p>
  </form>
@@ -174,19 +174,21 @@
   $("forgotEmailForm").classList.remove("recovery-overlay");
   $("loginForm").classList.remove("hidden");
  });
- $("sendRecoveryBtn").addEventListener("click",async()=>{
-  const email=$("recoveryEmail").value.trim();
-  if(!email){$("recoveryMessage").textContent="Lütfen yönetici e-posta adresini yaz."; $("recoveryEmail").focus();return;}
-  if(!$("recoveryEmail").checkValidity()){$("recoveryMessage").textContent="Lütfen geçerli bir e-posta adresi yaz."; $("recoveryEmail").focus();return;}
-  $("sendRecoveryBtn").disabled=true;$("recoveryMessage").textContent="Gönderim isteği hazırlanıyor…";
+ window.eminExpressSendRecovery=async()=>{
+  const email=$("recoveryEmail").value.trim(),message=$("recoveryMessage"),button=$("sendRecoveryBtn");
+  if(!email){message.textContent="Lütfen yönetici e-posta adresini yaz."; $("recoveryEmail").focus();return;}
+  if(!$("recoveryEmail").checkValidity()){message.textContent="Lütfen geçerli bir e-posta adresi yaz."; $("recoveryEmail").focus();return;}
+  button.disabled=true;message.textContent="Supabase bağlantısı kuruluyor…";
   try{
-   $("recoveryMessage").textContent="Supabase’e bağlanılıyor…";
-   const {error}=await db.auth.resetPasswordForEmail(email);
-   if(error)throw error;
-   $("recoveryMessage").textContent="İstek Supabase tarafından kabul edildi; e-postanın teslim edildiği anlamına gelmez. Gelen kutusu ve spam klasörünü kontrol et. E-posta gelmezse Resend test kısıtlaması gönderimi engelliyor olabilir.";
-  }catch(err){$("recoveryMessage").textContent="Gönderim başarısız: "+(err?.message||String(err)||"Bilinmeyen hata");}
-  finally{$("sendRecoveryBtn").disabled=false;}
- });
+   const result=await Promise.race([
+    db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("15 saniyede yanıt alınamadı. İnternet bağlantısını ve Supabase Auth e-posta ayarlarını kontrol et.")),15000))
+   ]);
+   if(result.error)throw result.error;
+   message.textContent="Supabase isteği kabul etti. Bu, e-postanın teslim edildiğini garanti etmez. Gelen kutusu ve spam klasörünü kontrol et.";
+  }catch(err){message.textContent="Gönderim başarısız: "+(err?.message||String(err)||"Bilinmeyen hata");}
+  finally{button.disabled=false;}
+ };
  $("backToRecoveryBtn").addEventListener("click",()=>{
   $("recoveryOtpForm").classList.add("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
  });
