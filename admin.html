@@ -412,6 +412,22 @@
    $("loginView").classList.remove("hidden");$("loginForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
    $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
   }
+  if(event==="SIGNED_IN" && session){
+   $("loginMessage").textContent="Google oturumu doğrulanıyor…";
+   setTimeout(async()=>{
+    try{
+     const ok=await requireAdmin(session);
+     if(!ok){
+      await db.auth.signOut();
+      $("loginMessage").textContent="Bu Google hesabında yönetici yetkisi bulunamadı.";
+      $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+     }
+    }catch(err){
+     $("loginMessage").textContent="Yönetici paneli yüklenemedi: "+(err.message||String(err));
+     $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+    }
+   },0);
+  }
   if(event==="SIGNED_OUT"){currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");}
  });
  checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
