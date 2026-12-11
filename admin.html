@@ -58,7 +58,8 @@
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
-    const {error}=await db.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
+    const recoveryDb=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+    const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
     $("forgotEmailForm").classList.add("hidden");
     $("forgotEmailForm").classList.remove("recovery-overlay");
