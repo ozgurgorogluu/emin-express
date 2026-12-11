@@ -171,7 +171,7 @@
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[];
+ let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=false;
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
@@ -221,7 +221,7 @@
   $("savePasswordBtn").disabled=true;$("resetMessage").textContent="Şifre güncelleniyor…";
   try{const {error}=await db.auth.updateUser({password:p});if(error)throw error;
    $("resetMessage").textContent="Şifren güncellendi. Yönetici girişi yapabilirsin.";
-   $("resetForm").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value="";
+   isPasswordRecovery=false; $("resetForm").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value=""; await db.auth.signOut();
   }catch(err){$("resetMessage").textContent="Şifre güncellenemedi: "+(err.message||"Bir hata oluştu.");}
   finally{$("savePasswordBtn").disabled=false;}
  });
@@ -415,10 +415,11 @@
  document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
  db.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"){
-   $("loginView").classList.remove("hidden");$("loginForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
+   isPasswordRecovery=true;
+   $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
    $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
   }
-  if(event==="SIGNED_IN" && session){
+  if(event==="SIGNED_IN" && session && !isPasswordRecovery){
    $("loginMessage").textContent="Google oturumu doğrulanıyor…";
    setTimeout(async()=>{
     try{
