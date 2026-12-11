@@ -28,7 +28,7 @@
   <label>E-posta<input id="email" type="email" autocomplete="username" required placeholder="yonetici@..."></label>
   <label>Şifre<input id="password" type="password" autocomplete="current-password" required placeholder="Şifreniz"></label>
   <button id="loginBtn" type="submit">Güvenli giriş yap</button>
-  <a id="forgotBtn" href="#forgotEmailForm" class="linkbtn">Şifremi unuttum</a>
+  <a id="forgotBtn" href="#forgotEmailForm" class="linkbtn" onclick="window.eminExpressShowRecovery(event)">Şifremi unuttum</a>
   <p id="loginMessage" class="subtle" role="status"></p>
   <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
  </form>
@@ -129,6 +129,21 @@
  </div>
 </div>
 <script>
+window.eminExpressShowRecovery=function(event){
+ if(event)event.preventDefault();
+ const login=document.getElementById("loginForm");
+ const form=document.getElementById("forgotEmailForm");
+ const email=document.getElementById("recoveryEmail");
+ const source=document.getElementById("email");
+ if(!login||!form||!email)return;
+ document.getElementById("loginView")?.classList.remove("hidden");
+ login.classList.add("hidden");
+ form.classList.remove("hidden");
+ form.classList.add("recovery-overlay");
+ email.value=(source?.value||"").trim();
+ document.getElementById("recoveryMessage").textContent="";
+ email.focus();
+};
 (function(){
  const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
@@ -159,16 +174,6 @@
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
  }
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
- $("forgotBtn").addEventListener("click",e=>{
-  e.preventDefault();
-  $("loginView").classList.remove("hidden");
-  $("forgotEmailForm").classList.remove("hidden");
-  $("forgotEmailForm").classList.add("recovery-overlay");
-  $("loginForm").classList.add("hidden");
-  $("recoveryMessage").textContent="";
-  $("recoveryEmail").value=$("email").value.trim();
-  $("recoveryEmail").focus();
- });
  $("backToLoginBtn").addEventListener("click",()=>{
   $("forgotEmailForm").classList.add("hidden");
   $("forgotEmailForm").classList.remove("recovery-overlay");
