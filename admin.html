@@ -206,14 +206,24 @@
   $("recoveryOtpForm").classList.add("hidden");$("loginForm").classList.remove("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
  });
  $("recoveryOtpForm").addEventListener("submit",async e=>{
-  e.preventDefault();$("verifyRecoveryBtn").disabled=true;$("otpMessage").textContent="Kod doğrulanıyor…";
+  e.preventDefault();
+  const email=$("otpEmail").value.trim(),token=$("recoveryToken").value.trim();
+  $("verifyRecoveryBtn").disabled=true;$("otpMessage").textContent="Kod doğrulanıyor…";
+  isPasswordRecovery=true;
   try{
-   const {error}=await db.auth.verifyOtp({email:$("otpEmail").value.trim(),token:$("recoveryToken").value.trim(),type:"recovery"});
+   const {data,error}=await db.auth.verifyOtp({email,token,type:"recovery"});
    if(error)throw error;
-   $("recoveryOtpForm").classList.add("hidden");$("resetForm").classList.remove("hidden");
+   if(!data?.session)throw new Error("Kod kabul edildi ancak şifre yenileme oturumu oluşmadı. Yeni kod isteyip tekrar deneyin.");
+   $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+   $("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.add("hidden");
+   $("resetForm").classList.remove("hidden");
    $("resetMessage").textContent="Kod doğrulandı. Yeni şifreni belirleyebilirsin.";
-  }catch(err){$("otpMessage").textContent="Kod doğrulanamadı: "+(err.message||"Kodu kontrol edip tekrar dene.");}
-  finally{$("verifyRecoveryBtn").disabled=false;}
+   $("newPassword").value="";$("newPasswordAgain").value="";
+   $("newPassword").focus();
+  }catch(err){
+   isPasswordRecovery=false;
+   $("otpMessage").textContent="Kod doğrulanamadı: "+(err.message||"Kodu kontrol edip tekrar dene.");
+  }finally{$("verifyRecoveryBtn").disabled=false;}
  });
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
