@@ -323,20 +323,20 @@
    const {data,error}=await db.from("restaurant_applications").select("*").order("created_at",{ascending:false});
    if(error)throw error;
    const rows=data||[];
-   host.innerHTML=rows.length?'<table class="table"><thead><tr><th>Restoran / Yetkili</th><th>İletişim</th><th>Adres</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.restaurant_name)+'</b><div class="subtle">'+esc(x.contact_name)+'</div>'+(x.notes?'<div class="subtle">'+esc(x.notes)+'</div>':'')+'</td><td>'+esc(x.email)+'<div class="subtle">'+esc(x.phone)+'</div></td><td>'+esc(x.address)+'</td><td>'+date(x.created_at)+'</td><td><span class="pill '+(x.status==="approved"?"green":x.status==="rejected"?"red":"amber")+'">'+(x.status==="approved"?"Onaylandı":x.status==="rejected"?"Reddedildi":"Bekliyor")+'</span></td><td>'+(x.status==="pending"?'<div class="actions"><button data-application-action="approve" data-application-id="'+x.id+'">Onayla ve davet gönder</button><button class="danger" data-application-action="reject" data-application-id="'+x.id+'">Reddet</button></div>':(x.status==="approved"?"Davet gönderildi":"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz restoran başvurusu yok.</div>';
+   host.innerHTML=rows.length?'<table class="table"><thead><tr><th>Restoran / Yetkili</th><th>İletişim</th><th>Adres</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.restaurant_name)+'</b><div class="subtle">'+esc(x.contact_name)+'</div>'+(x.notes?'<div class="subtle">'+esc(x.notes)+'</div>':'')+'</td><td>'+esc(x.email)+'<div class="subtle">'+esc(x.phone)+'</div></td><td>'+esc(x.address)+'</td><td>'+date(x.created_at)+'</td><td><span class="pill '+(x.status==="approved"?"green":x.status==="rejected"?"red":"amber")+'">'+(x.status==="approved"?"Onaylandı":x.status==="rejected"?"Reddedildi":"Bekliyor")+'</span></td><td>'+(x.status==="pending"?'<div class="actions"><button data-application-action="approve" data-application-id="'+x.id+'">Onayla ve hesabı aç</button><button class="danger" data-application-action="reject" data-application-id="'+x.id+'">Reddet</button></div>':(x.status==="approved"?"Hesap açıldı":"—"))+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz restoran başvurusu yok.</div>';
   }catch(err){host.innerHTML='<div class="empty error">Başvurular alınamadı: '+esc(err.message)+'</div>';}
  }
  $("refreshApplications").addEventListener("click",loadApplications);
  $("applicationsTable").addEventListener("click",async e=>{
   const b=e.target.closest("[data-application-action]");if(!b)return;
   const id=Number(b.dataset.applicationId),action=b.dataset.applicationAction;
-  if(!confirm(action==="approve"?"Bu restoranı oluşturup başvuru e-posta adresine güvenli giriş daveti gönderelim mi?":"Bu başvuru reddedilsin mi?"))return;
+  if(!confirm(action==="approve"?"Bu restoranı oluşturup başvuru e-posta adresine restoran hesabını etkinleştirelim mi?":"Bu başvuru reddedilsin mi?"))return;
   b.disabled=true;b.textContent="İşleniyor…";
   try{
    const {data,error}=await db.functions.invoke("admin-approve-restaurant",{body:{application_id:id,action}});
    if(error)throw error;if(data?.error)throw new Error(data.error);
    alert(data?.message||"İşlem tamamlandı.");await loadApplications();await loadAll();
-  }catch(err){alert("İşlem tamamlanamadı: "+(err.message||"Bir hata oluştu."));b.disabled=false;b.textContent=action==="approve"?"Onayla ve davet gönder":"Reddet";}
+  }catch(err){alert("İşlem tamamlanamadı: "+(err.message||"Bir hata oluştu."));b.disabled=false;b.textContent=action==="approve"?"Onayla ve hesabı aç":"Reddet";}
  });
  function renderCouriers(){$("couriersTable").innerHTML=couriers.length?'<table class="table"><thead><tr><th>Kurye</th><th>Telefon</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>'+couriers.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||"—")+'</td><td><span class="pill '+(c.is_active?"green":"red")+'">'+(c.is_active?"Aktif":"Pasif")+'</span></td><td><button class="secondary" data-toggle-courier="'+c.id+'">'+(c.is_active?"Pasife al":"Aktifleştir")+'</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Henüz kurye eklenmemiş.</div>';}
  $("couriersTable").addEventListener("click",async e=>{const b=e.target.closest("[data-toggle-courier]");if(!b)return;const c=couriers.find(x=>x.id===Number(b.dataset.toggleCourier));try{const {error}=await db.from("couriers").update({is_active:!c.is_active}).eq("id",c.id);if(error)throw error;await loadAll();}catch(err){alert(err.message);}});
