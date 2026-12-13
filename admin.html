@@ -59,7 +59,7 @@
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
     const recoveryDb=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
-    const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
+    const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html?mode=recovery"});
     if(error)throw error;
     $("forgotEmailForm").classList.add("hidden");
     $("forgotEmailForm").classList.remove("recovery-overlay");
@@ -168,7 +168,7 @@
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery");
+ let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
@@ -195,7 +195,7 @@
  }
  async function checkSession(){
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
-  if(isPasswordRecovery){showPasswordRecovery();return;}
+  if(isPasswordRecovery && session){showPasswordRecovery();return;}
   if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
   const ok=await requireAdmin(session);
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
@@ -429,7 +429,7 @@
  $("courierLinkForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("courier_members").insert({courier_id:Number($("linkCourier").value),user_id:$("courierUserId").value.trim()});if(error)throw error;showMessage("courierLinkMessage","Kurye hesabı bağlandı.","success");$("courierUserId").value="";await loadLinks();}catch(err){showMessage("courierLinkMessage",err.message,"error");}});
  document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
  db.auth.onAuthStateChange((event,session)=>{
-  if(event==="PASSWORD_RECOVERY"){
+  if(event==="PASSWORD_RECOVERY" || (event==="SIGNED_IN" && new URLSearchParams(location.search).get("mode")==="recovery")){
    showPasswordRecovery();
   }
   if(event==="SIGNED_IN" && session && !isPasswordRecovery){
