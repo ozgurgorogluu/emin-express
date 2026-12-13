@@ -120,7 +120,7 @@
 </form>
 </div>
 <div id="appView" class="shell hidden">
- <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button type="button" class="secondary" onclick="enableOrderNotifications()">🔔 Bildirimleri aç</button><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
+ <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button type="button" class="secondary" onclick="window.enableOrderNotifications()">🔔 Bildirimleri aç</button><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
  <div class="layout">
   <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
    <button type="button" class="nav-order-button active" data-page="orders">🔔 SİPARİŞLER <span id="navOrderCount" class="pill amber" style="float:right">0</span></button>
@@ -277,7 +277,7 @@
   $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
  }
  let orderRealtimeChannel=null;
- function enableOrderNotifications(){if(!("Notification" in window)){alert("Bu tarayıcı bildirimleri desteklemiyor.");return;}Notification.requestPermission().then(p=>alert(p==="granted"?"Yeni sipariş bildirimleri etkinleştirildi.":"Bildirim izni verilmedi; tarayıcı ayarlarından açabilirsin."));}
+ window.enableOrderNotifications=async function(){const b=document.querySelector(".top button[onclick*=enableOrderNotifications]");if(!("Notification" in window)){alert("Bu tarayıcı web bildirimlerini desteklemiyor. iPhone’da ana ekrana eklenmiş uygulamayı açıp tekrar dene.");return;}try{const p=await Notification.requestPermission();if(p==="granted"){if(b)b.textContent="🔔 Bildirimler açık";alert("Bildirim izni verildi. Yönetici paneli açıkken yeni sipariş bildirimleri gösterilecek.");}else{alert("Bildirim izni verilmedi. Tarayıcı/uygulama ayarlarından Emin Express bildirimlerini açmalısın.");}}catch(e){alert("Bildirim izni açılamadı: "+(e.message||e));}};
  function startOrderRealtime(){if(orderRealtimeChannel)return;orderRealtimeChannel=db.channel("admin-live-orders").on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},payload=>{const o=payload.new||{},r=restaurants.find(x=>Number(x.id)===Number(o.restaurant_id)),title="Yeni sipariş #"+(o.id??""),body=(r?.name||"Emin Express")+(o.total!=null?" · "+money(o.total):"");try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=880;gain.gain.value=.12;osc.start();osc.stop(ctx.currentTime+.35);}}catch(e){}if("Notification" in window&&Notification.permission==="granted"){try{new Notification(title,{body,tag:"emin-order-"+o.id});}catch(e){}}loadAll().catch(err=>console.error("Sipariş yenileme hatası:",err));}).subscribe(status=>console.info("Sipariş bildirim bağlantısı:",status));}
  async function checkSession(){
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
