@@ -142,6 +142,20 @@
      <div class="card"><div class="statlabel">Aktif restoran</div><div class="stat" id="statRestaurants">—</div></div>
      <div class="card"><div class="statlabel">Aktif kurye</div><div class="stat" id="statCouriers">—</div></div>
     </div>
+    <div class="section card" id="earningsSummary">
+     <div class="pagehead" style="margin-bottom:14px"><div><h2 style="margin:0">Kazanç ve Sipariş Özeti</h2><div class="muted">Sipariş sayısı, teslim edilen satışlar ve komisyon geliri</div></div>
+      <div class="actions"><button type="button" class="secondary" data-summary-period="day">Günlük</button><button type="button" class="secondary" data-summary-period="week">Haftalık</button><button type="button" class="secondary" data-summary-period="month">Aylık</button></div>
+     </div>
+     <p id="summaryPeriodLabel" class="subtle"></p>
+     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <div class="card"><div class="statlabel">Gelen sipariş</div><div class="stat" id="summaryOrderCount">0</div></div>
+      <div class="card"><div class="statlabel">Teslim edilen sipariş</div><div class="stat" id="summaryDeliveredCount">0</div></div>
+      <div class="card"><div class="statlabel">Teslim edilen satış tutarı</div><div class="stat" id="summarySales">₺0</div></div>
+      <div class="card"><div class="statlabel">Komisyon geliri (brüt)</div><div class="stat" id="summaryCommission">₺0</div></div>
+     </div>
+     <div class="section"><h2>Restoran bazında performans</h2><div id="summaryRestaurantTable" class="tablewrap"><div class="empty">Özet hazırlanıyor…</div></div></div>
+     <p class="subtle">Komisyon geliri, yalnızca teslim edilen siparişlerin restoran komisyon oranına göre hesaplanır. Kurye ödemeleri, vergi ve diğer giderler düşülmemiştir; bu tutar net kâr değildir. İptal ve henüz teslim edilmemiş siparişler kazanca eklenmez.</p>
+    </div>
     <div class="section card"><h2>Son siparişler</h2><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
     <div class="notice">Güvenlik: Yönetici yetkisi giriş yapan hesabın veritabanındaki rolünden kontrol edilir. Bu sayfada yönetici anahtarı veya servis rolü anahtarı bulunmaz.</div>
    </section>
@@ -300,6 +314,30 @@
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
  $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
+ let summaryPeriod="day";
+ function summaryBounds(period){
+  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);
+  if(period==="week"){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);end.setTime(start.getTime());end.setDate(end.getDate()+7);}
+  else if(period==="month"){start.setDate(1);end.setTime(start.getTime());end.setMonth(end.getMonth()+1);}
+  else end.setDate(end.getDate()+1);
+  return {start,end};
+ }
+ function renderEarningsSummary(){
+  if(!$("summaryRestaurantTable"))return;
+  const {start,end}=summaryBounds(summaryPeriod),periodOrders=orders.filter(o=>{const d=new Date(o.created_at);return d>=start&&d<end;});
+  const delivered=periodOrders.filter(o=>o.status==="delivered");
+  const gross=delivered.reduce((n,o)=>n+(Number(o.total)||0),0);
+  const commission=delivered.reduce((n,o)=>{const r=restaurants.find(x=>Number(x.id)===Number(o.restaurant_id));const rate=Number(r?.commission_rate??36);return n+(Number(o.total)||0)*rate/100;},0);
+  const fmt=d=>d.toLocaleDateString("tr-TR");
+  $("summaryPeriodLabel").textContent=(summaryPeriod==="day"?"Bugün":summaryPeriod==="week"?"Bu hafta (Pazartesi–Pazar)":"Bu ay")+" · "+fmt(start)+" – "+fmt(new Date(end.getTime()-1));
+  $("summaryOrderCount").textContent=periodOrders.length;
+  $("summaryDeliveredCount").textContent=delivered.length;
+  $("summarySales").textContent=money(gross);
+  $("summaryCommission").textContent=money(commission);
+  const rows=restaurants.map(r=>{const list=periodOrders.filter(o=>Number(o.restaurant_id)===Number(r.id)),done=list.filter(o=>o.status==="delivered"),sales=done.reduce((n,o)=>n+(Number(o.total)||0),0),rate=Number(r.commission_rate??36),fee=sales*rate/100;return {name:r.name,count:list.length,delivered:done.length,sales,fee,rate};}).filter(x=>x.count>0).sort((a,b)=>b.fee-a.fee);
+  $("summaryRestaurantTable").innerHTML=rows.length?'<table class="table"><thead><tr><th>Restoran</th><th>Gelen sipariş</th><th>Teslim edilen</th><th>Satış tutarı</th><th>Komisyon oranı</th><th>Komisyon geliri</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+x.count+'</td><td>'+x.delivered+'</td><td>'+money(x.sales)+'</td><td>'+x.rate.toLocaleString("tr-TR")+'%</td><td><b>'+money(x.fee)+'</b></td></tr>').join("")+'</tbody></table>':'<div class="empty">Seçilen dönemde sipariş bulunmuyor.</div>';
+ }
+ $("earningsSummary").addEventListener("click",e=>{const b=e.target.closest("[data-summary-period]");if(!b)return;summaryPeriod=b.dataset.summaryPeriod;renderEarningsSummary();});
  $("refreshBtn").addEventListener("click",loadAll);
  async function loadContract(){try{const {data,error}=await db.from("app_settings").select("settings_value,updated_at").eq("settings_key","restaurant_contract").single();if(error)throw error;const v=data.settings_value||{};$("contractTitle").value=v.title||"Emin Express Restoran İş Ortaklığı Sözleşmesi";$("contractBody").value=v.body||"";$("contractVersion").textContent="Sürüm "+(v.version||1)+" · "+(data.updated_at?new Date(data.updated_at).toLocaleDateString("tr-TR"):"");}catch(err){showMessage("contractMessage","Sözleşme yüklenemedi: "+err.message,"error");}}
  function drawContractPng(title,body,version){
@@ -323,7 +361,7 @@
  
  $("contractForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("saveContractBtn");b.disabled=true;try{const {data:old,error:readError}=await db.from("app_settings").select("settings_value").eq("settings_key","restaurant_contract").single();if(readError)throw readError;const previous=old.settings_value||{};const payload={title:$("contractTitle").value.trim(),body:$("contractBody").value.trim(),version:(Number(previous.version)||1)+1};const {error}=await db.from("app_settings").update({settings_value:payload,updated_at:new Date().toISOString()}).eq("settings_key","restaurant_contract");if(error)throw error;showMessage("contractMessage","Sözleşme yayınlandı. Restoran hesaplarında görüntülenebilir.","success");await loadContract();}catch(err){showMessage("contractMessage","Kaydedilemedi: "+err.message,"error");}finally{b.disabled=false;}});
  document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",loadAll));
- async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(300),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
+ async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(5000),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderEarningsSummary();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"Restoran")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
  function renderOverview(){$("statOrders").textContent=orders.length;$("statNew").textContent=orders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(orders,8)+'</tbody></table>';}
  function renderOrders(){const term=($("orderSearch")?.value||"").toLocaleLowerCase("tr-TR"),filter=$("orderFilter")?.value||"";const list=orders.filter(o=>(!filter||o.status===filter)&&(!term||[o.id,o.customer_name,o.customer_phone,o.restaurants?.name].join(" ").toLocaleLowerCase("tr-TR").includes(term)));$("ordersTable").innerHTML=list.length?'<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody>'+list.map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"—")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><select data-order-status="'+esc(o.id)+'">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table>':'<div class="empty">Bu filtrede sipariş bulunamadı.</div>';}
