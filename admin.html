@@ -58,23 +58,15 @@
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
-    // E-posta gönderimi için ana yönetim betiğinin yüklenmesini beklemeyiz.
-    // Supabase resetPasswordForEmail oturum gerektirmez; OTP doğrulaması
-    // sayfanın ana istemcisinde aynı varsayılan Auth depolamasıyla yapılır.
+    // Restoran panelindekiyle aynı akış: e-postaya tek tıklamalı yenileme bağlantısı gönder.
     const recoveryDb=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(
      "https://xmdvxzpicksrcpcbyvke.supabase.co",
      "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"
     ));
     const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
-    $("otpEmail").value=value;
-    $("recoveryToken").value="";
-    $("forgotEmailForm").classList.add("hidden");
-    $("forgotEmailForm").classList.remove("recovery-overlay");
-    $("loginForm").classList.add("hidden");
-    $("recoveryOtpForm").classList.remove("hidden");
-    $("otpMessage").textContent="E-postana gönderilen 8 haneli kodu gir.";
-    $("recoveryToken").focus();
+    msg.textContent="Şifre yenileme bağlantısı e-postana gönderildi. E-postanı ve gereksiz (spam) klasörünü kontrol et.";
+    msg.className="subtle success";
    }catch(err){msg.textContent="Gönderim başarısız: "+(err.message||String(err));}
    finally{button.disabled=false;}
   });
@@ -273,7 +265,10 @@
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   if(isPasswordRecovery){
    if(session)showPasswordRecovery();
-   else {$("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.remove("hidden");}
+   else {
+    $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+    $("loginMessage").textContent="Şifre yenileme bağlantısı doğrulanamadı veya süresi dolmuş. Yeni bağlantı isteyip e-postadaki bağlantıya doğrudan tıkla.";
+   }
    return;
   }
   if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
