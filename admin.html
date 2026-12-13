@@ -58,7 +58,8 @@
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
-    const recoveryDb=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+    const recoveryDb=window.eminSupabaseClient;
+    if(!recoveryDb)throw new Error("Güvenli oturum henüz hazır değil. Sayfayı yenileyip tekrar deneyin.");
     const {error}=await recoveryDb.auth.resetPasswordForEmail(value);
     if(error)throw error;
     $("otpEmail").value=value;
@@ -171,6 +172,8 @@
  const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
  const db=window.supabase.createClient(URL,KEY);
+ // Şifre yenileme ve yönetici paneli aynı Supabase Auth oturumunu paylaşır.
+ window.eminSupabaseClient=db;
  const $=id=>document.getElementById(id);
  let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
