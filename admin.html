@@ -65,7 +65,7 @@
      "https://xmdvxzpicksrcpcbyvke.supabase.co",
      "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"
     ));
-    const {error}=await recoveryDb.auth.resetPasswordForEmail(value);
+    const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
     $("otpEmail").value=value;
     $("recoveryToken").value="";
@@ -85,7 +85,7 @@
   <h2>Doğrulama kodu</h2><p class="subtle">E-postana gelen 8 haneli kodu gir.</p>
   <label>E-posta<input id="otpEmail" type="email" readonly></label>
   <label>8 haneli kod<input id="recoveryToken" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" required placeholder="12345678"></label>
-  <button id="verifyRecoveryBtn" type="submit">Kodu doğrula</button>
+  <button id="verifyRecoveryBtn" type="button">Kodu doğrula</button>
   <button id="backToRecoveryBtn" type="button" class="linkbtn">Geri dön</button>
   <p id="otpMessage" class="subtle" role="status"></p>
  </form>
@@ -254,6 +254,7 @@
  }
   // OTP doğrulaması yalnızca form submit olayında bir kez çalışır.
  $("recoveryOtpForm").addEventListener("submit",verifyRecoveryCode);
+  $("verifyRecoveryBtn").addEventListener("click",verifyRecoveryCode);
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
   if(p!==p2){$("resetMessage").textContent="Şifreler eşleşmiyor.";return;}
