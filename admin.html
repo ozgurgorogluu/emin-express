@@ -180,7 +180,7 @@
  // Şifre yenileme ve yönetici paneli aynı Supabase Auth oturumunu paylaşır.
  window.eminSupabaseClient=db;
  const $=id=>document.getElementById(id);
- let currentUser=null,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
+ let currentUser=null,passwordLoginInProgress=false,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
@@ -217,7 +217,7 @@
   if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
  }
  $("googleLoginBtn").addEventListener("click",async()=>{const b=$("googleLoginBtn");b.disabled=true;$("loginMessage").textContent="Google girişine yönlendiriliyorsun…";try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(err){$("loginMessage").textContent=err.message||"Google ile giriş başlatılamadı.";b.disabled=false;}});
- $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="Giriş kontrol ediliyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;const ok=await requireAdmin(data.session);if(!ok){await db.auth.signOut();throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş.");}$("loginMessage").textContent="";}catch(err){$("loginMessage").textContent=err.message||"Giriş yapılamadı.";}finally{$("loginBtn").disabled=false;}});
+ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;passwordLoginInProgress=true;$("loginMessage").textContent="E-posta ve şifre doğrulanıyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data||!data.session)throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Sayfayı yenileyip tekrar dene.");$("loginMessage").textContent="Yönetici yetkisi kontrol ediliyor…";const ok=await requireAdmin(data.session);if(!ok){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");throw new Error("Hesap bulundu ancak user_roles tablosunda yönetici yetkisi doğrulanamadı.");}$("loginMessage").textContent="Yönetici paneli açılıyor…";}catch(err){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginMessage").textContent="Giriş hatası: "+(err&&err.message?err.message:String(err));}finally{passwordLoginInProgress=false;$("loginBtn").disabled=false;}});
  $("backToLoginBtn").addEventListener("click",()=>{
   $("forgotEmailForm").classList.add("hidden");
   $("forgotEmailForm").classList.remove("recovery-overlay");
@@ -449,6 +449,8 @@
  $("courierLinkForm").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await db.from("courier_members").insert({courier_id:Number($("linkCourier").value),user_id:$("courierUserId").value.trim()});if(error)throw error;showMessage("courierLinkMessage","Kurye hesabı bağlandı.","success");$("courierUserId").value="";await loadLinks();}catch(err){showMessage("courierLinkMessage",err.message,"error");}});
  document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
  db.auth.onAuthStateChange((event,session)=>{
+  // E-posta/şifre girişi kendi submit akışında doğrulanır; çift doğrulama yarışını önle.
+  if(event==="SIGNED_IN" && passwordLoginInProgress)return;
   // Recovery oturumu normal yönetici girişi olarak işlenmemeli.
   if(isPasswordRecovery && session){
    showPasswordRecovery();
