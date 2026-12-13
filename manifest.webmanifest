@@ -1,0 +1,17 @@
+{
+  "name": "Emin Express Yönetici",
+  "short_name": "Emin Yönetici",
+  "start_url": "/emin-express/admin.html",
+  "scope": "/emin-express/",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "/emin-express/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
