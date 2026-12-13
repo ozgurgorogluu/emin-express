@@ -58,8 +58,13 @@
    const button=$("sendRecoveryBtn");button.disabled=true;msg.textContent="Gönderim başlatılıyor…";
    try{
     if(!window.supabase)throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");
-    const recoveryDb=window.eminSupabaseClient;
-    if(!recoveryDb)throw new Error("Güvenli oturum henüz hazır değil. Sayfayı yenileyip tekrar deneyin.");
+    // E-posta gönderimi için ana yönetim betiğinin yüklenmesini beklemeyiz.
+    // Supabase resetPasswordForEmail oturum gerektirmez; OTP doğrulaması
+    // sayfanın ana istemcisinde aynı varsayılan Auth depolamasıyla yapılır.
+    const recoveryDb=window.eminRecoveryClient||(window.eminRecoveryClient=window.supabase.createClient(
+     "https://xmdvxzpicksrcpcbyvke.supabase.co",
+     "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"
+    ));
     const {error}=await recoveryDb.auth.resetPasswordForEmail(value);
     if(error)throw error;
     $("otpEmail").value=value;
