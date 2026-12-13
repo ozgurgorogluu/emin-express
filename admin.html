@@ -372,6 +372,47 @@
  
  $("contractForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("saveContractBtn");b.disabled=true;try{const {data:old,error:readError}=await db.from("app_settings").select("settings_value").eq("settings_key","restaurant_contract").single();if(readError)throw readError;const previous=old.settings_value||{};const payload={title:$("contractTitle").value.trim(),body:$("contractBody").value.trim(),version:(Number(previous.version)||1)+1};const {error}=await db.from("app_settings").update({settings_value:payload,updated_at:new Date().toISOString()}).eq("settings_key","restaurant_contract");if(error)throw error;showMessage("contractMessage","Sözleşme yayınlandı. Restoran hesaplarında görüntülenebilir.","success");await loadContract();}catch(err){showMessage("contractMessage","Kaydedilemedi: "+err.message,"error");}finally{b.disabled=false;}});
  document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",loadAll));
+ function populatePayoutRestaurantSelect(){
+  const select=$("payoutRestaurantSelect"),current=select.value;
+  select.innerHTML='<option value="">Restoran seçin</option>'+restaurants.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");
+  if(current&&restaurants.some(r=>String(r.id)===current))select.value=current;
+ }
+ async function loadAdminPayouts(){
+  const rid=Number($("payoutRestaurantSelect").value),host=$("adminPayoutHistory");
+  if(!rid){$("payoutAdminContent").classList.add("hidden");return;}
+  const restaurant=restaurants.find(r=>Number(r.id)===rid);
+  $("payoutAdminContent").classList.remove("hidden");host.innerHTML='<div class="empty">Ödeme kayıtları yükleniyor…</div>';
+  $("payoutAdminMessage").textContent=restaurant?restaurant.name+" için bakiye özeti":"";
+  try{
+   const [ordersResult,paymentsResult]=await Promise.all([
+    db.from("orders").select("id,total,created_at").eq("restaurant_id",rid).eq("status","delivered").order("created_at",{ascending:false}),
+    db.from("restaurant_payouts").select("id,amount,paid_at,note,status,created_at").eq("restaurant_id",rid).order("paid_at",{ascending:false})
+   ]);
+   if(ordersResult.error)throw ordersResult.error;if(paymentsResult.error)throw paymentsResult.error;
+   const delivered=ordersResult.data||[],payments=paymentsResult.data||[],rate=Number(restaurant?.commission_rate??36);
+   const gross=delivered.reduce((sum,o)=>sum+Number(o.total||0),0),earned=gross*(1-rate/100);
+   const paid=payments.reduce((sum,p)=>sum+Number(p.amount||0),0),balance=earned-paid;
+   $("adminPayoutEarned").textContent=money(earned);$("adminPayoutPaid").textContent=money(paid);$("adminPayoutBalance").textContent=money(balance);$("adminPayoutCount").textContent=String(payments.length);
+   host.innerHTML=payments.length?'<table class="table"><thead><tr><th>Ödeme tarihi</th><th>Tutar</th><th>Durum</th><th>Açıklama</th></tr></thead><tbody>'+payments.map(p=>'<tr><td>'+date(p.paid_at)+'</td><td><b>'+money(p.amount)+'</b></td><td><span class="pill green">Ödeme yapıldı</span></td><td>'+esc(p.note||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Bu restorana henüz ödeme kaydedilmemiş.</div>';
+   $("adminPayoutCalculation").innerHTML='Teslim edilen sipariş: <b>'+delivered.length+'</b> · Komisyon oranı: <b>%'+esc(rate)+'</b> · Teslim edilen sipariş tutarı: <b>'+money(gross)+'</b><p class="subtle">Hakediş = teslim edilen sipariş tutarı × (1 − komisyon oranı). Kalan bakiye = toplam hakediş − bugüne kadar kaydedilen ödemeler.</p>';
+  }catch(err){host.innerHTML='<div class="empty error">Bakiye yüklenemedi: '+esc(err.message)+'</div>';}
+ }
+ $("payoutRestaurantSelect").addEventListener("change",loadAdminPayouts);
+ $("payoutsAdminRefresh").addEventListener("click",loadAdminPayouts);
+ $("adminPayoutDate").value=new Date().toISOString().slice(0,10);
+ $("adminPayoutForm").addEventListener("submit",async e=>{
+  e.preventDefault();const rid=Number($("payoutRestaurantSelect").value),amount=Number($("adminPayoutAmount").value),dateValue=$("adminPayoutDate").value;
+  if(!rid){$("adminPayoutFormMessage").textContent="Önce restoran seç.";return;}
+  if(!Number.isFinite(amount)||amount<=0||!dateValue){$("adminPayoutFormMessage").textContent="Tutarı ve tarihi kontrol et.";return;}
+  const btn=$("adminPayoutSave");btn.disabled=true;$("adminPayoutFormMessage").textContent="Kaydediliyor…";
+  try{
+   const paidAt=new Date(dateValue+"T12:00:00").toISOString();
+   const {error}=await db.from("restaurant_payouts").insert({restaurant_id:rid,amount,paid_at:paidAt,note:$("adminPayoutNote").value.trim()||null,status:"paid"});
+   if(error)throw error;
+   $("adminPayoutForm").reset();$("adminPayoutDate").value=new Date().toISOString().slice(0,10);$("adminPayoutFormMessage").textContent="Ödeme kaydedildi.";await loadAdminPayouts();
+  }catch(err){$("adminPayoutFormMessage").textContent="Ödeme kaydedilemedi: "+err.message;}
+  finally{btn.disabled=false;}
+ });
  async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,payment_method,status,total,restaurant_id,created_at,cancellation_reason,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(5000),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderEarningsSummary();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"Restoran")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
  function renderOverview(){$("statOrders").textContent=orders.length;$("statNew").textContent=orders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(orders,8)+'</tbody></table>';}
