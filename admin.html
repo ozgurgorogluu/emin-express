@@ -96,6 +96,36 @@
   <button id="savePasswordBtn" type="submit">Şifremi güncelle</button>
   <p id="resetMessage" class="subtle" role="status"></p>
  </form>
+ <script>
+ (function(){
+  const $=id=>document.getElementById(id);
+  const button=$("verifyRecoveryBtn");
+  if(!button)return;
+  button.addEventListener("click",async function(e){
+   e.preventDefault();
+   const email=$("otpEmail").value.trim(),token=$("recoveryToken").value.trim(),status=$("otpMessage");
+   if(!email){status.textContent="E-posta bulunamadı. Şifre yenileme isteğini yeniden başlat.";return;}
+   if(!/^\\d{8}$/.test(token)){status.textContent="Lütfen e-postana gelen 8 haneli kodu gir.";return;}
+   button.disabled=true;status.textContent="Kod doğrulanıyor…";
+   try{
+    if(!window.supabase)throw new Error("Supabase bağlantısı yüklenmedi. Sayfayı yenile.");
+    const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"));
+    const {data,error}=await client.auth.verifyOtp({email,token,type:"recovery"});
+    if(error)throw error;
+    if(!data||!data.session)throw new Error("Kod doğrulandı ancak şifre yenileme oturumu açılamadı. Yeni kod iste.");
+    $("loginForm").classList.add("hidden");
+    $("forgotEmailForm").classList.add("hidden");
+    $("recoveryOtpForm").classList.add("hidden");
+    $("resetForm").classList.remove("hidden");
+    $("resetMessage").textContent="Kod doğrulandı. Yeni şifreni belirleyebilirsin.";
+    $("newPassword").value="";$("newPasswordAgain").value="";
+    $("newPassword").focus();
+   }catch(err){status.textContent="Kod doğrulanamadı: "+(err&&err.message?err.message:String(err));}
+   finally{button.disabled=false;}
+  });
+ })();
+ </script>
+</form>
 </div>
 <div id="appView" class="shell hidden">
  <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
@@ -229,31 +259,6 @@
  $("backToRecoveryBtn").addEventListener("click",()=>{
   $("recoveryOtpForm").classList.add("hidden");$("loginForm").classList.remove("hidden");$("forgotEmailForm").classList.remove("hidden");$("forgotEmailForm").classList.add("recovery-overlay");
  });
- async function verifyRecoveryCode(e){
-  if(e)e.preventDefault();
-  const email=$("otpEmail").value.trim(),token=$("recoveryToken").value.trim();
-  const button=$("verifyRecoveryBtn"),status=$("otpMessage");
-  if(!email){status.textContent="E-posta adresi bulunamadı. Şifre sıfırlama isteğini yeniden başlat.";return;}
-  if(!/^[0-9]{8}$/.test(token)){status.textContent="Lütfen e-postana gelen 8 haneli kodu eksiksiz gir.";return;}
-  button.disabled=true;status.textContent="Kod doğrulanıyor…";
-  try{
-   const {data,error}=await db.auth.verifyOtp({email,token,type:"recovery"});
-   if(error)throw error;
-   if(!data||!data.session)throw new Error("Kod doğrulandı ancak şifre yenileme oturumu alınamadı. Yeni kod iste.");
-   isPasswordRecovery=true;
-   $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
-   $("loginForm").classList.add("hidden");$("recoveryOtpForm").classList.add("hidden");
-   $("resetForm").classList.remove("hidden");
-   $("resetMessage").textContent="Kod doğrulandı. Yeni şifreni belirleyebilirsin.";
-   $("newPassword").value="";$("newPasswordAgain").value="";
-   $("newPassword").focus();
-  }catch(err){
-   status.textContent="Kod doğrulanamadı: "+(err&&err.message?err.message:String(err));
-  }finally{button.disabled=false;}
- }
-  // OTP doğrulaması yalnızca form submit olayında bir kez çalışır.
- $("recoveryOtpForm").addEventListener("submit",verifyRecoveryCode);
-  $("verifyRecoveryBtn").addEventListener("click",verifyRecoveryCode);
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
   if(p!==p2){$("resetMessage").textContent="Şifreler eşleşmiyor.";return;}
