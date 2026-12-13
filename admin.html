@@ -131,7 +131,7 @@
  <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
  <div class="layout">
   <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
-   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="applications">✉ Başvurular</button><button data-page="couriers">♧ Kuryeler</button><button data-page="contract">📄 Restoran sözleşmesi</button><button data-page="links">⇄ Hesap eşleştirme</button>
+   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="applications">✉ Başvurular</button><button data-page="couriers">♧ Kuryeler</button><button data-page="contract">📄 Restoran sözleşmesi</button><button data-page="links">⇄ Hesap eşleştirme</button><button data-page="security">⚙ Şifre değiştir</button>
   </nav></aside>
   <main>
    <section id="page-overview" class="page">
@@ -195,6 +195,18 @@
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
      <div class="card"><h2>Restoran hesabı bağla</h2><form id="restaurantLinkForm" class="formgrid"><label class="wide">Restoran<select id="linkRestaurant" required></select></label><label class="wide">Kullanıcı UUID<input id="restaurantUserId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><div class="wide"><button type="submit">Restoran hesabını bağla</button></div></form><p id="restaurantLinkMessage" class="subtle"></p><div id="restaurantLinks"></div></div>
      <div class="card"><h2>Kurye hesabı bağla</h2><form id="courierLinkForm" class="formgrid"><label class="wide">Kurye<select id="linkCourier" required></select></label><label class="wide">Kullanıcı UUID<input id="courierUserId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><div class="wide"><button type="submit">Kurye hesabını bağla</button></div></form><p id="courierLinkMessage" class="subtle"></p><div id="courierLinks"></div></div>
+    </div>
+   </section>
+   <section id="page-security" class="page hidden">
+    <div class="pagehead"><div><h1>Yönetici Şifresi</h1><div class="muted">Hesabının giriş şifresini güvenli şekilde değiştir.</div></div></div>
+    <div class="card" style="max-width:560px">
+     <form id="adminPasswordForm" class="formgrid">
+      <label class="wide">Mevcut şifre<input id="adminCurrentPassword" type="password" autocomplete="current-password" required placeholder="Şu an kullandığın şifre"></label>
+      <label class="wide">Yeni şifre<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter"></label>
+      <label class="wide">Yeni şifre tekrar<input id="adminNewPasswordAgain" type="password" minlength="8" autocomplete="new-password" required placeholder="Yeni şifreyi tekrar yaz"></label>
+      <div class="wide"><button id="adminPasswordSave" type="submit">Şifremi değiştir</button></div>
+     </form>
+     <p id="adminPasswordMessage" class="subtle" role="status" aria-live="polite"></p>
     </div>
    </section>
   </main>
@@ -268,6 +280,23 @@
    isPasswordRecovery=false; $("resetForm").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value=""; await db.auth.signOut();
   }catch(err){$("resetMessage").textContent="Şifre güncellenemedi: "+(err.message||"Bir hata oluştu.");}
   finally{$("savePasswordBtn").disabled=false;}
+ });
+ $("adminPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const current=$("adminCurrentPassword").value,newPass=$("adminNewPassword").value,again=$("adminNewPasswordAgain").value;
+  if(newPass.length<8){showMessage("adminPasswordMessage","Yeni şifre en az 8 karakter olmalı.","error");return;}
+  if(newPass!==again){showMessage("adminPasswordMessage","Yeni şifreler eşleşmiyor.","error");return;}
+  if(!currentUser?.email){showMessage("adminPasswordMessage","Yönetici oturumu bulunamadı. Yeniden giriş yap.","error");return;}
+  const btn=$("adminPasswordSave");btn.disabled=true;showMessage("adminPasswordMessage","Mevcut şifre doğrulanıyor…");
+  try{
+   const {data,error:loginError}=await db.auth.signInWithPassword({email:currentUser.email,password:current});
+   if(loginError)throw new Error("Mevcut şifre yanlış veya doğrulanamadı.");
+   if(!data?.session)throw new Error("Oturum doğrulanamadı. Yeniden giriş yapıp tekrar dene.");
+   const {error}=await db.auth.updateUser({password:newPass});if(error)throw error;
+   $("adminPasswordForm").reset();
+   showMessage("adminPasswordMessage","Şifren başarıyla değiştirildi. Bundan sonra yeni şifrenle giriş yapabilirsin.","success");
+  }catch(err){showMessage("adminPasswordMessage","Şifre değiştirilemedi: "+(err.message||"Bir hata oluştu."),"error");}
+  finally{btn.disabled=false;}
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
  $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
