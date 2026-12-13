@@ -61,7 +61,7 @@
     // E-posta gönderimi için ana yönetim betiğinin yüklenmesini beklemeyiz.
     // Supabase resetPasswordForEmail oturum gerektirmez; OTP doğrulaması
     // sayfanın ana istemcisinde aynı varsayılan Auth depolamasıyla yapılır.
-    const recoveryDb=window.eminRecoveryClient||(window.eminRecoveryClient=window.supabase.createClient(
+    const recoveryDb=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(
      "https://xmdvxzpicksrcpcbyvke.supabase.co",
      "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"
     ));
@@ -180,9 +180,8 @@
   }
   const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
- const db=window.supabase.createClient(URL,KEY);
- // Şifre yenileme ve yönetici paneli aynı Supabase Auth oturumunu paylaşır.
- window.eminSupabaseClient=db;
+ const db=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(URL,KEY));
+ // Tüm yönetici ve şifre yenileme işlemleri tek Auth istemcisini kullanır.
  const $=id=>document.getElementById(id);
  let currentUser=null,passwordLoginInProgress=false,restaurants=[],orders=[],couriers=[],menuItems=[],isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
@@ -495,7 +494,7 @@ window.eminGoogleLogin = async function(){
  if(m)m.textContent="Google bağlantısı açılıyor…";
  try{
   if(!window.supabase){throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");}
-  const client=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O");
+  const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"));
   const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"}});
   if(error)throw error;
  }catch(e){
