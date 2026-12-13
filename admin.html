@@ -240,7 +240,7 @@
    status.textContent="Kod doğrulanamadı: "+(err&&err.message?err.message:String(err));
   }finally{button.disabled=false;}
  }
- $("verifyRecoveryBtn").addEventListener("click",verifyRecoveryCode);
+  // OTP doğrulaması yalnızca form submit olayında bir kez çalışır.
  $("recoveryOtpForm").addEventListener("submit",verifyRecoveryCode);
  $("resetForm").addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value,p2=$("newPasswordAgain").value;
