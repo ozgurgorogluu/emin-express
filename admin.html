@@ -131,7 +131,7 @@
  <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
  <div class="layout">
   <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
-   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="applications">✉ Başvurular</button><button data-page="couriers">♧ Kuryeler</button><button data-page="contract">📄 Restoran sözleşmesi</button><button data-page="links">⇄ Hesap eşleştirme</button><button data-page="security">⚙ Şifre değiştir</button>
+   <button class="active" data-page="overview">▦ Genel Bakış</button><button data-page="earnings">₺ Kazançlar ve Raporlar</button><button data-page="orders">▤ Siparişler</button><button data-page="restaurants">⌂ Restoranlar</button><button data-page="applications">✉ Başvurular</button><button data-page="couriers">♧ Kuryeler</button><button data-page="contract">📄 Restoran sözleşmesi</button><button data-page="links">⇄ Hesap eşleştirme</button><button data-page="security">⚙ Şifre değiştir</button>
   </nav></aside>
   <main>
    <section id="page-overview" class="page">
@@ -142,6 +142,11 @@
      <div class="card"><div class="statlabel">Aktif restoran</div><div class="stat" id="statRestaurants">—</div></div>
      <div class="card"><div class="statlabel">Aktif kurye</div><div class="stat" id="statCouriers">—</div></div>
     </div>
+    <div class="section card"><h2>Son siparişler</h2><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="notice">Güvenlik: Yönetici yetkisi giriş yapan hesabın veritabanındaki rolünden kontrol edilir. Bu sayfada yönetici anahtarı veya servis rolü anahtarı bulunmaz.</div>
+   </section>
+   <section id="page-earnings" class="page hidden">
+    <div class="pagehead"><div><h1>Kazançlar ve Raporlar</h1><div class="muted">Dönem, restoran ve sipariş bazında ayrıntılı kazanç dökümü</div></div><button class="secondary" data-refresh="earnings">↻ Yenile</button></div>
     <div class="section card" id="earningsSummary">
      <div class="pagehead" style="margin-bottom:14px"><div><h2 style="margin:0">Kazanç ve Sipariş Özeti</h2><div class="muted">Sipariş sayısı, teslim edilen satışlar ve komisyon geliri</div></div>
       <div class="actions"><button type="button" class="secondary" data-summary-period="day">Günlük</button><button type="button" class="secondary" data-summary-period="week">Haftalık</button><button type="button" class="secondary" data-summary-period="month">Aylık</button></div>
@@ -156,8 +161,8 @@
      <div class="section"><h2>Restoran bazında performans</h2><div id="summaryRestaurantTable" class="tablewrap"><div class="empty">Özet hazırlanıyor…</div></div></div>
      <p class="subtle">Komisyon geliri, yalnızca teslim edilen siparişlerin restoran komisyon oranına göre hesaplanır. Kurye ödemeleri, vergi ve diğer giderler düşülmemiştir; bu tutar net kâr değildir. İptal ve henüz teslim edilmemiş siparişler kazanca eklenmez.</p>
     </div>
-    <div class="section card"><h2>Son siparişler</h2><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
-    <div class="notice">Güvenlik: Yönetici yetkisi giriş yapan hesabın veritabanındaki rolünden kontrol edilir. Bu sayfada yönetici anahtarı veya servis rolü anahtarı bulunmaz.</div>
+
+    <div class="section card"><h2>Sipariş bazında kazanç dökümü</h2><div class="muted">Seçilen dönemdeki her sipariş, durumu, satış tutarı ve hesaplanan komisyonu.</div><div id="earningsOrderTable" class="tablewrap"><div class="empty">Rapor hazırlanıyor…</div></div></div>
    </section>
    <section id="page-orders" class="page hidden">
     <div class="pagehead"><div><h1>Sipariş Yönetimi</h1><div class="muted">Tüm restoranların siparişlerini görüntüle ve durumlarını takip et.</div></div><button class="secondary" data-refresh="orders">↻ Yenile</button></div>
@@ -247,7 +252,7 @@
  const statusClass=s=>["delivered","accepted","picked_up"].includes(s)?"green":["rejected","cancelled"].includes(s)?"red":["new","preparing","ready"].includes(s)?"amber":"";
  const MENU_CATEGORIES=["Ana Yemek","Döner & Dürüm","Kebap","Burger","Pizza","Pide & Lahmacun","Sandviç & Tost","Kahvaltı","Çorba","Salata","Atıştırmalık","Tatlı","Pasta & Kek","Dondurma","İçecek","Sos","Yan Ürün","Diğer"];
  function showMessage(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className=kind||"subtle";}
- function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="orders")renderOrders();if(name==="applications")loadApplications();if(name==="restaurants"){$("restaurantListView").classList.remove("hidden");$("restaurantDetailView").classList.add("hidden");renderRestaurants();populateMenuRestaurants();}if(name==="couriers")renderCouriers();if(name==="links")loadLinks();if(name==="contract"){loadContract();loadSignedContracts();}}
+ function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="orders")renderOrders();if(name==="earnings")renderEarningsSummary();if(name==="applications")loadApplications();if(name==="restaurants"){$("restaurantListView").classList.remove("hidden");$("restaurantDetailView").classList.add("hidden");renderRestaurants();populateMenuRestaurants();}if(name==="couriers")renderCouriers();if(name==="links")loadLinks();if(name==="contract"){loadContract();loadSignedContracts();}}
  async function requireAdmin(session){
   if(!session?.user)return false;
   const {data,error}=await db.from("user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
@@ -335,6 +340,7 @@
   $("summarySales").textContent=money(gross);
   $("summaryCommission").textContent=money(commission);
   const rows=restaurants.map(r=>{const list=periodOrders.filter(o=>Number(o.restaurant_id)===Number(r.id)),done=list.filter(o=>o.status==="delivered"),sales=done.reduce((n,o)=>n+(Number(o.total)||0),0),rate=Number(r.commission_rate??36),fee=sales*rate/100;return {name:r.name,count:list.length,delivered:done.length,sales,fee,rate};}).filter(x=>x.count>0).sort((a,b)=>b.fee-a.fee);
+  $("earningsOrderTable").innerHTML=periodOrders.length?'<table class="table"><thead><tr><th>Sipariş no</th><th>Tarih</th><th>Restoran</th><th>Müşteri</th><th>Ödeme</th><th>Durum</th><th>Satış</th><th>Komisyon</th></tr></thead><tbody>'+periodOrders.map(o=>{const r=restaurants.find(x=>Number(x.id)===Number(o.restaurant_id));const fee=o.status==="delivered"?(Number(o.total)||0)*Number(r?.commission_rate??36)/100:0;return '<tr><td>#'+esc(o.id)+'</td><td>'+date(o.created_at)+'</td><td>'+esc(r?.name||o.restaurants?.name||"Restoran")+'</td><td>'+esc(o.customer_name||"—")+'</td><td>'+esc(o.payment_method||"—")+'</td><td>'+esc(statusNames[o.status]||o.status)+'</td><td>'+money(o.total)+'</td><td><b>'+money(fee)+'</b></td></tr>';}).join("")+'</tbody></table>':'<div class="empty">Seçilen dönemde sipariş bulunmuyor.</div>';
   $("summaryRestaurantTable").innerHTML=rows.length?'<table class="table"><thead><tr><th>Restoran</th><th>Gelen sipariş</th><th>Teslim edilen</th><th>Satış tutarı</th><th>Komisyon oranı</th><th>Komisyon geliri</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+x.count+'</td><td>'+x.delivered+'</td><td>'+money(x.sales)+'</td><td>'+x.rate.toLocaleString("tr-TR")+'%</td><td><b>'+money(x.fee)+'</b></td></tr>').join("")+'</tbody></table>':'<div class="empty">Seçilen dönemde sipariş bulunmuyor.</div>';
  }
  $("earningsSummary").addEventListener("click",e=>{const b=e.target.closest("[data-summary-period]");if(!b)return;summaryPeriod=b.dataset.summaryPeriod;renderEarningsSummary();});
