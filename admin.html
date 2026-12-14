@@ -387,6 +387,27 @@ body{background:var(--bg);color:var(--ink)}
  #appView>.top .formrow>button{font-size:8px!important;padding:7px 5px!important}
 }
 
+
+/* Mobil yönetim menüsü: siparişler ayrı kart, diğer başlıklar kendi altında açılır */
+@media(max-width:700px){
+ #appView .layout{display:block!important;min-width:0!important}
+ #appView aside{position:relative!important;top:auto!important;width:100%!important;min-width:0!important;padding:9px 8px!important;overflow:visible!important;background:#fff!important;border:0!important;border-bottom:1px solid #e8ebef!important;box-shadow:0 3px 12px #17203308!important}
+ #appView aside .caption{display:none!important}
+ #appView #nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:start!important;gap:5px!important;width:100%!important;min-width:0!important;overflow:visible!important;padding:0!important}
+ #appView #nav>.nav-order-button{grid-column:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;min-width:0!important;min-height:42px!important;margin:0!important;padding:5px 2px!important;background:#fff8e8!important;color:#9a5b00!important;border:1.5px solid #f2b544!important;border-radius:10px!important;box-shadow:none!important;font-size:clamp(7px,2.1vw,10px)!important;font-weight:900!important;white-space:normal!important;text-align:center!important;line-height:1.15!important}
+ #appView #nav>.nav-order-button .pill{float:none!important;padding:2px 5px!important;font-size:9px!important}
+ #appView #nav>.nav-group{display:block!important;min-width:0!important;width:100%!important;margin:0!important;align-self:start!important}
+ #appView #nav .nav-group-toggle{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:42px!important;margin:0!important;padding:5px 1px!important;background:#f4f6f9!important;color:#475467!important;border:1px solid #e5e9ef!important;border-radius:10px!important;box-shadow:none!important;font-size:clamp(7px,2.05vw,10px)!important;font-weight:850!important;letter-spacing:-.035em!important;line-height:1.15!important;text-align:center!important;white-space:normal!important}
+ #appView #nav .nav-group.open>.nav-group-toggle{background:#fff3dc!important;color:#9a5b00!important;border-color:#efbd61!important}
+ #appView #nav .nav-group-items,#appView #nav .nav-group-items.hidden{display:none!important;position:static!important;grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;max-height:none!important;overflow:visible!important;margin:5px 0 0!important;padding:5px 3px!important;background:#f8fafc!important;border:1px solid #e9edf2!important;border-radius:9px!important;box-shadow:none!important}
+ #appView #nav .nav-group.open>.nav-group-items{display:block!important}
+ #appView #nav .nav-group-items>button,#appView #nav .nav-group-items>button.nav-child{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:8px 5px!important;background:transparent!important;color:#475467!important;border:0!important;border-bottom:1px solid #e9edf2!important;border-radius:0!important;box-shadow:none!important;font-size:10px!important;font-weight:700!important;line-height:1.25!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #appView #nav .nav-group-items>button:last-child{border-bottom:0!important}
+ #appView #nav .nav-group-items>button.active{background:#fff0d2!important;color:#9a5b00!important}
+ #appView main{min-width:0!important;max-width:100%!important;overflow-x:hidden!important;padding:17px 12px 26px!important}
+ #appView{max-width:100%!important;overflow-x:hidden!important}
+}
+
 </style>
 </head>
 <body>
