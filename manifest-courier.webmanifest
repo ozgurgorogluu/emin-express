@@ -1,0 +1,17 @@
+{
+  "name": "Emin Express Kurye",
+  "short_name": "Emin Kurye",
+  "start_url": "/emin-express/emin-express-kurye.html",
+  "scope": "/emin-express/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#151515",
+  "icons": [
+    {
+      "src": "/emin-express/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
