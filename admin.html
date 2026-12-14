@@ -512,6 +512,14 @@ body{background:var(--bg);color:var(--ink)}
  .admin-profile-copy small{font-size:9px}
  .admin-status-dot{width:11px;height:11px}
 }
+
+/* Overview cards: force icon above number and label across desktop/mobile */
+#appView .overview-stats .overview-stat{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:16px 10px!important;gap:3px!important}
+#appView .overview-stats .overview-stat .stat-icon{position:static!important;inset:auto!important;order:0!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;min-height:32px!important;margin:0 0 3px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;font-size:28px!important;line-height:1!important;filter:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
+#appView .overview-stats .overview-stat.total .stat-icon{filter:grayscale(1) brightness(0) invert(1)!important}
+#appView .overview-stats .overview-stat .stat{position:static!important;order:1!important;margin:0!important}
+#appView .overview-stats .overview-stat .statlabel{position:static!important;order:2!important;margin:5px 0 0!important;text-align:center!important}
+#appView .overview-stats .overview-stat small{display:none!important}
 </style>
 </head>
 <body>
