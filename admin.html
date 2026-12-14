@@ -1097,7 +1097,7 @@ body{background:var(--bg);color:var(--ink)}
   const total=values.reduce((a,b)=>a+b,0);$("weekSalesTotal").textContent=money(total);
   $("overviewSalesLabel").textContent=(overviewSalesPeriod==="day"?"Bugün":overviewSalesPeriod==="month"?"Son 30 gün":"Son 7 gün")+" · Teslim edilen siparişler";
   document.querySelectorAll("[data-overview-period]").forEach(b=>b.classList.toggle("active",b.dataset.overviewPeriod===overviewSalesPeriod));
-  const max=Math.max(1,...values),axisMax=Math.max(1,Math.ceil(max/5)*5),w=680,h=220,left=72,right=18,top=18,bottom=35,plotW=w-left-right,plotH=h-top-bottom;const yTicks=[1,5,10,15,20,50,100,1000].filter(v=>v<axisMax);yTicks.push(axisMax);
+  const max=Math.max(1,...values),axisMax=Math.max(1000000,Math.ceil(max/1000000)*1000000),w=680,h=220,left=92,right=18,top=18,bottom=35,plotW=w-left-right,plotH=h-top-bottom;const yTicks=[3000,20000,50000,100000,500000,1000000];if(axisMax>1000000)yTicks.push(axisMax);
   const pts=values.map((v,i)=>({x:left+i*plotW/Math.max(1,values.length-1),y:top+plotH-(v/axisMax)*plotH}));
   const path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
   const area=path+" L "+pts[pts.length-1].x+" "+(top+plotH)+" L "+pts[0].x+" "+(top+plotH)+" Z";
