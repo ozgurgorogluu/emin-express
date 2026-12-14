@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220" role="img" aria-label="Emin Express — Lezzet Kapınızda">
+<defs>
+ <linearGradient id="bg" x2="1" y2="0"><stop stop-color="#111b2b"/><stop offset=".55" stop-color="#26374a"/><stop offset="1" stop-color="#a94d12"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#293746"/><stop offset="1" stop-color="#111a25"/></linearGradient>
+ <linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffb12c"/><stop offset="1" stop-color="#f36b12"/></linearGradient>
+</defs>
+<rect width="1600" height="220" fill="url(#bg)"/>
+<circle cx="1290" cy="38" r="150" fill="#ff9c2d" opacity=".12"/>
+<path d="M0 175 Q210 150 390 176 T760 168 T1160 170 T1600 150 V220 H0Z" fill="url(#road)" opacity=".85"/>
+<g fill="#101b29" opacity=".88">
+ <path d="M0 150V91h35v-23h22v82h18V99h33v51h21V78h29v72h25V96h31v54h25V62h30v88h22V105h38v45h24V83h28v67h28V110h31v40h23V91h28v59h24V74h35v76h26V98h34v52h30V87h29v63h27V105h38v45h22V75h34v75h27V98h38v52h24V86h29v64h32V110h30v40h26V91h30v59h30V70h34v80h24V99h34v51h27V83h34v67h26V105h34v45h24V80h35v70h30V96h30v54h27V71h34v79h25V101h31v49h27V83h31v67h30V104h34v46h28V75h35v75h25V94h38v56h22V112h35v38h24V84h36v66h30V101h34v49h20v70H0Z"/>
+</g>
+<g fill="#f7b65c" opacity=".75">
+ <path d="M112 150V112h5v38m190 0V90h5v60m200 0V108h5v42m195 0V88h5v62m206 0V105h5v45m195 0V86h5v64m190 0V106h5v44"/>
+</g>
+<g transform="translate(70 37)">
+ <text x="0" y="66" fill="#fff" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="-2">EMİN</text>
+ <text x="185" y="66" fill="#ff9a22" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="-2">EXPRESS</text>
+ <rect x="2" y="83" width="405" height="4" rx="2" fill="url(#orange)"/>
+ <text x="4" y="124" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3">LEZZET KAPINIZDA!</text>
+ <text x="5" y="151" fill="#dbe4ef" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">HIZLI • GÜVENİLİR • SICAK</text>
+</g>
+<g transform="translate(1120 30)">
+ <path d="M15 154h425" stroke="#f6a23b" stroke-width="3" opacity=".55"/>
+ <circle cx="110" cy="154" r="27" fill="#111923" stroke="#dce3eb" stroke-width="7"/>
+ <circle cx="110" cy="154" r="9" fill="#ff9b24"/>
+ <circle cx="315" cy="154" r="27" fill="#111923" stroke="#dce3eb" stroke-width="7"/>
+ <circle cx="315" cy="154" r="9" fill="#ff9b24"/>
+ <path d="M110 150l50-62 68 4 35 62h-86l-28-48-39 44m104-62 38-14 20 9-10 11-31-2" fill="none" stroke="#ff9c24" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M170 90l-18-26h-24m74 88h-38" stroke="#e9eef5" stroke-width="7" stroke-linecap="round"/>
+ <path d="M188 57q38-27 73 0l-8 36h-67Z" fill="#f28a18"/>
+ <path d="M187 57q38-24 74 0" fill="none" stroke="#fff" stroke-width="5"/>
+ <circle cx="219" cy="36" r="20" fill="#d9a17c"/>
+ <path d="M199 34q4-30 39-20l13 19Z" fill="#182334"/>
+ <path d="M194 84l-22 42 48 25 32-42-17-28Z" fill="#ff9b21"/>
+ <path d="M205 105l-33 42m72-40 33 35" stroke="#e8edf3" stroke-width="9" stroke-linecap="round"/>
+ <path d="M269 135l42 12" stroke="#f5a03a" stroke-width="8" stroke-linecap="round"/>
+</g>
+<text x="1515" y="198" fill="#fff" opacity=".55" font-family="Arial,sans-serif" font-size="11" text-anchor="end" letter-spacing="2">EMİNÖNÜ • İSTANBUL</text>
+</svg>
