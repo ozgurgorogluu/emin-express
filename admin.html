@@ -458,6 +458,39 @@ body{background:var(--bg);color:var(--ink)}
  #appView>.top{position:sticky!important;top:0!important;z-index:80!important}
  #appView .layout>aside{position:sticky!important;top:145px!important;z-index:70!important;background:#fff!important}
 }
+
+/* Yönetici profil alanı */
+#appView>.top .admin-profile-button{display:flex!important;align-items:center!important;gap:9px!important;padding:4px 10px 4px 5px!important;min-width:0!important;background:#172437d9!important;border:1px solid #ffffff70!important;border-radius:999px!important;color:#fff!important;box-shadow:0 2px 8px #0003!important;backdrop-filter:blur(6px)!important}
+.admin-avatar-wrap{position:relative;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;overflow:visible;background:#fff2d7;color:#874b00;font-weight:900}
+.admin-avatar-wrap img{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #fff;position:absolute;inset:0}
+#adminAvatarFallback{font-size:15px;line-height:1}
+.admin-status-dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#dc2626;box-shadow:0 0 0 1px #0002}
+.admin-status-dot.is-active{background:#16a34a}
+.admin-profile-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2}
+.admin-profile-copy strong{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#fff}
+.admin-profile-copy small{font-size:10px;color:#d1fae5!important;margin-top:3px}
+.admin-profile-copy small.is-passive{color:#fecaca!important}
+.admin-profile-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:18px;background:#11182799;backdrop-filter:blur(4px)}
+.admin-profile-modal.hidden{display:none!important}
+.admin-profile-dialog{position:relative;width:min(420px,100%);padding:25px;border-radius:20px;background:#fff;box-shadow:0 25px 80px #0004;color:#182230}
+.admin-profile-dialog h2{margin:0 0 4px;font-size:21px}
+.admin-profile-close{position:absolute;right:14px;top:12px;width:34px;height:34px;padding:0;background:#f1f3f6;color:#475467;font-size:23px;box-shadow:none!important}
+.admin-profile-editor{display:flex;align-items:center;gap:16px;margin:20px 0}
+.admin-profile-preview{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;position:relative;border-radius:50%;background:#fff0d2;color:#995900;font-size:25px;font-weight:900;overflow:hidden}
+.admin-profile-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.admin-photo-label,.admin-profile-name-label{display:grid;gap:7px;font-size:12px;font-weight:750;color:#536071}
+.admin-photo-label input{max-width:220px;font-size:12px}
+.admin-profile-name-label input{width:100%;border:1px solid #dfe4eb;border-radius:10px;padding:12px;font:inherit;font-weight:500;color:#182230}
+.admin-profile-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.admin-profile-actions button{min-width:95px}
+@media(max-width:700px){
+ #appView>.top .admin-profile-button{gap:6px!important;padding:3px 7px 3px 4px!important}
+ .admin-avatar-wrap{width:34px;height:34px;flex-basis:34px}
+ .admin-avatar-wrap img{width:34px;height:34px}
+ .admin-profile-copy strong{max-width:82px;font-size:10px}
+ .admin-profile-copy small{font-size:9px}
+ .admin-status-dot{width:11px;height:11px}
+}
 </style>
 </head>
 <body>
@@ -559,7 +592,8 @@ body{background:var(--bg);color:var(--ink)}
 </form>
 </div>
 <div id="appView" class="shell hidden">
- <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail"></small><div class="notification-wrap"><button type="button" id="notificationBell" class="notification-bell" aria-label="Bildirimleri aç" aria-expanded="false">🔔</button><div id="notificationMenu" class="notification-menu hidden"><div class="notification-head"><strong>Bildirimler</strong><button type="button" class="secondary" id="markNotificationsRead">Tümünü okundu yap</button></div><div id="notificationList"></div></div></div><button type="button" class="secondary" onclick="window.enableOrderNotifications()">🔔 Bildirimleri aç</button><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
+ <header class="top"><div class="brand">EMİN <span>EXPRESS</span> <small> / Yönetim</small></div><div class="formrow"><small id="adminEmail" class="hidden"></small><button type="button" id="adminProfileButton" class="admin-profile-button" aria-label="Yönetici profilini düzenle"><span class="admin-avatar-wrap"><img id="adminAvatar" alt="Yönetici fotoğrafı" class="hidden"><span id="adminAvatarFallback">Y</span><i id="adminStatusDot" class="admin-status-dot is-active"></i></span><span class="admin-profile-copy"><strong id="adminProfileName">Yönetici</strong><small id="adminProfileStatus">Aktif</small></span></button><div class="notification-wrap"><button type="button" id="notificationBell" class="notification-bell" aria-label="Bildirimleri aç" aria-expanded="false">🔔</button><div id="notificationMenu" class="notification-menu hidden"><div class="notification-head"><strong>Bildirimler</strong><button type="button" class="secondary" id="markNotificationsRead">Tümünü okundu yap</button></div><div id="notificationList"></div></div></div><button type="button" class="secondary" onclick="window.enableOrderNotifications()">🔔 Bildirimleri aç</button><button id="logoutBtn" class="secondary">Çıkış</button></div></header>
+ <div id="adminProfileModal" class="admin-profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminProfileTitle"><div class="admin-profile-dialog"><button type="button" id="adminProfileClose" class="admin-profile-close" aria-label="Kapat">×</button><h2 id="adminProfileTitle">Yönetici Profili</h2><p class="subtle">Adını ve profil fotoğrafını düzenle.</p><div class="admin-profile-editor"><div class="admin-profile-preview"><img id="adminProfilePreview" class="hidden" alt="Profil önizlemesi"><span id="adminProfileInitials">Y</span></div><label class="admin-photo-label">Profil fotoğrafı<input id="adminProfileFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div><label class="admin-profile-name-label">Yönetici adı<input id="adminProfileNameInput" type="text" maxlength="70" placeholder="Adınız ve soyadınız"></label><div id="adminProfileMessage" class="subtle" role="status"></div><div class="admin-profile-actions"><button type="button" id="adminProfileCancel" class="secondary">Vazgeç</button><button type="button" id="adminProfileSave">Kaydet</button></div></div></div>
  <div class="layout">
   <aside><div class="caption">Yönetim menüsü</div><nav id="nav">
    <button type="button" class="nav-order-button active" data-page="orders"><span class="nav-order-icon" aria-hidden="true">🔔</span><span class="nav-order-label">SİPARİŞLER</span><span id="navOrderCount" class="pill amber">0</span></button>
@@ -703,12 +737,95 @@ body{background:var(--bg);color:var(--ink)}
  const MENU_CATEGORIES=["Ana Yemek","Döner & Dürüm","Kebap","Burger","Pizza","Pide & Lahmacun","Sandviç & Tost","Kahvaltı","Çorba","Salata","Atıştırmalık","Tatlı","Pasta & Kek","Dondurma","İçecek","Sos","Yan Ürün","Diğer"];
  function showMessage(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className=kind||"subtle";}
  function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll("#nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const activeButton=document.querySelector('#nav button[data-page="'+name+'"]');if(activeButton){const group=activeButton.closest(".nav-group");document.querySelectorAll("#nav .nav-group").forEach(g=>{const open=g===group;g.classList.toggle("open",open);const items=g.querySelector(".nav-group-items");const toggle=g.querySelector(".nav-group-toggle");if(items)items.classList.toggle("hidden",!open);if(toggle){toggle.setAttribute("aria-expanded",String(open));toggle.textContent=(open?"▾ ":"▸ ")+toggle.textContent.replace(/^[▾▸] /,"");}});}if(name==="orders")renderOrders();if(name==="orderArchive"){populateArchiveRestaurantSelect();renderOrderArchive();}if(name==="earnings")renderEarningsSummary();if(name==="payouts"){populatePayoutRestaurantSelect();if($("payoutRestaurantSelect").value)loadAdminPayouts();}if(name==="applications")loadApplications();if(name==="restaurants"){$("restaurantListView").classList.remove("hidden");$("restaurantDetailView").classList.add("hidden");renderRestaurants();populateMenuRestaurants();}if(name==="couriers")renderCouriers();if(name==="links")loadLinks();if(name==="contract"){loadContract();loadSignedContracts();}}
+
+ let adminPresenceChannel=null,adminPresenceReady=false,adminProfileData={display_name:"",avatar_url:""},adminProfilePendingFile=null;
+ function profileInitials(name){return String(name||"Y").trim().split(/\\s+/).slice(0,2).map(x=>x.charAt(0)).join("").toLocaleUpperCase("tr-TR")||"Y";}
+ function renderAdminProfile(){
+  const name=adminProfileData.display_name||currentUser?.user_metadata?.full_name||currentUser?.email?.split("@")[0]||"Yönetici";
+  $("adminProfileName").textContent=name;$("adminProfileNameInput").value=name;
+  $("adminAvatarFallback").textContent=profileInitials(name);$("adminProfileInitials").textContent=profileInitials(name);
+  const url=adminProfileData.avatar_url||"";
+  $("adminAvatar").classList.toggle("hidden",!url);$("adminProfilePreview").classList.toggle("hidden",!url);
+  if(url){$("adminAvatar").src=url;$("adminProfilePreview").src=url;}
+  setAdminPresenceStatus(!!currentUser&&document.visibilityState==="visible"&&adminPresenceReady);
+ }
+ function setAdminPresenceStatus(active){
+  const dot=$("adminStatusDot"),label=$("adminProfileStatus");if(!dot||!label)return;
+  dot.classList.toggle("is-active",!!active);label.textContent=active?"Aktif":"Pasif";label.classList.toggle("is-passive",!active);
+ }
+ async function loadAdminProfile(){
+  if(!currentUser)return;
+  const {data,error}=await db.from("admin_profiles").select("display_name,avatar_url").eq("user_id",currentUser.id).maybeSingle();
+  if(error)throw error;
+  adminProfileData={display_name:data?.display_name||currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"Yönetici",avatar_url:data?.avatar_url||""};
+  renderAdminProfile();
+ }
+ function startAdminPresence(){
+  if(!currentUser||adminPresenceChannel)return;
+  adminPresenceReady=false;
+  const channel=db.channel("admin-presence",{config:{presence:{key:currentUser.id}}});
+  adminPresenceChannel=channel;
+  channel.subscribe(async status=>{
+   adminPresenceReady=status==="SUBSCRIBED";
+   const active=adminPresenceReady&&document.visibilityState==="visible";
+   setAdminPresenceStatus(active);
+   if(adminPresenceReady){try{await channel.track({user_id:currentUser.id,active,seen_at:new Date().toISOString()});}catch(e){console.warn("Yönetici çevrimiçi durumu gönderilemedi:",e);}}
+  });
+ }
+ async function stopAdminPresence(){
+  const channel=adminPresenceChannel;adminPresenceChannel=null;adminPresenceReady=false;
+  if(channel){try{await db.removeChannel(channel);}catch(e){}}
+  setAdminPresenceStatus(false);
+ }
+ document.addEventListener("visibilitychange",()=>{
+  const active=!!currentUser&&adminPresenceReady&&document.visibilityState==="visible";
+  setAdminPresenceStatus(active);
+  if(adminPresenceChannel&&adminPresenceReady){adminPresenceChannel.track({user_id:currentUser.id,active,seen_at:new Date().toISOString()}).catch(()=>{});}
+ });
+ $("adminProfileButton").addEventListener("click",()=>{
+  $("adminProfileNameInput").value=adminProfileData.display_name||"";
+  $("adminProfileMessage").textContent="";adminProfilePendingFile=null;$("adminProfileFile").value="";
+  $("adminProfileModal").classList.remove("hidden");
+ });
+ function closeAdminProfile(){ $("adminProfileModal").classList.add("hidden"); }
+ $("adminProfileClose").addEventListener("click",closeAdminProfile);
+ $("adminProfileCancel").addEventListener("click",closeAdminProfile);
+ $("adminProfileModal").addEventListener("click",e=>{if(e.target===$("adminProfileModal"))closeAdminProfile();});
+ $("adminProfileFile").addEventListener("change",e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){ $("adminProfileMessage").textContent="PNG, JPG veya WEBP fotoğraf seç.";e.target.value="";return;}
+  if(file.size>5*1024*1024){$("adminProfileMessage").textContent="Fotoğraf en fazla 5 MB olabilir.";e.target.value="";return;}
+  adminProfilePendingFile=file;
+  const preview=URL.createObjectURL(file);$("adminProfilePreview").src=preview;$("adminProfilePreview").classList.remove("hidden");$("adminProfileInitials").classList.add("hidden");
+ });
+ $("adminProfileSave").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  const btn=$("adminProfileSave"),name=$("adminProfileNameInput").value.trim();
+  if(!name){$("adminProfileMessage").textContent="Lütfen adını yaz.";return;}
+  btn.disabled=true;$("adminProfileMessage").textContent="Profil kaydediliyor…";
+  try{
+   let avatarUrl=adminProfileData.avatar_url||null;
+   if(adminProfilePendingFile){
+    const ext=adminProfilePendingFile.type==="image/png"?"png":adminProfilePendingFile.type==="image/webp"?"webp":"jpg";
+    const path="admin-avatars/"+currentUser.id+"/"+Date.now()+"."+ext;
+    const {error:uploadError}=await db.storage.from("emin-express-media").upload(path,adminProfilePendingFile,{contentType:adminProfilePendingFile.type,upsert:false});
+    if(uploadError)throw uploadError;
+    avatarUrl=db.storage.from("emin-express-media").getPublicUrl(path).data.publicUrl;
+   }
+   const {error}=await db.from("admin_profiles").upsert({user_id:currentUser.id,display_name:name,avatar_url:avatarUrl,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(error)throw error;
+   adminProfileData={display_name:name,avatar_url:avatarUrl||""};renderAdminProfile();$("adminProfileMessage").textContent="Profilin kaydedildi.";adminProfilePendingFile=null;
+   setTimeout(closeAdminProfile,500);
+  }catch(err){$("adminProfileMessage").textContent="Profil kaydedilemedi: "+(err.message||String(err));}
+  finally{btn.disabled=false;}
+ });
  async function requireAdmin(session){
   if(!session?.user)return false;
   const {data,error}=await db.from("user_roles").select("role").eq("user_id",session.user.id).maybeSingle();
   if(error)throw error;
   if(data?.role!=="admin")return false;
   currentUser=session.user;$("adminEmail").textContent=session.user.email||"Yönetici";
+  await loadAdminProfile();startAdminPresence();
   await loadAdminNotifications();startAdminNotificationRealtime();
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
   await loadAll();startOrderRealtime();return true;
@@ -821,7 +938,7 @@ body{background:var(--bg);color:var(--ink)}
   }catch(err){showMessage("adminPasswordMessage","Şifre değiştirilemedi: "+(err.message||"Bir hata oluştu."),"error");}
   finally{btn.disabled=false;}
  });
- $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
+ $("logoutBtn").addEventListener("click",async()=>{await stopAdminPresence();await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
  $("nav").addEventListener("click",e=>{const toggle=e.target.closest("button.nav-group-toggle");if(toggle){const group=toggle.closest(".nav-group"),shouldOpen=group.querySelector(".nav-group-items").classList.contains("hidden");document.querySelectorAll("#nav .nav-group").forEach(g=>{const isOpen=g===group&&shouldOpen;const items=g.querySelector(".nav-group-items"),button=g.querySelector(".nav-group-toggle");g.classList.toggle("open",isOpen);if(items)items.classList.toggle("hidden",!isOpen);if(button){button.setAttribute("aria-expanded",String(isOpen));button.textContent=(isOpen?"▾ ":"▸ ")+button.textContent.replace(/^[▾▸] /,"");}});return;}const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
  let summaryPeriod="day";
  function summaryBounds(period){
