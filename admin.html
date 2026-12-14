@@ -1314,7 +1314,30 @@ body{background:var(--bg);color:var(--ink)}
   }catch(err){alert("İşlem tamamlanamadı: "+(err.message||"Bir hata oluştu."));b.disabled=false;b.textContent=action==="approve"?"Onayla ve hesabı aç":action==="reset_password"?"Yeni şifre oluştur":"Reddet";}
  });
   function initCourierMap(){if(!window.L){$("courierMapStatus").textContent="Harita yüklenemedi";return;}if(!courierMap){courierMap=L.map("courierMap").setView([41.0169,28.9700],14);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(courierMap);}setTimeout(()=>courierMap.invalidateSize(),180);}
- async function loadCourierLocations(){if(!courierMap||$("page-couriers").classList.contains("hidden"))return;try{const {data,error}=await db.from("courier_locations").select("courier_id,latitude,longitude,accuracy_m,updated_at").order("updated_at",{ascending:false});if(error)throw error;const rows=data||[],seen=new Set();rows.forEach(loc=>{const courier=couriers.find(x=>Number(x.id)===Number(loc.courier_id));if(!courier)return;const id=Number(loc.courier_id);seen.add(id);const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000,label=esc(courier.name)+(fresh?" · Canlı":" · Son konum");const html='<div style="background:#f47700;color:white;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #555"><span style="transform:rotate(45deg);font-size:16px">🛵</span></div>';if(!courierMarkers.has(id)){const m=L.marker([loc.latitude,loc.longitude],{icon:L.divIcon({className:"",html,iconSize:[30,30],iconAnchor:[15,30]})}).addTo(courierMap);courierMarkers.set(id,m);}const m=courierMarkers.get(id);m.setLatLng([loc.latitude,loc.longitude]);m.bindPopup("<b>"+label+"</b><br>Son güncelleme: "+date(loc.updated_at)+(loc.accuracy_m?"<br>Hassasiyet: ±"+Math.round(loc.accuracy_m)+" m":""));});for(const [id,m] of courierMarkers){if(!seen.has(id)){courierMap.removeLayer(m);courierMarkers.delete(id);}}$("courierMapStatus").textContent=rows.length?rows.length+" konum kaydı":"Henüz konum yok";$("courierMapStatus").className="pill "+(rows.length?"green":"amber");$("courierLocationList").innerHTML=rows.length?rows.map(loc=>{const courier=couriers.find(x=>Number(x.id)===Number(loc.courier_id));if(!courier)return "";const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000;return '<span style="display:inline-block;margin:4px 12px 4px 0"><b>'+esc(courier.name)+'</b> · <span class="'+(fresh?"success":"muted")+'">'+(fresh?"Canlı":"Son konum")+'</span> · '+date(loc.updated_at)+'</span>';}).join(""):'Henüz konum paylaşan kurye yok. Kurye kendi panelinden konum paylaşımını başlatınca burada görünecek.';}catch(err){$("courierMapStatus").textContent="Konum verisi alınamadı";$("courierLocationList").textContent="Konumlar yüklenemedi: "+err.message;}}
+ async function loadCourierLocations(){
+  if(!courierMap||$("page-couriers").classList.contains("hidden"))return;
+  try{
+   const {data,error}=await db.from("courier_locations").select("courier_id,latitude,longitude,accuracy_m,updated_at").order("updated_at",{ascending:false});
+   if(error)throw error;
+   const latestByCourier=new Map();
+   (data||[]).forEach(loc=>{const id=Number(loc.courier_id);if(!latestByCourier.has(id))latestByCourier.set(id,loc);});
+   const visibleRows=[];
+   latestByCourier.forEach((loc,id)=>{const courier=couriers.find(x=>Number(x.id)===id);if(!courier||courier.is_active!==true||courier.is_online!==true)return;visibleRows.push({loc,courier});});
+   const seen=new Set();
+   visibleRows.forEach(({loc,courier})=>{
+    const id=Number(loc.courier_id);seen.add(id);
+    const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000;
+    const label=esc(courier.name)+(fresh?" · Canlı":" · Son konum");
+    const html='<div style="background:#f47700;color:white;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #555"><span style="transform:rotate(45deg);font-size:16px">🛵</span></div>';
+    if(!courierMarkers.has(id)){const marker=L.marker([loc.latitude,loc.longitude],{icon:L.divIcon({className:"",html,iconSize:[30,30],iconAnchor:[15,30]})}).addTo(courierMap);courierMarkers.set(id,marker);}
+    const marker=courierMarkers.get(id);marker.setLatLng([loc.latitude,loc.longitude]);marker.bindPopup("<b>"+label+"</b><br>Son güncelleme: "+date(loc.updated_at)+(loc.accuracy_m?"<br>Hassasiyet: ±"+Math.round(loc.accuracy_m)+" m":""));
+   });
+   for(const [id,marker] of courierMarkers){if(!seen.has(id)){courierMap.removeLayer(marker);courierMarkers.delete(id);}}
+   $("courierMapStatus").textContent=visibleRows.length?visibleRows.length+" çevrimiçi kurye":"Çevrimiçi kurye yok";
+   $("courierMapStatus").className="pill "+(visibleRows.length?"green":"amber");
+   $("courierLocationList").innerHTML=visibleRows.length?visibleRows.map(({loc,courier})=>{const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000;return '<span style="display:inline-block;margin:4px 12px 4px 0"><b>'+esc(courier.name)+'</b> · <span class="'+(fresh?"success":"muted")+'">'+(fresh?"Canlı":"Son konum")+'</span> · '+date(loc.updated_at)+'</span>';}).join(""):'Çevrimiçi ve aktif kurye yok. Pasif/çevrimdışı kuryeler haritada gösterilmez.';
+  }catch(err){$("courierMapStatus").textContent="Konum verisi alınamadı";$("courierLocationList").textContent="Konumlar yüklenemedi: "+err.message;}
+ }
  const COURIER_RATE=30;
  function courierPeriodStart(period){const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);if(period==="week")start.setDate(start.getDate()-(start.getDay()+6)%7);if(period==="month")return new Date(now.getFullYear(),now.getMonth(),1);return start;}
  function courierDeliveredOrders(period){const now=new Date(),start=courierPeriodStart(period);return orders.filter(o=>o.status==="delivered"&&o.courier_id!=null&&o.delivered_at&& (period==="all"||new Date(o.delivered_at)>=start) && (period!=="today"||new Date(o.delivered_at).toDateString()===now.toDateString()));}
