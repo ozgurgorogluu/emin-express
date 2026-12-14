@@ -272,6 +272,7 @@
   if(error)throw error;
   if(data?.role!=="admin")return false;
   currentUser=session.user;$("adminEmail").textContent=session.user.email||"Yönetici";
+  await loadAdminNotifications();startAdminNotificationRealtime();
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
   await loadAll();startOrderRealtime();return true;
  }
@@ -283,8 +284,10 @@
   $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
  }
  let orderRealtimeChannel=null,applicationRealtimeChannel=null;
- let adminNotifications=(()=>{try{return JSON.parse(localStorage.getItem("eminAdminNotifications")||"[]").slice(0,20);}catch(e){return[];}})();
- function saveAdminNotifications(){try{localStorage.setItem("eminAdminNotifications",JSON.stringify(adminNotifications.slice(0,20)));}catch(e){}}
+ let adminNotifications=[];
+ function saveAdminNotifications(){}
+ async function loadAdminNotifications(){const {data,error}=await db.from("admin_notifications").select("id,type,target_id,title,body,created_at,read_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;adminNotifications=(data||[]).map(n=>({...n,read:!!n.read_at}));renderAdminNotifications();}
+ function startAdminNotificationRealtime(){db.channel("admin-notification-feed").on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_notifications"},payload=>{const n=payload.new;if(!adminNotifications.some(x=>String(x.id)===String(n.id))){adminNotifications.unshift({...n,read:!!n.read_at});adminNotifications=adminNotifications.slice(0,20);renderAdminNotifications();}}).subscribe(status=>console.info("Yönetici bildirim bağlantısı:",status));}
  function renderAdminNotifications(){
   const unread=adminNotifications.filter(n=>!n.read).length,b=$("notificationBell"),list=$("notificationList");
   if(!b||!list)return;b.classList.toggle("has-unread",unread>0);b.title=unread?unread+" okunmamış bildirim":"Bildirimler";
@@ -298,15 +301,14 @@
  $("notificationBell").addEventListener("click",e=>{e.stopPropagation();const menu=$("notificationMenu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden",!open);$("notificationBell").setAttribute("aria-expanded",String(open));});
  $("notificationMenu").addEventListener("click",async e=>{
   const readAll=e.target.closest("#markNotificationsRead");
-  if(readAll){adminNotifications=adminNotifications.map(n=>({...n,read:true}));saveAdminNotifications();renderAdminNotifications();return;}
+  if(readAll){const {error}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);if(error){alert("Bildirimler güncellenemedi: "+error.message);return;}adminNotifications=adminNotifications.map(n=>({...n,read:true}));renderAdminNotifications();return;}
   const item=e.target.closest("[data-notification-id]");if(!item)return;
   const n=adminNotifications.find(x=>x.id===item.dataset.notificationId);if(!n)return;
-  n.read=true;saveAdminNotifications();renderAdminNotifications();$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");
+  n.read=true;const {error:readError}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(readError)console.error("Bildirim okundu durumu kaydedilemedi:",readError);renderAdminNotifications();$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");
   if(n.type==="order"){showPage("orders");$("orderSearch").value=String(n.target_id);renderOrders();const row=document.querySelector('[data-order-row="'+CSS.escape(String(n.target_id))+'"]');if(row){row.style.outline="3px solid #f59e0b";row.style.background="#fffbeb";row.scrollIntoView({behavior:"smooth",block:"center"});}}
   else{showPage("applications");setTimeout(()=>{const row=document.querySelector('[data-application-row="'+CSS.escape(String(n.target_id))+'"]');if(row){row.style.outline="3px solid #f59e0b";row.scrollIntoView({behavior:"smooth",block:"center"});}},250);}
  });
  document.addEventListener("click",e=>{if(!e.target.closest(".notification-wrap")){$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");}});
- renderAdminNotifications();
  let adminServiceWorkerRegistration=null;
  const VAPID_PUBLIC_KEY="BGJiyU0IObevZtiUtlarNfCPP2XFtYRoN_CFuy_o1msJdlQQv2kCZDumNkVZ4q7LOkY4iuBO7uNxZOYyNSpySbI";
  function vapidKeyBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/")),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
@@ -328,8 +330,8 @@
   }catch(e){alert("Bildirim kurulumu başarısız: "+(e.message||e));}
  };
  function startOrderRealtime(){
-  if(!orderRealtimeChannel){orderRealtimeChannel=db.channel("admin-live-orders").on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},payload=>{const o=payload.new||{},r=restaurants.find(x=>Number(x.id)===Number(o.restaurant_id)),title="Yeni sipariş #"+(o.id??""),body=(r?.name||"Emin Express")+(o.total!=null?" · "+money(o.total):"");addAdminNotification({id:"order-"+o.id,type:"order",target_id:o.id,title,body,created_at:o.created_at});try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=880;gain.gain.value=.12;osc.start();osc.stop(ctx.currentTime+.35);}}catch(e){}if("Notification" in window&&Notification.permission==="granted"){try{new Notification(title,{body,tag:"emin-order-"+o.id});}catch(e){}}loadAll().catch(err=>console.error("Sipariş yenileme hatası:",err));}).subscribe(status=>console.info("Sipariş bildirim bağlantısı:",status));}
-  if(!applicationRealtimeChannel){applicationRealtimeChannel=db.channel("admin-live-applications").on("postgres_changes",{event:"INSERT",schema:"public",table:"restaurant_applications"},payload=>{const a=payload.new||{};addAdminNotification({id:"application-"+a.id,type:"application",target_id:a.id,title:"Yeni restoran başvurusu",body:a.restaurant_name||"Yeni başvuru",created_at:a.created_at});}).subscribe(status=>console.info("Restoran bildirim bağlantısı:",status));}
+  if(!orderRealtimeChannel){orderRealtimeChannel=db.channel("admin-live-orders").on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},payload=>{const o=payload.new||{},r=restaurants.find(x=>Number(x.id)===Number(o.restaurant_id)),title="Yeni sipariş #"+(o.id??""),body=(r?.name||"Emin Express")+(o.total!=null?" · "+money(o.total):"");try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=880;gain.gain.value=.12;osc.start();osc.stop(ctx.currentTime+.35);}}catch(e){}if("Notification" in window&&Notification.permission==="granted"){try{new Notification(title,{body,tag:"emin-order-"+o.id});}catch(e){}}loadAll().catch(err=>console.error("Sipariş yenileme hatası:",err));}).subscribe(status=>console.info("Sipariş bildirim bağlantısı:",status));}
+  
  }
  async function checkSession(){
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
