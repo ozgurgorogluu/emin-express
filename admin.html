@@ -780,7 +780,7 @@ body{background:var(--bg);color:var(--ink)}
   finally{btn.disabled=false;}
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");});
- $("nav").addEventListener("click",e=>{const toggle=e.target.closest("button.nav-group-toggle");if(toggle){const group=toggle.closest(".nav-group"),items=group.querySelector(".nav-group-items"),open=items.classList.contains("hidden");items.classList.toggle("hidden",!open);group.classList.toggle("open",open);toggle.setAttribute("aria-expanded",String(open));toggle.textContent=(open?"▾ ":"▸ ")+toggle.textContent.replace(/^[▾▸] /,"");return;}const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
+ $("nav").addEventListener("click",e=>{const toggle=e.target.closest("button.nav-group-toggle");if(toggle){const group=toggle.closest(".nav-group"),shouldOpen=group.querySelector(".nav-group-items").classList.contains("hidden");document.querySelectorAll("#nav .nav-group").forEach(g=>{const isOpen=g===group&&shouldOpen;const items=g.querySelector(".nav-group-items"),button=g.querySelector(".nav-group-toggle");g.classList.toggle("open",isOpen);if(items)items.classList.toggle("hidden",!isOpen);if(button){button.setAttribute("aria-expanded",String(isOpen));button.textContent=(isOpen?"▾ ":"▸ ")+button.textContent.replace(/^[▾▸] /,"");}});return;}const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
  let summaryPeriod="day";
  function summaryBounds(period){
   const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);
