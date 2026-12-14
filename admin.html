@@ -232,7 +232,13 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
  .overview-hero h2{font-size:29px}
  .overview-hero p{max-width:220px;font-size:12px}
  .hero-scooter{width:36%;margin-right:-8px}
- .overview-stats{gap:9px}
+ .overview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:visible}
+ .overview-stat.total{grid-column:1/-1}
+ .overview-stat.pending,.overview-stat.restaurants,.overview-stat.couriers{padding:12px 9px 12px 48px;min-height:100px}
+ .overview-stat.pending .stat-icon,.overview-stat.restaurants .stat-icon,.overview-stat.couriers .stat-icon{left:8px;top:15px;width:32px;height:32px;font-size:17px}
+ .overview-stat.pending .stat,.overview-stat.restaurants .stat,.overview-stat.couriers .stat{font-size:22px}
+ .overview-stat.pending .statlabel,.overview-stat.restaurants .statlabel,.overview-stat.couriers .statlabel{font-size:10px;line-height:1.2}
+ .overview-stat.pending small,.overview-stat.restaurants small,.overview-stat.couriers small{display:none}
  .overview-stat{padding:14px;min-height:126px;border-radius:15px}
  .overview-stat .stat{font-size:29px}
  .overview-stat small{font-size:10px}
@@ -272,6 +278,8 @@ body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple
 #appView .overview-hero p{color:#e4e5e9;margin:8px 0 0}
 #appView .hero-scooter{right:5%;opacity:.95;transform:scale(1.3);filter:drop-shadow(0 8px 10px #0008)}
 #appView .overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+ #appView .overview-stat.total{grid-column:1/-1}
+ #appView .overview-stat.pending,#appView .overview-stat.restaurants,#appView .overview-stat.couriers{min-width:0}
 #appView .overview-stat{border:1px solid #eceef3;border-radius:15px;background:#fff;box-shadow:0 5px 18px #20283b08;padding:19px 18px 17px 72px;min-height:112px;position:relative}
  #appView .overview-stat.total{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;min-height:145px;border:2px solid #ff9a24;background:linear-gradient(145deg,#ff9858 0%,#ff7043 55%,#f45135 100%);box-shadow:0 9px 25px #f4770040;text-align:center}
  #appView .overview-stat.total .stat-icon{position:static;order:0;width:48px;height:42px;margin:0 0 2px;background:#ffffff20;color:#fff;border-radius:13px;font-size:27px;filter:grayscale(1) brightness(0) invert(1)}
