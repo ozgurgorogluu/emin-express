@@ -365,6 +365,28 @@ body{background:var(--bg);color:var(--ink)}
  #appView .pagehead h1{font-size:23px}
  #appView .grid{gap:9px}
 }
+
+/* Mobilde üst başlık ve bildirimler sabit hizalı; yatay sayfa kaymasını engelle */
+@media(max-width:700px){
+ #appView, #appView body{max-width:100%;overflow-x:hidden}
+ #appView>.top{width:100%;min-width:0;box-sizing:border-box;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;height:auto!important;min-height:58px!important;padding:8px 10px!important;overflow:visible!important}
+ #appView>.top>.brand{flex:1 1 auto!important;min-width:0!important;width:auto!important;white-space:nowrap!important;font-size:15px!important;line-height:1.2!important}
+ #appView>.top>.brand small{font-size:9px!important}
+ #appView>.top>.formrow{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;justify-content:flex-end!important;align-items:center!important;gap:5px!important;flex-wrap:nowrap!important}
+ #appView>.top #adminEmail{display:none!important}
+ #appView .notification-wrap{position:relative!important;flex:0 0 auto!important}
+ #appView .notification-bell{width:36px!important;height:36px!important;min-width:36px!important}
+ #appView>.top .formrow>button{flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;font-size:9px!important;padding:8px 7px!important;min-height:34px!important}
+ #appView .notification-menu{position:fixed!important;top:66px!important;right:8px!important;left:8px!important;width:auto!important;max-width:none!important;max-height:65vh!important;z-index:999!important;overflow:auto!important}
+ #appView .layout,#appView aside,#appView #nav,#appView main{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ #appView #nav{overflow:visible!important}
+ #appView main{overflow-x:hidden!important}
+}
+@media(max-width:400px){
+ #appView>.top>.brand{font-size:13px!important}
+ #appView>.top .formrow>button{font-size:8px!important;padding:7px 5px!important}
+}
+
 </style>
 </head>
 <body>
