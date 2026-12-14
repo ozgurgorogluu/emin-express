@@ -49,11 +49,16 @@ async function load(){
  }).join("")||'<p class="muted">Henüz sana atanmış teslimat yok.</p>';
  document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=async()=>{
   const order=rows.find(x=>String(x.order_id)===String(b.dataset.id));if(!order)return;
-  b.disabled=true;b.textContent="Varış süresi hesaplanıyor...";
-  const eta=await calculateCourierEta(order),acceptedAt=new Date().toISOString();
-  const {data,error}=await db.from("orders").update({courier_accepted_at:acceptedAt,courier_eta_minutes:eta,courier_eta_calculated_at:acceptedAt}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle();
+  b.disabled=true;b.textContent="Sipariş kabul ediliyor...";
+  const acceptedAt=new Date().toISOString();
+  const {data,error}=await db.from("orders").update({courier_accepted_at:acceptedAt,courier_eta_minutes:null,courier_eta_calculated_at:acceptedAt}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle();
   if(error||!data){message("Sipariş kabul edilemedi: "+(error?.message||"Sipariş başka bir işlemde olabilir."));await load();return;}
-  message(eta?"Sipariş kabul edildi. Tahmini müşteriye varış: "+eta+" dakika. Önce restorana git.":"Sipariş kabul edildi. Adreslerden tahmini varış süresi hesaplanamadı.",true);await load();
+  message("Sipariş kabul edildi. Önce restorana git. Tahmini varış süresi hesaplanıyor.",true);await load();
+  const eta=await Promise.race([calculateCourierEta(order),new Promise(resolve=>setTimeout(()=>resolve(null),8000))]);
+  if(eta!==null){
+   const {error:etaError}=await db.from("orders").update({courier_eta_minutes:eta,courier_eta_calculated_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("courier_id",courierId);
+   if(!etaError){message("Sipariş kabul edildi. Tahmini müşteriye varış: "+eta+" dakika.",true);await load();}
+  }else{message("Sipariş kabul edildi. Tahmini varış süresi şu an hesaplanamadı; yol tarifini kullanabilirsin.",true);}
  });
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
   const reason=prompt("Bu siparişi neden reddediyorsun? Lütfen kısa bir açıklama yaz.");
