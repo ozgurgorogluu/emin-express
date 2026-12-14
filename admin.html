@@ -352,11 +352,11 @@ button:not(.secondary):not(.danger):not(.linkbtn){box-shadow:0 3px 10px #d98a0b1
   $("resetForm").classList.remove("hidden");
   $("resetMessage").textContent="Bağlantı doğrulandı. Yeni şifreni belirle.";
  }
- let orderRealtimeChannel=null,applicationRealtimeChannel=null;
+ let orderRealtimeChannel=null,applicationRealtimeChannel=null,adminNotificationChannel=null;
  let adminNotifications=[];
  function saveAdminNotifications(){}
  async function loadAdminNotifications(){const {data,error}=await db.from("admin_notifications").select("id,type,target_id,title,body,created_at,read_at").order("created_at",{ascending:false}).limit(20);if(error)throw error;adminNotifications=(data||[]).map(n=>({...n,read:!!n.read_at}));renderAdminNotifications();}
- function startAdminNotificationRealtime(){db.channel("admin-notification-feed").on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_notifications"},payload=>{const n=payload.new;if(!adminNotifications.some(x=>String(x.id)===String(n.id))){adminNotifications.unshift({...n,read:!!n.read_at});adminNotifications=adminNotifications.slice(0,20);renderAdminNotifications();}}).subscribe(status=>console.info("Yönetici bildirim bağlantısı:",status));}
+ function startAdminNotificationRealtime(){if(adminNotificationChannel)return;adminNotificationChannel=db.channel("admin-notification-feed").on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_notifications"},payload=>{const n=payload.new;if(!adminNotifications.some(x=>String(x.id)===String(n.id))){adminNotifications.unshift({...n,read:!!n.read_at});adminNotifications=adminNotifications.slice(0,20);renderAdminNotifications();}}).subscribe(status=>console.info("Yönetici bildirim bağlantısı:",status));}
  function renderAdminNotifications(){
   const unread=adminNotifications.filter(n=>!n.read).length,b=$("notificationBell"),list=$("notificationList");
   if(!b||!list)return;b.classList.toggle("has-unread",unread>0);b.title=unread?unread+" okunmamış bildirim":"Bildirimler";
