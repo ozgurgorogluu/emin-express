@@ -10,14 +10,15 @@ async function start(user){currentCourierUser=user;const {data:member,error}=awa
 async function load(){
  const {data,error}=await db.from("courier_delivery_queue").select("*").eq("courier_id",courierId).order("created_at",{ascending:false}).limit(100).abortSignal(AbortSignal.timeout(12000));
  if(error){message("Teslimatlar yüklenemedi: "+error.message);return;}
- const rows=data||[];cachedOrders=rows;renderEarnings();
+ const rows=data||[];cachedOrders=rows;renderEarnings();const activeAccepted=rows.find(x=>x.courier_accepted_at&&!x.courier_rejected_at&&x.status!=="delivered");
  const active=rows.filter(x=>(x.status==="ready"||x.status==="picked_up")&&!x.courier_rejected_at).length,done=rows.filter(x=>x.status==="delivered").length,today=rows.filter(x=>x.status==="delivered"&&new Date(x.delivered_at||x.created_at).toDateString()===new Date().toDateString()).length;
  $("activeCount").textContent=active;$("doneCount").textContent=done;$("todayCount").textContent=today;$("summary").textContent=active+" aktif teslimat";
  const visibleRows=rows.filter(o=>currentFilter==="all"||(currentFilter==="completed"?o.status==="delivered":o.status!=="delivered"&&o.status!=="cancelled"));
  $("deliveries").innerHTML=visibleRows.map(o=>{
   const items=Array.isArray(o.items)?o.items.map(i=>esc(i.item_name||i.name)+" × "+esc(i.quantity)).join("<br>"):"";
   let action="";
-  if(["new","accepted","preparing","ready"].includes(o.status)&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
+  if(!activeAccepted&&["new","accepted","preparing","ready"].includes(o.status)&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
+  else if(activeAccepted&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<span class="badge">Önce aktif siparişini teslim et</span>';
   else if(o.status==="ready"&&o.courier_rejected_at)action='<span class="badge">Reddedildi</span>';
   else if(o.status==="ready"&&o.courier_accepted_at)action='<button data-id="'+o.order_id+'" data-status="picked_up">Restorandan teslim aldım</button>';
   else if(o.courier_accepted_at&&!o.courier_rejected_at&&o.status!=="picked_up"&&o.status!=="delivered"&&o.status!=="cancelled")action='<span class="badge">Kabul edildi · restoran hazırlanıyor</span>';
