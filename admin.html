@@ -424,7 +424,7 @@ body{background:var(--bg);color:var(--ink)}
  border:0!important;box-shadow:0 3px 14px #17203320!important;
  display:flex!important;align-items:center!important;justify-content:flex-end!important;
  position:relative!important;isolation:isolate;overflow:hidden!important;
- clip-path:polygon(0 0,100% 0,100% 100%,30% 100%,0 68%)!important;
+ clip-path:ellipse(105% 100% at 50% 0%)!important;
 }
 #appView>.top:before{
  content:"";position:absolute;inset:0;width:100%;z-index:0;pointer-events:none;
@@ -443,7 +443,7 @@ body{background:var(--bg);color:var(--ink)}
 }
 @media(max-width:700px){
  #appView>.top{height:145px!important;min-height:145px!important;padding:8px 10px!important}
- #appView>.top{clip-path:polygon(0 0,100% 0,100% 100%,34% 100%,0 64%)!important}
+ #appView>.top{clip-path:ellipse(112% 100% at 50% 0%)!important}
  #appView>.top:before{width:100%!important;background-position:center center!important}
  #appView>.top:after{background:linear-gradient(90deg,#17243712 0%,transparent 38%,#17243745 70%,#172437 100%)!important}
  #appView>.top>.formrow{gap:5px!important}
