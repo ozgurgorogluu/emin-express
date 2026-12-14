@@ -28,7 +28,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 
 /* Hesap ayarları ve iletişim izinleri */
 .account-profile{position:relative}.account-profile-copy{flex:1;min-width:0}.account-settings-button{width:42px;height:42px;flex:none;border:1px solid #f0d8ca;border-radius:13px;background:#fff;font-size:22px;color:#444}.settings-label,.settings-group-title{display:block;font-size:14px;font-weight:800;margin:10px 0}.settings-divider{height:1px;background:#eee;margin:18px 0}.settings-consent{display:flex;align-items:flex-start;gap:11px;padding:14px 10px;margin:8px 0;border:1px solid #eee;border-radius:12px;background:#fff;cursor:pointer}.settings-consent input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:#ed6b2d}.settings-consent span{display:flex;flex-direction:column;gap:5px}.settings-consent b{font-size:13px}.settings-consent small{font-size:11px;line-height:1.45;color:#888}.settings-card .primary{width:100%;margin-top:10px}
-\n/* Hesap ana ekranı: yatay kısayollar, cüzdan ve daha fazla */
+
+/* Hesap ana ekranı: yatay kısayollar, cüzdan ve daha fazla */
 .favorite-restaurant-card{position:relative;display:flex;align-items:center;gap:12px;padding:9px;margin:9px 0;border:1px solid #eee;border-radius:13px;background:#fff;cursor:pointer;box-shadow:0 2px 8px #00000008}.favorite-restaurant-card:active{background:#fff8f3}.favorite-restaurant-photo{width:92px;height:82px;flex:none;object-fit:cover;border-radius:10px;background:#f2f2f2}.favorite-restaurant-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}.favorite-restaurant-info strong{font-size:14px;color:#292929}.favorite-restaurant-info small{font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favorite-open-label{font-size:12px;font-weight:800;color:#e85d18}.favorite-remove{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#fff0e7;color:#d6530d;font-size:20px}.favorite-remove:disabled{opacity:.5}
 .account-main-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:14px 0 12px}
 .account-main-strip button{width:100%;min-width:0;min-height:86px;padding:10px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #eee;border-radius:13px;background:#fff;color:#292929;box-shadow:0 3px 12px #00000008}
@@ -37,7 +38,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 .wallet-shortcut-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#ffe5d6;font-size:23px}.wallet-shortcut-copy{display:flex;flex:1;flex-direction:column;gap:4px}.wallet-shortcut-copy b{font-size:15px}.wallet-shortcut-copy small{font-size:11px;color:#888}.account-wallet-shortcut>strong{font-size:17px;color:#e85d18;white-space:nowrap}.account-wallet-shortcut>i,.account-more-list i{font-style:normal;font-size:22px;color:#e85d18}
 .account-more-title{font-size:16px;font-weight:850;margin:22px 0 8px}.account-more-list{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff}.account-more-list button{width:100%;display:flex;align-items:center;gap:11px;padding:14px 13px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;color:#292929;text-align:left}.account-more-list button:last-child{border-bottom:0}.account-more-list button span{font-size:20px}.account-more-list button b{flex:1;font-size:13px}.account-more-list i{color:#999}.partner-form-note{line-height:1.5}.accountPartnerApplication .settings-label{margin-top:14px}
 @media(max-width:380px){.account-main-strip button b{font-size:10px}.account-wallet-shortcut{padding:12px}.account-wallet-shortcut>strong{font-size:15px}}
-\n/* Hesap alt sayfalari */
+
+/* Hesap alt sayfalari */
 .account-home-title{font-size:20px;font-weight:900;margin:5px 0}.account-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.account-home-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:112px;padding:15px;border:1px solid #eee;border-radius:14px;background:#fff;text-align:left;color:#292929;box-shadow:0 3px 12px #00000008}.account-home-grid button>span{font-size:24px}.account-home-grid button b{font-size:14px}.account-home-grid button small{font-size:11px;color:#888}.account-home-grid button i{position:absolute;right:13px;top:14px;font-size:22px;color:#f36b21;font-style:normal}.account-sections .account-card{display:none}.account-sections .account-card.account-page-active{display:block}.account-sections{display:block}#accountPageHeader{padding:5px 0 12px}#accountPageHeader h3{margin:10px 0 4px;font-size:21px}@media(max-width:420px){.account-home-grid{grid-template-columns:1fr 1fr}.account-home-grid button{padding:12px;min-height:108px}}
 /* Mobil uygulama alt navigasyonu */
 .mobile-bottom-nav{display:none}
@@ -310,10 +312,25 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
   $("accountSignedIn").querySelectorAll(".account-sections .account-card").forEach(card=>card.classList.remove("account-page-active"));
   $("accountHome").style.display="block";$("accountPageHeader").style.display="none";
  }
- $("accountHome").addEventListener("click",e=>{const btn=e.target.closest("[data-account-page]");if(btn)openAccountPage(btn.dataset.accountPage);});
- $("accountBack").addEventListener("click",showAccountHome);
- $("chooseRestaurantPartner").addEventListener("click",()=>{$("partnerTypeChooser").style.display="none";$("restaurantPartnerFormWrap").style.display="block";$("accountPageTitle").textContent="Restoran İş Ortaklığı Başvurusu";});
- $("backPartnerType").addEventListener("click",()=>{$("restaurantPartnerFormWrap").style.display="none";$("partnerTypeChooser").style.display="grid";$("accountPageTitle").textContent="İş Ortağımız Ol";});
+ // Hesap içi yönlendirmeleri tek kapsayıcıdan yönet; mobilde tıklama hedefi değişse de çalışır.
+ $("accountSignedIn").addEventListener("click",e=>{
+  const pageButton=e.target.closest("#accountHome [data-account-page]");
+  if(pageButton){e.preventDefault();openAccountPage(pageButton.dataset.accountPage);return;}
+  if(e.target.closest("#chooseRestaurantPartner")){
+   e.preventDefault();
+   $("partnerTypeChooser").style.display="none";
+   $("restaurantPartnerFormWrap").style.display="block";
+   $("accountPageTitle").textContent="Restoran İş Ortaklığı Başvurusu";
+   return;
+  }
+  if(e.target.closest("#backPartnerType")){
+   e.preventDefault();
+   $("restaurantPartnerFormWrap").style.display="none";
+   $("partnerTypeChooser").style.display="grid";
+   $("accountPageTitle").textContent="İş Ortağımız Ol";
+  }
+ });
+ $("accountBack").addEventListener("click",e=>{e.preventDefault();showAccountHome();});
  $("partnerApplicationForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget,btn=$("sendPartnerApplication"),status=$("partnerApplicationMessage");
