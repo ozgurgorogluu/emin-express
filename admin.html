@@ -424,11 +424,11 @@ body{background:var(--bg);color:var(--ink)}
  border:0!important;box-shadow:0 3px 14px #17203320!important;
  display:flex!important;align-items:center!important;justify-content:flex-end!important;
  position:relative!important;isolation:isolate;overflow:hidden!important;
+ clip-path:polygon(0 0,100% 0,100% 100%,18% 100%,0 78%)!important;
 }
 #appView>.top:before{
  content:"";position:absolute;inset:0 auto 0 0;width:70%;z-index:0;pointer-events:none;
  background:url("assets/C6C8A7CE-6DAC-4311-B728-E79A9914BADB.png") left center/cover no-repeat!important;
- clip-path:polygon(0 0,100% 0,84% 100%,0 100%);
 }
 #appView>.top:after{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -443,7 +443,8 @@ body{background:var(--bg);color:var(--ink)}
 }
 @media(max-width:700px){
  #appView>.top{height:145px!important;min-height:145px!important;padding:8px 10px!important}
- #appView>.top:before{width:76%!important;background-position:left center!important;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)!important}
+ #appView>.top{clip-path:polygon(0 0,100% 0,100% 100%,20% 100%,0 80%)!important}
+ #appView>.top:before{width:76%!important;background-position:left center!important}
  #appView>.top:after{background:linear-gradient(90deg,transparent 48%,#17243725 66%,#172437 84%)!important}
  #appView>.top>.formrow{gap:5px!important}
  #appView>.top .formrow>button{font-size:9px!important;padding:7px 6px!important;min-height:32px!important}
