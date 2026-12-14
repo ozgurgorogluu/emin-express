@@ -534,7 +534,19 @@ body{background:var(--bg);color:var(--ink)}
 
 .sales-heading .sales-title{display:flex;align-items:center;gap:9px}
 .sales-heading .sales-title-icon{display:inline-flex;align-items:center;justify-content:center;color:#f47700;font-size:25px;font-weight:800;line-height:1}
-.period-compare{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:7px;padding:4px 8px;border-radius:20px;background:#ffffffb8;color:#475569;font-size:11px;font-weight:850;line-height:1.2;white-space:nowrap}.period-compare.up{color:#087443;background:#dcfce7}.period-compare.down{color:#b42318;background:#fee2e2}.period-compare.flat{color:#475569;background:#ffffffb8}.period-compare.live{color:#475569;background:#ffffffa8}.sales-total-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.sales-total-wrap .period-compare{margin-top:0}</style>
+.period-compare{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:7px;padding:4px 8px;border-radius:20px;background:#ffffffb8;color:#475569;font-size:11px;font-weight:850;line-height:1.2;white-space:nowrap}.period-compare.up{color:#087443;background:#dcfce7}.period-compare.down{color:#b42318;background:#fee2e2}.period-compare.flat{color:#475569;background:#ffffffb8}.period-compare.live{color:#475569;background:#ffffffa8}.sales-total-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.sales-total-wrap .period-compare{margin-top:0}
+/* Genel Bakış: satış grafiği ve son siparişler tek birleşik panel */
+#page-overview .overview-activity-panel{padding:0!important;overflow:hidden;border:1px solid #e9edf2!important;border-radius:20px!important;background:#fff!important;box-shadow:0 10px 28px #1720330b!important}
+#page-overview .overview-activity-panel .sales-panel,
+#page-overview .overview-activity-panel .recent-panel{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;background:transparent!important;padding:21px!important}
+#page-overview .overview-activity-panel .sales-panel{border-bottom:1px solid #e9edf2!important}
+#page-overview .overview-activity-panel .recent-heading{margin-bottom:12px}
+@media(max-width:700px){
+ #page-overview .overview-activity-panel .sales-panel,
+ #page-overview .overview-activity-panel .recent-panel{padding:14px!important}
+ #page-overview .overview-activity-panel{border-radius:17px!important}
+}
+</style>
 </head>
 <body>
 <div id="loginView" class="login">
@@ -658,8 +670,10 @@ body{background:var(--bg);color:var(--ink)}
     <div class="overview-shortcuts">
      <button data-page="orders"><span>🛍️</span>Siparişler</button><button data-page="restaurants"><span>🏪</span>Restoranlar</button><button data-page="earnings"><span>📊</span>Raporlar</button><button data-page="couriers"><span>🛵</span>Kuryeler</button>
     </div>
-    <div class="section card sales-panel"><div class="sales-heading"><div><h2 class="sales-title"><span class="sales-title-icon" aria-hidden="true">📈</span>Satış Grafiği</h2><p id="overviewSalesLabel">Son 7 gün · Teslim edilen siparişler</p></div><div class="sales-total-wrap"><strong id="weekSalesTotal">₺0</strong><div class="period-compare" id="compareSales"></div></div></div><div class="actions overview-chart-periods"><button type="button" class="secondary active" data-overview-period="day">Günlük</button><button type="button" class="secondary" data-overview-period="week">Haftalık</button><button type="button" class="secondary" data-overview-period="month">Aylık</button><button type="button" class="secondary" data-overview-period="year">Yıllık</button></div><div id="overviewSalesChart" class="sales-chart"><div class="empty">Grafik hazırlanıyor…</div></div></div>
-    <div class="section card recent-panel"><div class="recent-heading"><h2>Son Siparişler</h2><button class="text-action" data-page="orders">Tümünü Gör →</button></div><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="section card overview-activity-panel">
+     <div class="sales-panel"><div class="sales-heading"><div><h2 class="sales-title"><span class="sales-title-icon" aria-hidden="true">📈</span>Satış Grafiği</h2><p id="overviewSalesLabel">Son 7 gün · Teslim edilen siparişler</p></div><div class="sales-total-wrap"><strong id="weekSalesTotal">₺0</strong><div class="period-compare" id="compareSales"></div></div></div><div class="actions overview-chart-periods"><button type="button" class="secondary active" data-overview-period="day">Günlük</button><button type="button" class="secondary" data-overview-period="week">Haftalık</button><button type="button" class="secondary" data-overview-period="month">Aylık</button><button type="button" class="secondary" data-overview-period="year">Yıllık</button></div><div id="overviewSalesChart" class="sales-chart"><div class="empty">Grafik hazırlanıyor…</div></div></div>
+     <div class="recent-panel"><div class="recent-heading"><h2>Son Siparişler</h2><button class="text-action" data-page="orders">Tümünü Gör →</button></div><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+    </div>
     <div class="notice">Yönetici yetkisi, giriş yapan hesabın veritabanındaki rolüne göre kontrol edilir.</div>
    </section>
    <section id="page-earnings" class="page hidden">
