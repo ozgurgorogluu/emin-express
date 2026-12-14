@@ -188,7 +188,15 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <section id="accountWallet" class="category account-card wallet-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>💳</span><strong>Cüzdanım</strong></div><div class="wallet-balance"><span class="hint">Kullanılabilir bakiye</span><strong id="walletBalance">0,00 TL</strong></div><p class="hint">Cüzdan bakiyen burada görüntülenir. Para yükleme ve cüzdanla ödeme, güvenli ödeme altyapısı tamamlandığında aktif olacaktır.</p><div class="wallet-load"><label for="walletAmount">Yüklemek istediğin tutar (₺)</label><input class="field" id="walletAmount" type="number" min="50" max="10000" step="10" placeholder="Örn. 500" disabled><button class="primary" id="walletTopup" type="button" disabled>Para yükle</button></div><p class="hint" id="walletMessage">Şu anda cüzdan yükleme kapalıdır; gösterilen 0,00 TL başlangıç bakiyesidir.</p></section>
 <section id="accountHelp" class="category account-card help-card" style="margin:10px 0;text-align:left"><div class="account-card-title"><span>🛟</span><strong>Yardım Merkezi</strong></div><p class="hint">Sipariş, ödeme, hesap ve kişisel veriler hakkında bilgi al.</p><details data-help-section="help"><summary>Sık sorulan sorular</summary><p class="hint">Sipariş durumunu Hesabım → Siparişlerim bölümünden takip edebilirsin. Adreslerini Adreslerim bölümünden ekleyebilir veya silebilirsin. Destek talebi için uygulamadaki iletişim kanalı açıldığında buradan ulaşabilirsin.</p></details><details data-help-section="terms"><summary>Kullanım Koşulları</summary><p class="hint">Emin Express üzerinden sipariş veren kullanıcı, doğru iletişim ve teslimat bilgilerini sağlamayı kabul eder. Siparişin hazırlanması restoranın, teslimatın ise platformun belirlediği kurye operasyonunun sorumluluğundadır. Fiyat ve ürün bilgileri sipariş onayı öncesinde gösterilir. İptal, iade ve ücret itirazları yürürlükteki mevzuat ve ilgili sipariş koşullarına göre değerlendirilir. Bu metin taslaktır; yayına alınmadan önce işletme bilgileri ve hukuki süreçlere göre tamamlanmalıdır.</p></details><details data-help-section="privacy"><summary>Veri ve Gizlilik Politikası</summary><p class="hint">Hesap oluşturma ve sipariş süreçlerinde ad, telefon, e-posta, teslimat adresi ve sipariş bilgileri hizmetin sunulması, teslimatın yapılması ve müşteri desteği amaçlarıyla işlenebilir. Kişisel veriler yalnızca gerekli olduğu ölçüde, yetkili hizmet sağlayıcılarıyla ve mevzuata uygun şekilde paylaşılır. Kullanıcılar kişisel verilerine ilişkin başvuru ve taleplerini işletmenin ilan edeceği iletişim kanalı üzerinden iletebilir. Bu metin taslaktır; veri sorumlusu bilgileri, saklama süreleri, hukuki sebepler ve KVKK başvuru adresi eklenmeden nihai politika değildir.</p></details></section>
 <section id="accountPartnerApplication" class="category account-card" style="margin:10px 0;text-align:left">
-<div class="account-card-title"><span>🤝</span><strong>Restoran İş Ortaklığı Başvurusu</strong></div>
+<div class="account-card-title"><span>🤝</span><strong>İş Ortağımız Ol</strong></div>
+<p class="hint">Emin Express ailesine katılmak için başvuru türünü seçin.</p>
+<div id="partnerTypeChooser" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0">
+<button type="button" class="account-home-grid-button" data-partner-choice="restaurant" style="display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px solid #eee;border-radius:13px;background:#fff;text-align:left;color:#292929"><span style="font-size:25px">🍽️</span><b>Restoran İş Ortağı</b><small style="color:#777">Restoranınızı platformumuza ekleyin.</small></button>
+<a href="kurye-basvuru.html" style="display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px solid #eee;border-radius:13px;background:#fff;text-align:left;color:#292929;text-decoration:none"><span style="font-size:25px">🛵</span><b>Kurye İş Başvurusu</b><small style="color:#777">Kurye ekibimize katılmak için başvurun.</small></a>
+</div>
+<div id="restaurantPartnerFormWrap" style="display:none">
+<button type="button" class="secondary" id="backToPartnerChoices">← Başvuru türlerine dön</button>
+<div class="account-card-title" style="margin-top:12px"><span>🍽️</span><strong>Restoran İş Ortaklığı Başvurusu</strong></div>
 <p class="hint">Restoranınızı Emin Express ailesine katmak için bilgilerinizi gönderin. Başvurunuz yönetici ekibimiz tarafından incelenecektir.</p>
 <form id="partnerApplicationForm">
 <label class="settings-label" for="partnerRestaurantName">Restoran adı</label><input class="field" id="partnerRestaurantName" name="restaurant_name" required minlength="2" maxlength="120" placeholder="Restoranınızın adı">
@@ -200,7 +208,8 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 <label class="settings-label" for="partnerNotes">Ek bilgi (isteğe bağlı)</label><textarea class="field" id="partnerNotes" name="notes" maxlength="1000" rows="3" placeholder="Çalışma saatleri, mutfak türü veya bize iletmek istediğiniz notlar"></textarea>
 <button class="primary" id="sendPartnerApplication" type="submit">Başvuruyu gönder</button>
 <p id="partnerApplicationMessage" class="hint" role="status" aria-live="polite"></p>
-</form></section>
+</form>
+</div></section>
 </div><button class="account-logout" id="signOut">Çıkış yap</button></div>
 <p id="authMessage" class="hint" role="status"></p><button class="secondary" data-close="accountOverlay">Kapat</button></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
@@ -311,6 +320,16 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
  }
  $("accountHome").addEventListener("click",e=>{const btn=e.target.closest("[data-account-page]");if(btn)openAccountPage(btn.dataset.accountPage);});
  $("accountBack").addEventListener("click",showAccountHome);
+ $("partnerTypeChooser").addEventListener("click",e=>{
+  const choice=e.target.closest('[data-partner-choice="restaurant"]');
+  if(!choice)return;
+  $("partnerTypeChooser").style.display="none";
+  $("restaurantPartnerFormWrap").style.display="block";
+ });
+ $("backToPartnerChoices").addEventListener("click",()=>{
+  $("restaurantPartnerFormWrap").style.display="none";
+  $("partnerTypeChooser").style.display="grid";
+ });
  $("partnerApplicationForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget,btn=$("sendPartnerApplication"),status=$("partnerApplicationMessage");
