@@ -110,6 +110,61 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 #accountOverlay .account-sections>.account-card{display:none!important;}
 #accountOverlay .account-sections>.account-card.account-page-active{display:block!important;}
 
+
+/* Hesabim penceresi - yatay tasma ve sola kayma kesin duzeltmesi */
+#accountOverlay{
+ display:none;
+ position:fixed!important;
+ inset:0!important;
+ width:100%!important;
+ height:100vh!important;
+ height:100dvh!important;
+ padding:0!important;
+ margin:0!important;
+ overflow:hidden!important;
+ align-items:initial!important;
+ justify-content:initial!important;
+ box-sizing:border-box!important;
+ z-index:10000!important;
+}
+#accountOverlay[style*="display: flex"],
+#accountOverlay[style*="display:flex"]{display:block!important;}
+#accountOverlay>.account-modal{
+ display:block!important;
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:translate(-50%,-50%)!important;
+ float:none!important;
+ flex:none!important;
+ width:calc(100% - 28px)!important;
+ max-width:480px!important;
+ min-width:0!important;
+ height:auto!important;
+ max-height:calc(100vh - 116px)!important;
+ max-height:calc(100dvh - 116px)!important;
+ margin:0!important;
+ padding:0!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ box-sizing:border-box!important;
+ border-radius:18px!important;
+ background:#fff!important;
+}
+#accountOverlay>.account-modal #accountSignedIn,
+#accountOverlay>.account-modal #accountSignedOut{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+#accountOverlay>.account-modal .account-sections{display:block!important;width:100%!important;min-width:0!important;overflow:visible!important;}
+#accountOverlay>.account-modal .account-sections>.account-card{display:none!important;position:relative!important;inset:auto!important;float:none!important;width:100%!important;max-width:100%!important;min-width:0!important;transform:none!important;}
+#accountOverlay>.account-modal .account-sections>.account-card.account-page-active{display:block!important;}
+#accountOverlay>.account-modal #accountHome{display:block;width:100%;min-width:0;overflow:visible;}
+@media(max-width:700px){
+ #accountOverlay>.account-modal{width:calc(100% - 24px)!important;max-height:calc(100dvh - 112px)!important;border-radius:17px!important;}
+ #accountOverlay>.account-modal .account-heading{position:sticky;top:0;z-index:10;background:#fffaf6;}
+ #accountOverlay>.account-modal #accountSignedIn{padding:14px 16px 18px!important;}
+}
+
 </style>
 </head>
 <body>
