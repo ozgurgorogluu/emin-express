@@ -450,6 +450,14 @@ body{background:var(--bg);color:var(--ink)}
  #appView>.top .formrow>button{font-size:9px!important;padding:7px 6px!important;min-height:32px!important}
  #appView>.top .notification-bell{width:34px!important;height:34px!important;min-width:34px!important}
 }
+
+/* Üst banner ve yönetim menüsü kaydırmada sabit kalsın */
+#appView>.top{position:sticky!important;top:0!important;z-index:80!important}
+#appView .layout>aside{position:sticky!important;top:180px!important;z-index:70!important;align-self:start!important}
+@media(max-width:700px){
+ #appView>.top{position:sticky!important;top:0!important;z-index:80!important}
+ #appView .layout>aside{position:sticky!important;top:145px!important;z-index:70!important;background:#fff!important}
+}
 </style>
 </head>
 <body>
