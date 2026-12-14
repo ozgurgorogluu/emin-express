@@ -273,7 +273,9 @@ body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple
 #appView .hero-scooter{right:5%;opacity:.95;transform:scale(1.3);filter:drop-shadow(0 8px 10px #0008)}
 #appView .overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
 #appView .overview-stat{border:1px solid #eceef3;border-radius:15px;background:#fff;box-shadow:0 5px 18px #20283b08;padding:19px 18px 17px 72px;min-height:112px;position:relative}
- #appView .overview-stat.total{border:2px solid #f5c542;background:#fffdf5;box-shadow:0 6px 20px #eab30820}
+ #appView .overview-stat.total{border:2px solid #c65a12;background:linear-gradient(135deg,#b9470b,#e87518);box-shadow:0 8px 22px #9a341c35}
+ #appView .overview-stat.total .statlabel,#appView .overview-stat.total .stat,#appView .overview-stat.total small{color:#fff}
+ #appView .overview-stat.total .stat-icon{background:#ffffff24;color:#fff}
  #appView .overview-stat.total .stat-icon{background:#fff1b8;color:#9a6700}
 #appView .overview-stat .stat-icon{position:absolute;left:16px;top:20px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#fff0e3;color:#f47700;font-size:22px}
 #appView .overview-stat.pending .stat-icon{background:#e8f8ef;color:#079b59}
@@ -610,7 +612,7 @@ body{background:var(--bg);color:var(--ink)}
    <section id="page-overview" class="page">
     <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Siparişler, restoranlar ve kuryeler tek merkezde</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
     <div class="overview-stats">
-     <div class="overview-stat total"><span class="stat-icon">🏪</span><div class="statlabel">Toplam Sipariş</div><div class="stat" id="statOrders">—</div><small>Platformdaki tüm siparişler</small></div>
+     <div class="overview-stat total"><span class="stat-icon">🛒</span><div class="statlabel">Toplam Sipariş</div><div class="stat" id="statOrders">—</div><small>Platformdaki tüm siparişler</small></div>
      <div class="overview-stat pending"><span class="stat-icon">◷</span><div class="statlabel">İşlem Bekleyen</div><div class="stat" id="statNew">—</div><small>Takip edilmesi gerekenler</small></div>
      <div class="overview-stat restaurants"><span class="stat-icon">▦</span><div class="statlabel">Aktif Restoran</div><div class="stat" id="statRestaurants">—</div><small>Satışa açık işletmeler</small></div>
      <div class="overview-stat couriers"><span class="stat-icon">🛵</span><div class="statlabel">Aktif Kurye</div><div class="stat" id="statCouriers">—</div><small>Operasyondaki kuryeler</small></div>
