@@ -315,22 +315,53 @@ body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple
 }
 
 
-/* MOBILE ADMIN MENU — tek satır sade sekmeler, kutusuz alt bağlantılar */
+/* EMİN EXPRESS — profesyonel yönetim arayüzü */
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#748094;--line:#e8edf4;--brand:#f28a18;--nav:#fff;--green:#16865b}
+body{background:var(--bg);color:var(--ink)}
+#appView>.top{height:72px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 12px #17203308}
+#appView>.top>.brand{font-size:20px;letter-spacing:-.04em;color:#172033}
+#appView>.top>.brand span{color:var(--brand)}
+#appView .layout{grid-template-columns:248px minmax(0,1fr);gap:0;max-width:none}
+#appView aside{background:#fff;color:var(--ink);border-right:1px solid var(--line);padding:24px 16px}
+#appView aside .caption{color:#9aa4b4;font-size:10px;font-weight:800;letter-spacing:.13em;padding:0 12px 14px}
+#appView #nav{display:block}
+#appView #nav button{color:#586579;border-radius:10px;font-size:13px;font-weight:650;transition:background .15s,color .15s}
+#appView #nav button:hover{background:#fff6eb;color:#b85e08}
+#appView #nav button.active{background:#fff1df;color:#bd650d}
+#appView #nav .nav-order-button{background:#f28a18!important;color:white!important;border-radius:11px!important;box-shadow:0 5px 14px #f28a1830!important}
+#appView #nav .nav-group{margin:7px 0}
+#appView #nav .nav-group-toggle{background:transparent;color:#8a95a6;font-size:10px;letter-spacing:.12em;padding:12px}
+#appView #nav .nav-group.open>.nav-group-toggle{color:#b85e08;background:#fff8ef}
+#appView #nav .nav-group-items{padding:4px 0 5px 8px}
+#appView main{max-width:1600px;padding:30px 34px}
+#appView .pagehead h1{font-size:28px;letter-spacing:-.04em}
+#appView .card,#appView .section.card{border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 22px #1a2a4408}
+#appView .overview-stat{border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 22px #1a2a4408}
+#appView .overview-hero{border-radius:20px}
+#appView .table th{background:#f8fafc}
+#appView .restaurant-card{border-radius:15px;box-shadow:0 4px 16px #17203308}
 @media(max-width:900px){
  #appView .layout{display:block!important}
- #appView aside{position:relative!important;top:auto!important;z-index:30!important;overflow:visible!important;padding:8px 12px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ #appView aside{position:relative!important;top:auto!important;z-index:30!important;overflow:visible!important;padding:10px 16px 0!important;background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:0 3px 12px #17203308!important}
  #appView aside .caption{display:none!important}
- #appView #nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(10px,3vw,22px)!important;overflow-x:auto!important;overflow-y:visible!important;min-width:0!important;width:100%!important;padding:5px 2px 9px!important;background:transparent!important;border:0!important;box-shadow:none!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+ #appView #nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:clamp(14px,4vw,24px)!important;overflow-x:auto!important;overflow-y:visible!important;width:100%!important;min-width:0!important;padding:0 2px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
  #appView #nav::-webkit-scrollbar{display:none!important}
- #appView #nav>.nav-order-button{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;margin:0!important;padding:8px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#f3f4f6!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+ #appView #nav>.nav-order-button{flex:0 0 auto!important;width:auto!important;margin:0!important;padding:13px 0!important;background:transparent!important;color:#263246!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap!important}
  #appView #nav>.nav-group{display:contents!important}
- #appView #nav .nav-group-toggle{display:block!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;margin:0!important;padding:8px 0!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:#f3f4f6!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
- #appView #nav .nav-group.open>.nav-group-toggle{background:transparent!important;border:0!important;border-bottom:2px solid #ff8a12!important;border-radius:0!important;color:#ff9a2e!important}
- #appView #nav .nav-group-items,#appView #nav .nav-group-items.hidden{display:none!important;position:absolute!important;top:100%!important;left:12px!important;right:12px!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:60vh!important;overflow:auto!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 18px!important;margin:0!important;padding:10px 2px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:100!important}
+ #appView #nav .nav-group-toggle{display:block!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;margin:0!important;padding:13px 0!important;background:transparent!important;color:#647187!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
+ #appView #nav .nav-group.open>.nav-group-toggle{background:transparent!important;color:#c56b10!important;border-bottom-color:var(--brand)!important}
+ #appView #nav .nav-group-items,#appView #nav .nav-group-items.hidden{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;min-width:0!important;max-height:55vh!important;overflow:auto!important;flex-wrap:wrap!important;gap:0 22px!important;margin:0!important;padding:12px 18px 14px!important;background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:0 8px 18px #17203312!important;z-index:100!important}
  #appView #nav .nav-group.open>.nav-group-items{display:flex!important}
- #appView #nav .nav-group-items>button{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:7px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:#e8eaf0!important;font-size:12px!important;line-height:1.3!important;text-align:left!important;white-space:nowrap!important}
- #appView #nav .nav-group-items>button.active{background:transparent!important;border:0!important;border-bottom:1px solid #ff8a12!important;border-radius:0!important;color:#ff9a2e!important}
- #appView main{padding:14px 12px 28px!important}
+ #appView #nav .nav-group-items>button{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;margin:0!important;padding:9px 0!important;background:transparent!important;color:#586579!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap!important}
+ #appView #nav .nav-group-items>button.active{background:transparent!important;color:#c56b10!important;border:0!important}
+ #appView main{padding:20px 16px 30px!important}
+}
+@media(max-width:560px){
+ #appView>.top{height:60px;padding:0 15px}
+ #appView>.top>.brand{font-size:18px}
+ #appView main{padding:17px 13px 26px!important}
+ #appView .pagehead h1{font-size:23px}
+ #appView .grid{gap:9px}
 }
 </style>
 </head>
