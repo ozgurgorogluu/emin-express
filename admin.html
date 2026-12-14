@@ -825,7 +825,8 @@ body{background:var(--bg);color:var(--ink)}
   if(error)throw error;
   if(data?.role!=="admin")return false;
   currentUser=session.user;$("adminEmail").textContent=session.user.email||"Yönetici";
-  await loadAdminProfile();startAdminPresence();
+  try{await loadAdminProfile();}catch(profileError){console.warn("Yönetici profili yüklenemedi:",profileError);adminProfileData={display_name:session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Yönetici",avatar_url:""};renderAdminProfile();}
+  try{startAdminPresence();}catch(presenceError){console.warn("Yönetici çevrimiçi durumu başlatılamadı:",presenceError);setAdminPresenceStatus(false);}
   await loadAdminNotifications();startAdminNotificationRealtime();
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
   await loadAll();startOrderRealtime();return true;
