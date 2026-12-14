@@ -103,6 +103,13 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 #accountOverlay .partner-type-option{min-width:0;white-space:normal;overflow-wrap:anywhere;}
 @media(max-width:560px){#accountOverlay{padding:12px 10px;}#accountOverlay .account-modal{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:16px;}#accountOverlay .account-heading{position:sticky;top:0;z-index:5;background:#fffaf6;}#accountOverlay .account-modal #accountSignedIn{padding:14px 16px 18px;}#accountOverlay .account-home-grid button{min-height:100px;padding:12px;}#accountOverlay .account-home-grid button b{font-size:13px;line-height:1.35;white-space:normal;}}
 
+
+/* Account overlay final viewport lock */
+#accountOverlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;display:none;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box!important;overflow:auto!important;z-index:10000!important;}
+#accountOverlay>.account-modal{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;float:none!important;flex:0 0 auto!important;width:min(480px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;min-width:0!important;margin:0 auto!important;max-height:calc(100vh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;}
+#accountOverlay .account-sections>.account-card{display:none!important;}
+#accountOverlay .account-sections>.account-card.account-page-active{display:block!important;}
+
 </style>
 </head>
 <body>
@@ -246,7 +253,27 @@ footer{background:#252525;color:#ddd;padding:25px 18px;text-align:center;font-si
 
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  function message(text){$("status").textContent=text;$("status").style.display=text?"block":"none";}
- function syncCartFab(){const inRestaurant=$("restaurantOverlay").style.display==="flex";const cartOpen=$("cartOverlay").style.display==="flex";$("cart-fab").style.zIndex=inRestaurant&&!cartOpen?"40":"20";}function show(id){$(id).style.display="flex";syncCartFab()}function hide(id){$(id).style.display="none";syncCartFab()}
+ function syncCartFab(){const inRestaurant=$("restaurantOverlay").style.display==="flex";const cartOpen=$("cartOverlay").style.display==="flex";$("cart-fab").style.zIndex=inRestaurant&&!cartOpen?"40":"20";}function show(id){
+  const layer=$(id);
+  if(id==="accountOverlay"){
+   const modal=layer.querySelector(".account-modal");
+   const signedIn=$("accountSignedIn");
+   if(signedIn){
+    signedIn.querySelectorAll(".account-sections>.account-card").forEach(card=>card.classList.remove("account-page-active"));
+    $("accountHome").style.display="block";
+    $("accountPageHeader").style.display="none";
+    const chooser=$("partnerTypeChooser"),form=$("restaurantPartnerFormWrap");
+    if(chooser)chooser.style.display="grid";
+    if(form)form.style.display="none";
+   }
+   layer.style.cssText+=";position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:12px!important;overflow:auto!important;z-index:10000!important;";
+   if(modal)modal.style.cssText+=";display:block!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;float:none!important;flex:0 0 auto!important;width:min(480px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;min-width:0!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;";
+   if(signedIn){
+    signedIn.querySelectorAll(".account-sections>.account-card").forEach(card=>card.style.setProperty("display","none","important"));
+   }
+  }
+  layer.style.display="flex";syncCartFab();
+ }function hide(id){$(id).style.display="none";syncCartFab()}
  let selectedCategory="all";function filtered(){const q=$("search").value.trim().toLocaleLowerCase("tr-TR");return catalog.filter(r=>catalogMode!=="campaigns"||r.is_campaign).map(r=>({...r,items:r.items.filter(i=>{const text=(r.name+" "+(r.address||"")+" "+i.name+" "+(i.description||"")+" "+(i.category||"")).toLocaleLowerCase("tr-TR");const searchMatch=!q||text.includes(q);const categoryMatch=selectedCategory==="all"||(i.category||"Ana Yemek")===selectedCategory||(selectedCategory==="Ana Yemek"&&/ev yemeği|sote|makarna|ciğer|köfte|pilav|tavuk|çorba/i.test(i.name||""))||(selectedCategory==="Kebap"&&/kebap|şiş|adana|urfa/i.test(i.name||""))||(selectedCategory==="Pide & Lahmacun"&&/pide|lahmacun/i.test(i.name||""))||(selectedCategory==="Sandviç & Tost"&&/tost|sandviç|wrap/i.test(i.name||""));return searchMatch&&categoryMatch;})})).filter(r=>r.items.length>0||(!q&&selectedCategory==="all"&&r.name.toLocaleLowerCase("tr-TR").includes(q)));}
  function renderCategoryRail(){
   const rail=$("categoryRail");if(!rail)return;
