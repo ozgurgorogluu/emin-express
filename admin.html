@@ -971,10 +971,10 @@ body{background:var(--bg);color:var(--ink)}
   if(passwordLoginInProgress)return;
   const ok=await requireAdmin(session);
   if(!ok){
+   // Sayfa açılışında bulunan eski (ör. kurye) oturumu kapatma.
+   // Kullanıcı aynı anda yönetici girişi yaparsa signOut yeni oturumu da silebilir.
    if(passwordLoginInProgress)return;
-   await db.auth.signOut();
-   if(passwordLoginInProgress)return;
-   $("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı.";
+   $("loginMessage").textContent="Bu oturum yönetici hesabına ait değil. Yönetici e-posta ve şifrenle giriş yap.";
    $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
   }
  }
