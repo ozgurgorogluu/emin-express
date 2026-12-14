@@ -19,9 +19,9 @@ async function load(){
   let action="";
   if(["new","accepted","preparing","ready"].includes(o.status)&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
   else if(o.status==="ready"&&o.courier_rejected_at)action='<span class="badge">Reddedildi</span>';
-  else if(o.status==="ready"&&o.courier_accepted_at)action='<button data-id="'+o.order_id+'" data-status="picked_up">2. Aşama: Restorandan teslim aldım</button>';
+  else if(o.status==="ready"&&o.courier_accepted_at)action='<button data-id="'+o.order_id+'" data-status="picked_up">Restorandan teslim aldım</button>';
   else if(o.courier_accepted_at&&!o.courier_rejected_at&&o.status!=="picked_up"&&o.status!=="delivered"&&o.status!=="cancelled")action='<span class="badge">Kabul edildi · restoran hazırlanıyor</span>';
-  if(o.status==="picked_up")action='<button data-id="'+o.order_id+'" data-status="delivered">3. Aşama: Müşteriye teslim ettim</button>';
+  if(o.status==="picked_up")action='<button data-id="'+o.order_id+'" data-status="delivered">Müşteriye teslim ettim</button>';
 
   const rejected=o.courier_rejected_at?'<p class="stats"><b>Ret açıklaman:</b> '+esc(o.courier_rejection_reason||"Belirtilmedi")+'</p>':"";
   return '<article class="order"><div class="orderhead"><b>Sipariş #'+o.order_id+'</b><span class="badge">'+(o.courier_rejected_at?"Reddedildi":esc(o.status))+'</span></div><p><b>Restoran:</b> '+esc(o.restaurant_name)+'<br><b>Restoran adresi:</b> '+esc(o.restaurant_address||"Belirtilmemiş")+'<br><b>Restoran telefonu:</b> '+esc(o.restaurant_phone||"Belirtilmemiş")+'</p><p><b>Müşteri:</b> '+esc(o.customer_name)+' · '+esc(o.customer_phone)+'<br><b>Teslimat adresi:</b> '+esc(o.delivery_address)+'</p>'+rejected+'<div class="actions">'+(o.status==="ready"&&o.courier_accepted_at?'<a class="routebtn" style="padding:11px 12px;border-radius:9px;text-decoration:none;font-weight:800" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.restaurant_address||"")+'">Restorana yol tarifi</a>':o.status==="picked_up"?'<a class="routebtn" style="padding:11px 12px;border-radius:9px;text-decoration:none;font-weight:800" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.delivery_address||"")+'">Müşteriye yol tarifi</a>':"")+(o.restaurant_phone?'<a class="contactbtn" style="padding:11px 12px;border-radius:9px;text-decoration:none;font-weight:800" href="tel:'+esc(o.restaurant_phone)+'">Restoranı ara</a>':'')+(o.customer_phone?'<a class="contactbtn" style="padding:11px 12px;border-radius:9px;text-decoration:none;font-weight:800" href="tel:'+esc(o.customer_phone)+'">Müşteriyi ara</a>':'')+'</div><div class="itemlines">'+items+'</div><p class="stats">Ödeme: '+esc(o.payment_method)+' · Tutar: '+money(o.total)+'<br>Not: '+esc(o.note||"Yok")+'<br>'+new Date(o.created_at).toLocaleString("tr-TR")+'</p><div class="actions">'+action+'</div></article>';
@@ -53,10 +53,16 @@ async function load(){
   message("Siparişi reddettin. Açıklaman yönetici paneline iletildi.",true);await load();
  });
  document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{
-  b.disabled=true;
-  const update=b.dataset.status==="delivered"?{status:"delivered",delivered_at:new Date().toISOString()}:{status:b.dataset.status,courier_picked_up_at:new Date().toISOString()};
-  const {error}=await db.from("orders").update(update).eq("id",b.dataset.id).eq("courier_id",courierId);
-  b.disabled=false;if(error)message("Teslimat durumu güncellenemedi: "+error.message);else{message(b.dataset.status==="delivered"?"Sipariş müşteriye teslim edildi.":"Paket restorandan teslim alındı. Şimdi müşteriye götür.",true);await load();}
+  const isPickup=b.dataset.status==="picked_up";
+  const promptText=isPickup?"Restoran paketi sana gerçekten teslim etti mi? Onayladığında sipariş “Yolda” durumuna geçecek.":"Paketi müşteriye gerçekten teslim ettin mi? Onayladığında sipariş tamamlanacak.";
+  if(!confirm(promptText))return;
+  b.disabled=true;b.textContent=isPickup?"Teslim alma onaylanıyor…":"Teslimat onaylanıyor…";
+  try{
+   const update=isPickup?{status:"picked_up",courier_picked_up_at:new Date().toISOString()}:{status:"delivered",delivered_at:new Date().toISOString()};
+   const {data,error}=await db.from("orders").update(update).eq("id",b.dataset.id).eq("courier_id",courierId).select("id").maybeSingle().abortSignal(AbortSignal.timeout(10000));
+   if(error)throw error;if(!data)throw new Error("Sipariş güncellenmedi. Sipariş durumunu yenileyip tekrar kontrol et.");
+   message(isPickup?"Teslim alma onaylandı. Sipariş artık YOLDA; müşteriye götürebilirsin.":"Müşteriye teslimat onaylandı. Sipariş tamamlandı.",true);await load();
+  }catch(err){b.disabled=false;b.textContent=isPickup?"Tekrar dene":"Tekrar dene";message("İşlem tamamlanamadı: "+(err.message||String(err)));}
  });
 }
 function renderEarnings(){const completed=cachedOrders.filter(o=>o.status==="delivered"&&o.delivered_at);const now=new Date();const monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);const monthStart=new Date(now.getFullYear(),now.getMonth(),1);const filtered=completed.filter(o=>{const d=new Date(o.delivered_at);if(earnPeriod==="today")return d.toDateString()===now.toDateString();if(earnPeriod==="week")return d>=monday;if(earnPeriod==="month")return d>=monthStart;return true;}).sort((a,b)=>new Date(b.delivered_at)-new Date(a.delivered_at));$("earnTotal").textContent=money(filtered.length*30);$("earnMeta").textContent=filtered.length+" tamamlanan paket × 30 TL";$("earnList").innerHTML=filtered.map(o=>'<div class="earn-row"><span>Sipariş #'+esc(o.order_id)+'<br><span class="muted">'+new Date(o.delivered_at).toLocaleString("tr-TR")+'</span></span><b>+30 TL</b></div>').join("")||'<p class="muted">Bu dönemde tamamlanan teslimat yok.</p>';document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b.dataset.period===earnPeriod));}
