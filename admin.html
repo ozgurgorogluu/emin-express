@@ -590,7 +590,8 @@ body{background:var(--bg);color:var(--ink)}
     // Restoran panelindekiyle aynı akış: e-postaya tek tıklamalı yenileme bağlantısı gönder.
     const recoveryDb=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(
      "https://xmdvxzpicksrcpcbyvke.supabase.co",
-     "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"
+     "sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O",
+     {auth:{storageKey:"emin-express-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
     ));
     const {error}=await recoveryDb.auth.resetPasswordForEmail(value,{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"});
     if(error)throw error;
@@ -630,7 +631,7 @@ body{background:var(--bg);color:var(--ink)}
    button.disabled=true;status.textContent="Kod doğrulanıyor…";
    try{
     if(!window.supabase)throw new Error("Supabase bağlantısı yüklenmedi. Sayfayı yenile.");
-    const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"));
+    const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O",{auth:{storageKey:"emin-express-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
     const {data,error}=await client.auth.verifyOtp({email,token,type:"recovery"});
     if(error)throw error;
     if(!data||!data.session)throw new Error("Kod doğrulandı ancak şifre yenileme oturumu açılamadı. Yeni kod iste.");
@@ -775,7 +776,7 @@ body{background:var(--bg);color:var(--ink)}
   }
   const URL="https://xmdvxzpicksrcpcbyvke.supabase.co";
  const KEY="sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O";
- const db=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(URL,KEY));
+ const db=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{storageKey:"emin-express-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
  // Tüm yönetici ve şifre yenileme işlemleri tek Auth istemcisini kullanır.
  const $=id=>document.getElementById(id);
  let currentUser=null,passwordLoginInProgress=false,restaurants=[],orders=[],couriers=[],menuItems=[],activitySnapshots=[],courierMap=null,courierMarkers=new Map(),courierLocationTimer=null,isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
@@ -1399,7 +1400,7 @@ window.eminGoogleLogin = async function(){
  if(m)m.textContent="Google bağlantısı açılıyor…";
  try{
   if(!window.supabase){throw new Error("Giriş kütüphanesi yüklenmedi. Sayfayı yenileyip tekrar deneyin.");}
-  const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O"));
+  const client=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient("https://xmdvxzpicksrcpcbyvke.supabase.co","sb_publishable_4MYdfh39clPaXa0HrGOnYA_Yg8iMK3O",{auth:{storageKey:"emin-express-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
   const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ozgurgorogluu.github.io/emin-express/admin.html"}});
   if(error)throw error;
  }catch(e){
