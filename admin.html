@@ -295,6 +295,25 @@ body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple
 @media(max-width:1050px){#appView .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#appView main{padding:20px}}
 @media(max-width:700px){#appView .top{height:auto;min-height:64px;padding:10px 14px}#appView .layout{display:block}#appView aside{padding:8px 10px;overflow-x:auto}#appView aside .caption{display:none}#appView #nav{display:flex;gap:6px;min-width:max-content}#appView #nav button{white-space:nowrap;padding:10px 12px;font-size:12px}#appView .nav-group{display:flex;align-items:center}#appView .nav-group-toggle{display:none}#appView .nav-group-items{display:flex!important;gap:5px}#appView main{padding:14px 12px 28px}#appView .pagehead h1{font-size:22px}#appView .overview-hero{min-height:160px;padding:22px 20px}#appView .overview-hero h2{font-size:28px}#appView .hero-scooter{right:-20px;opacity:.35;transform:scale(1)}#appView .overview-stats{gap:9px;margin:12px 0}#appView .overview-stat{padding:14px 10px 12px 55px;min-height:96px}#appView .overview-stat .stat-icon{left:9px;top:18px;width:36px;height:36px;font-size:18px}#appView .overview-stat .stat{font-size:22px}#appView .overview-stat small{font-size:9px}#appView .section.card{padding:14px;margin:12px 0}#appView .sales-chart{overflow-x:auto}#appView .top .formrow{gap:5px}#appView .top .formrow>button.secondary{font-size:11px;padding:8px}}
 
+
+/* iPhone navigation: keep all management sections reachable */
+@media(max-width:900px){
+ #appView aside{position:sticky;top:64px;z-index:20;overflow:visible;background:#17191f;padding:9px 10px}
+ #appView #nav{display:flex;align-items:center;gap:7px;overflow-x:auto;overflow-y:visible;min-width:0;padding:2px 0 5px}
+ #appView #nav>.nav-order-button,#appView #nav>.nav-group{flex:0 0 auto}
+ #appView #nav .nav-group{display:block;position:relative;margin:0}
+ #appView #nav .nav-group-toggle{display:block!important;white-space:nowrap;border:1px solid #3a3d46;background:#252832;color:#f3f4f6!important;border-radius:10px;padding:11px 13px;font-size:11px!important;font-weight:800}
+ #appView #nav .nav-group.open>.nav-group-toggle{background:#ff7900;color:#fff!important;border-color:#ff7900}
+ #appView #nav .nav-group-items{display:none!important;position:absolute;top:calc(100% + 5px);left:0;right:auto;min-width:220px;max-height:65vh;overflow:auto;background:#20232b;border:1px solid #3a3d46;border-radius:12px;padding:8px;box-shadow:0 14px 32px #0005;z-index:50}
+ #appView #nav .nav-group.open>.nav-group-items{display:block!important}
+ #appView #nav .nav-group-items.hidden{display:none!important}
+ #appView #nav .nav-group-items>button{display:block!important;width:100%;text-align:left;white-space:normal;margin:2px 0;padding:11px 12px}
+}
+@media(max-width:700px){
+ #appView #nav .nav-group-items{min-width:210px}
+ #appView main{padding:14px 12px 28px}
+}
+
 </style>
 </head>
 <body>
