@@ -241,6 +241,60 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
  .sales-heading h2,.recent-heading h2{font-size:17px}
  .sales-heading>strong{font-size:17px}
 }
+
+/* Emin Express dashboard visual refresh */
+:root{--bg:#f5f6fa;--card:#fff;--ink:#111827;--muted:#687386;--line:#e8eaf0;--brand:#ff7900;--nav:#17191f;--green:#079b59;--red:#e53935;--blue:#1687e8}
+body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple-system,Segoe UI,sans-serif}
+#appView .top{height:76px;background:#fff;border:0;box-shadow:0 2px 16px #1720330b;padding:0 30px}
+#appView .brand{font-size:20px;font-weight:900;letter-spacing:-.7px;color:#fff}
+#appView .brand span{color:#ff8a19}
+#appView .top small{color:#687386}
+#appView .layout{grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 76px)}
+#appView aside{background:linear-gradient(180deg,#17191f,#20232b);padding:24px 13px;color:#fff}
+#appView aside .caption{color:#9298a5;padding:4px 13px 14px;letter-spacing:.12em}
+#appView #nav button{border-radius:11px;margin:3px 0;padding:12px 13px;color:#e9ebf0;font-size:14px;font-weight:650;transition:.18s}
+#appView #nav button:hover{background:#ffffff12;color:#fff}
+#appView #nav button.active{background:linear-gradient(110deg,#ff9b19,#ff6900);color:white;box-shadow:0 7px 18px #ff790044}
+#appView .nav-group-toggle{color:#aeb4c0!important;font-size:11px!important;letter-spacing:.08em}
+#appView main{padding:24px 26px 40px;min-width:0}
+#appView .pagehead{align-items:center;margin-bottom:20px}
+#appView .pagehead h1{font-size:27px;letter-spacing:-1px;font-weight:850}
+#appView .muted,#appView .subtle{color:#7a8495}
+#appView .overview-hero{min-height:178px;border-radius:17px;padding:27px 34px;background:linear-gradient(100deg,#101319 0%,#20242c 48%,#713b1c 100%);box-shadow:0 12px 28px #17191f20;overflow:hidden;position:relative}
+#appView .overview-hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 78% 30%,#ff9a373d,transparent 38%),linear-gradient(90deg,transparent 60%,#ff8a191c);pointer-events:none}
+#appView .overview-hero-copy{position:relative;z-index:1}
+#appView .hero-kicker{color:#ffb36c;letter-spacing:.16em;font-weight:800;font-size:10px}
+#appView .overview-hero h2{font-size:35px;line-height:1.12;color:#fff;letter-spacing:-1.2px;margin:9px 0}
+#appView .overview-hero h2 em{color:#ff941f;font-style:normal}
+#appView .overview-hero p{color:#e4e5e9;margin:8px 0 0}
+#appView .hero-scooter{right:5%;opacity:.95;transform:scale(1.3);filter:drop-shadow(0 8px 10px #0008)}
+#appView .overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+#appView .overview-stat{border:1px solid #eceef3;border-radius:15px;background:#fff;box-shadow:0 5px 18px #20283b08;padding:19px 18px 17px 72px;min-height:112px;position:relative}
+#appView .overview-stat .stat-icon{position:absolute;left:16px;top:20px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#fff0e3;color:#f47700;font-size:22px}
+#appView .overview-stat.pending .stat-icon{background:#e8f8ef;color:#079b59}
+#appView .overview-stat.restaurants .stat-icon{background:#e8f2ff;color:#1687e8}
+#appView .overview-stat.couriers .stat-icon{background:#f3eaff;color:#9747dc}
+#appView .overview-stat .statlabel{font-size:12px;color:#6c7483;font-weight:700}
+#appView .overview-stat .stat{font-size:27px;font-weight:850;letter-spacing:-1px;color:#141927;margin:3px 0}
+#appView .overview-stat small{font-size:11px;color:#9299a7}
+#appView .overview-shortcuts{display:none}
+#appView .section.card{background:#fff;border:1px solid #e9ebf1;border-radius:16px;box-shadow:0 5px 20px #1d293908;padding:20px;margin:16px 0}
+#appView .sales-heading h2,#appView .recent-heading h2{font-size:19px;font-weight:850;letter-spacing:-.4px}
+#appView .sales-heading strong{color:#f47700;font-size:22px}
+#appView .sales-chart{min-height:230px}
+#appView .recent-heading{padding-bottom:13px;border-bottom:1px solid #edf0f4}
+#appView .tablewrap{overflow-x:auto}
+#appView table{border-collapse:collapse;width:100%}
+#appView th{background:#f7f8fa;color:#687386;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#appView td,#appView th{padding:12px 11px;border-bottom:1px solid #edf0f4}
+#appView .notice{border-radius:12px;background:#fff7ed;color:#9a4b0a;padding:12px 15px}
+#appView .card{border-radius:15px}
+#appView button{transition:filter .15s,transform .15s}
+#appView button:hover{filter:brightness(.98)}
+#appView .notification-bell{border-radius:12px}
+@media(max-width:1050px){#appView .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#appView main{padding:20px}}
+@media(max-width:700px){#appView .top{height:auto;min-height:64px;padding:10px 14px}#appView .layout{display:block}#appView aside{padding:8px 10px;overflow-x:auto}#appView aside .caption{display:none}#appView #nav{display:flex;gap:6px;min-width:max-content}#appView #nav button{white-space:nowrap;padding:10px 12px;font-size:12px}#appView .nav-group{display:flex;align-items:center}#appView .nav-group-toggle{display:none}#appView .nav-group-items{display:flex!important;gap:5px}#appView main{padding:14px 12px 28px}#appView .pagehead h1{font-size:22px}#appView .overview-hero{min-height:160px;padding:22px 20px}#appView .overview-hero h2{font-size:28px}#appView .hero-scooter{right:-20px;opacity:.35;transform:scale(1)}#appView .overview-stats{gap:9px;margin:12px 0}#appView .overview-stat{padding:14px 10px 12px 55px;min-height:96px}#appView .overview-stat .stat-icon{left:9px;top:18px;width:36px;height:36px;font-size:18px}#appView .overview-stat .stat{font-size:22px}#appView .overview-stat small{font-size:9px}#appView .section.card{padding:14px;margin:12px 0}#appView .sales-chart{overflow-x:auto}#appView .top .formrow{gap:5px}#appView .top .formrow>button.secondary{font-size:11px;padding:8px}}
+
 </style>
 </head>
 <body>
@@ -353,9 +407,9 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
   </nav></aside>
   <main>
    <section id="page-overview" class="page">
-    <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Emin Express operasyon özeti</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
+    <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Siparişler, restoranlar ve kuryeler tek merkezde</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
     <div class="overview-hero">
-     <div class="overview-hero-copy"><span class="hero-kicker">EMİN EXPRESS · YÖNETİM MERKEZİ</span><h2>Şehrin lezzeti,<br><em>kontrol sende.</em></h2><p>Siparişleri, restoranları ve operasyonu tek ekrandan yönet.</p></div>
+     <div class="overview-hero-copy"><span class="hero-kicker">EMİN EXPRESS · YÖNETİM MERKEZİ</span><h2>Lezzet kapında,<br><em>kontrol sende.</em></h2><p>Siparişleri, restoranları ve operasyonu tek ekrandan yönet.</p></div>
      <div class="hero-scooter" aria-hidden="true"><svg viewBox="0 0 260 150"><path d="M36 98h36l20-37h44l22 37h34" fill="none" stroke="#ffb22b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="73" cy="108" r="22" fill="#fff" stroke="#ff9d16" stroke-width="8"/><circle cx="193" cy="108" r="22" fill="#fff" stroke="#ff9d16" stroke-width="8"/><path d="M97 61h45l25 37h-75l-13-19zM119 58l-8-23h26l12 26M166 62h26l14 15" fill="#ff9d16" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="127" cy="20" r="12" fill="#ffb22b"/><path d="M123 33l-17 24 25 14 18-21 19 13" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg></div>
     </div>
     <div class="overview-stats">
