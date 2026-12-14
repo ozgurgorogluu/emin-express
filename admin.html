@@ -170,6 +170,77 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
  .notification-menu{right:0;width:min(350px,calc(100vw - 24px))}
 }
 
+
+/* Premium visual dashboard */
+#appView>.top{min-height:126px;padding:18px clamp(16px,3vw,42px);background:linear-gradient(112deg,#151c2b 0%,#202b3d 55%,#63320c 100%);position:sticky;top:0;z-index:8}
+#appView>.top:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 85% 0%,#f59e0b44,transparent 38%),linear-gradient(90deg,transparent,#0c142244);pointer-events:none}
+#appView>.top>.brand{font-size:clamp(23px,3vw,32px);font-weight:950;color:#fff;letter-spacing:-.05em}
+#appView>.top>.brand span{color:#ffad21}
+#appView>.top>.brand small{display:block;color:#e5e7eb;font-size:12px;margin-top:5px;letter-spacing:.1em;text-transform:uppercase}
+#appView>.top>.formrow{position:relative;z-index:1;gap:10px}
+#appView>.top .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+#appView>.top .notification-bell{background:#ffffff18;color:#fff;border-color:#ffffff45;width:48px;height:48px}
+#page-overview .pagehead{display:flex;align-items:center}
+#page-overview .pagehead h1{font-size:30px;font-weight:900;letter-spacing:-.04em}
+.overview-hero{min-height:230px;border-radius:24px;padding:30px 34px;margin:0 0 20px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;color:#fff;background:linear-gradient(110deg,#111827 0%,#283448 58%,#87430b 100%);box-shadow:0 16px 34px #17203324}
+.overview-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 78% 25%,#ff9f1c55,transparent 36%),linear-gradient(90deg,#101827 0%,transparent 80%)}
+.overview-hero-copy,.hero-scooter{position:relative;z-index:1}
+.hero-kicker{font-size:11px;font-weight:900;letter-spacing:.18em;color:#ffb02e}
+.overview-hero h2{font-size:clamp(27px,4vw,42px);line-height:1.08;letter-spacing:-.05em;margin:12px 0}
+.overview-hero h2 em{font-style:normal;color:#ffad21}
+.overview-hero p{color:#e2e8f0;margin:0;font-size:14px}
+.hero-scooter{width:min(34%,270px);filter:drop-shadow(0 10px 12px #0005);animation:eeFloat 4s ease-in-out infinite}
+@keyframes eeFloat{50%{transform:translateY(-7px)}}
+.overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.overview-stat{position:relative;overflow:hidden;padding:19px 20px;border-radius:19px;min-height:145px;box-shadow:0 9px 24px #1720330c}
+.overview-stat:after{content:"";position:absolute;width:105px;height:105px;border-radius:50%;right:-27px;top:-34px;background:#ffffff70}
+.overview-stat.total{background:linear-gradient(135deg,#ff9e0a,#f15a12);color:#fff}
+.overview-stat.pending{background:linear-gradient(135deg,#fff0d7,#ffe2b3);color:#9b5600}
+.overview-stat.restaurants{background:linear-gradient(135deg,#e5efff,#d8e5ff);color:#2356b4}
+.overview-stat.couriers{background:linear-gradient(135deg,#e2f8ec,#cff0dc);color:#147344}
+.overview-stat .stat-icon{font-size:24px}
+.overview-stat .statlabel{font-weight:750;color:inherit;opacity:.85;margin-top:9px}
+.overview-stat .stat{font-size:34px;line-height:1.15;font-weight:950;margin:5px 0}
+.overview-stat small{font-size:11px;opacity:.75}
+.overview-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.overview-shortcuts button{background:#fff;border:1px solid #edf0f4;border-radius:17px;padding:15px 8px;color:#182230;box-shadow:0 7px 22px #1720330a;display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;font-size:13px}
+.overview-shortcuts button span{font-size:25px}
+.overview-shortcuts button:hover{border-color:#f59e0b;transform:translateY(-2px)}
+.sales-panel,.recent-panel{border:1px solid #e9edf2!important;border-radius:20px!important;padding:21px!important;box-shadow:0 10px 28px #1720330b!important}
+.sales-heading,.recent-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sales-heading h2,.recent-heading h2{font-size:20px;font-weight:900;margin:0}
+.sales-heading p{font-size:12px;color:#7b8796;margin:4px 0 0}
+.sales-heading>strong{font-size:21px;color:#e87500}
+.sales-chart{height:230px;margin-top:16px}
+.sales-chart svg{width:100%;height:100%;overflow:visible}
+.text-action{background:transparent;color:#e87500;padding:7px;font-size:13px}
+.recent-panel .table{min-width:600px}
+#page-overview .notice{display:none}
+@media(max-width:900px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:560px){
+ #appView>.top{min-height:unset;padding:14px;gap:12px;position:relative}
+ #appView>.top>.brand{font-size:24px}
+ #appView>.top>.brand small{font-size:10px}
+ #appView>.top>.formrow{width:100%;justify-content:flex-end;flex-wrap:nowrap}
+ #appView>.top #adminEmail{display:none}
+ #appView>.top .formrow>button{font-size:11px;padding:9px 10px}
+ #page-overview .pagehead h1{font-size:24px}
+ .overview-hero{min-height:190px;padding:22px 20px;border-radius:19px}
+ .overview-hero h2{font-size:29px}
+ .overview-hero p{max-width:220px;font-size:12px}
+ .hero-scooter{width:36%;margin-right:-8px}
+ .overview-stats{gap:9px}
+ .overview-stat{padding:14px;min-height:126px;border-radius:15px}
+ .overview-stat .stat{font-size:29px}
+ .overview-stat small{font-size:10px}
+ .overview-shortcuts{gap:8px}
+ .overview-shortcuts button{font-size:11px;padding:12px 4px;border-radius:14px}
+ .overview-shortcuts button span{font-size:22px}
+ .sales-panel,.recent-panel{padding:15px!important;border-radius:17px!important}
+ .sales-chart{height:190px}
+ .sales-heading h2,.recent-heading h2{font-size:17px}
+ .sales-heading>strong{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -283,14 +354,22 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
   <main>
    <section id="page-overview" class="page">
     <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Emin Express operasyon özeti</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
-    <div class="grid">
-     <div class="card"><div class="statlabel">Toplam sipariş</div><div class="stat" id="statOrders">—</div></div>
-     <div class="card"><div class="statlabel">Yeni / işlem bekleyen</div><div class="stat" id="statNew">—</div></div>
-     <div class="card"><div class="statlabel">Aktif restoran</div><div class="stat" id="statRestaurants">—</div></div>
-     <div class="card"><div class="statlabel">Aktif kurye</div><div class="stat" id="statCouriers">—</div></div>
+    <div class="overview-hero">
+     <div class="overview-hero-copy"><span class="hero-kicker">EMİN EXPRESS · YÖNETİM MERKEZİ</span><h2>Şehrin lezzeti,<br><em>kontrol sende.</em></h2><p>Siparişleri, restoranları ve operasyonu tek ekrandan yönet.</p></div>
+     <div class="hero-scooter" aria-hidden="true"><svg viewBox="0 0 260 150"><path d="M36 98h36l20-37h44l22 37h34" fill="none" stroke="#ffb22b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="73" cy="108" r="22" fill="#fff" stroke="#ff9d16" stroke-width="8"/><circle cx="193" cy="108" r="22" fill="#fff" stroke="#ff9d16" stroke-width="8"/><path d="M97 61h45l25 37h-75l-13-19zM119 58l-8-23h26l12 26M166 62h26l14 15" fill="#ff9d16" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="127" cy="20" r="12" fill="#ffb22b"/><path d="M123 33l-17 24 25 14 18-21 19 13" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg></div>
     </div>
-    <div class="section card"><h2>Son siparişler</h2><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
-    <div class="notice">Güvenlik: Yönetici yetkisi giriş yapan hesabın veritabanındaki rolünden kontrol edilir. Bu sayfada yönetici anahtarı veya servis rolü anahtarı bulunmaz.</div>
+    <div class="overview-stats">
+     <div class="overview-stat total"><span class="stat-icon">🛍</span><div class="statlabel">Toplam Sipariş</div><div class="stat" id="statOrders">—</div><small>Platformdaki tüm siparişler</small></div>
+     <div class="overview-stat pending"><span class="stat-icon">◷</span><div class="statlabel">İşlem Bekleyen</div><div class="stat" id="statNew">—</div><small>Takip edilmesi gerekenler</small></div>
+     <div class="overview-stat restaurants"><span class="stat-icon">▦</span><div class="statlabel">Aktif Restoran</div><div class="stat" id="statRestaurants">—</div><small>Satışa açık işletmeler</small></div>
+     <div class="overview-stat couriers"><span class="stat-icon">🛵</span><div class="statlabel">Aktif Kurye</div><div class="stat" id="statCouriers">—</div><small>Operasyondaki kuryeler</small></div>
+    </div>
+    <div class="overview-shortcuts">
+     <button data-page="orders"><span>🛍️</span>Siparişler</button><button data-page="restaurants"><span>🏪</span>Restoranlar</button><button data-page="earnings"><span>📊</span>Raporlar</button><button data-page="couriers"><span>🛵</span>Kuryeler</button>
+    </div>
+    <div class="section card sales-panel"><div class="sales-heading"><div><h2>Satış Grafiği</h2><p>Son 7 gün · Teslim edilen siparişler</p></div><strong id="weekSalesTotal">₺0</strong></div><div id="overviewSalesChart" class="sales-chart"><div class="empty">Grafik hazırlanıyor…</div></div></div>
+    <div class="section card recent-panel"><div class="recent-heading"><h2>Son Siparişler</h2><button class="text-action" data-page="orders">Tümünü Gör →</button></div><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="notice">Yönetici yetkisi, giriş yapan hesabın veritabanındaki rolüne göre kontrol edilir.</div>
    </section>
    <section id="page-earnings" class="page hidden">
     <div class="pagehead"><div><h1>Kazançlar ve Raporlar</h1><div class="muted">Dönem, restoran ve sipariş bazında ayrıntılı kazanç dökümü</div></div><button class="secondary" data-refresh="earnings">↻ Yenile</button></div>
@@ -622,7 +701,7 @@ main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
  });
  async function loadAll(){try{const [r,o,c]=await Promise.all([db.from("restaurants").select("*").order("name"),db.from("orders").select("id,customer_name,customer_phone,delivery_address,note,payment_method,status,total,restaurant_id,created_at,cancellation_reason,archived_at,purge_after,pii_scrubbed_at,restaurants(name),order_items(item_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(5000),db.from("couriers").select("*").order("name")]);if(r.error)throw r.error;if(o.error)throw o.error;if(c.error)throw c.error;restaurants=r.data||[];orders=o.data||[];couriers=c.data||[];renderOverview();renderEarningsSummary();renderOrders();renderRestaurants();renderCouriers();populateSelects();populateMenuRestaurants();const notifiedOrderId=new URLSearchParams(location.search).get("orderId");if(notifiedOrderId){showPage("orders");$("orderSearch").value=notifiedOrderId;renderOrders();const targetRow=document.querySelector('[data-order-row="'+CSS.escape(notifiedOrderId)+'"]');if(targetRow){targetRow.style.outline="3px solid #f59e0b";targetRow.style.background="#fffbeb";targetRow.scrollIntoView({behavior:"smooth",block:"center"});}else{$("orderSearch").value="";renderOrders();alert("Bildirimdeki #"+notifiedOrderId+" numaralı sipariş listede bulunamadı. Sipariş arşivlenmiş veya silinmiş olabilir.");}const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("orderId");history.replaceState({}, "", cleanUrl.pathname+cleanUrl.hash);}if($("menuRestaurantSelect").value)await loadMenuItems();}catch(err){console.error(err);alert("Veriler yüklenemedi: "+err.message);}}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"Restoran")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
- function renderOverview(){const activeOrders=orders.filter(o=>!o.archived_at);$("navOrderCount").textContent=activeOrders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statOrders").textContent=activeOrders.length;$("statNew").textContent=activeOrders.filter(o=>["new","accepted","preparing","ready"].includes(o.status)).length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(activeOrders,8)+'</tbody></table>';}
+ function renderOverview(){const activeOrders=orders.filter(o=>!o.archived_at);const pending=activeOrders.filter(o=>["new","accepted","preparing","ready"].includes(o.status));$("navOrderCount").textContent=pending.length;$("statOrders").textContent=activeOrders.length;$("statNew").textContent=pending.length;$("statRestaurants").textContent=restaurants.filter(r=>r.is_active).length;$("statCouriers").textContent=couriers.filter(c=>c.is_active).length;$("recentOrders").innerHTML='<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>'+orderRows(activeOrders,5)+'</tbody></table>';const now=new Date(),days=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d);}const values=days.map(d=>activeOrders.filter(o=>o.status==="delivered"&&new Date(o.created_at).toDateString()===d.toDateString()).reduce((a,o)=>a+Number(o.total||0),0));const total=values.reduce((a,b)=>a+b,0);$("weekSalesTotal").textContent=money(total);const max=Math.max(1,...values),w=680,h=220,left=42,right=18,top=18,bottom=35,plotW=w-left-right,plotH=h-top-bottom,pts=values.map((v,i)=>({x:left+i*plotW/6,y:top+plotH-(v/max)*(plotH*.86)}));const path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");const area=path+" L "+pts[6].x+" "+(top+plotH)+" L "+pts[0].x+" "+(top+plotH)+" Z";const labels=days.map(d=>d.toLocaleDateString("tr-TR",{weekday:"short"}));$("overviewSalesChart").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Son 7 gün teslim edilen sipariş satış grafiği" preserveAspectRatio="none"><defs><linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ff8a00" stop-opacity=".28"/><stop offset="100%" stop-color="#ff8a00" stop-opacity=".02"/></linearGradient></defs>'+[0,.5,1].map(k=>'<line x1="'+left+'" y1="'+(top+plotH*k)+'" x2="'+(w-right)+'" y2="'+(top+plotH*k)+'" stroke="#e9edf3" stroke-dasharray="4 5"/>').join("")+'<path d="'+area+'" fill="url(#salesFill)"/><path d="'+path+'" fill="none" stroke="#f47700" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#fff" stroke="#f47700" stroke-width="3"><title>'+labels[i]+': '+money(values[i])+'</title></circle>').join("")+pts.map((p,i)=>'<text x="'+p.x+'" y="'+(h-8)+'" text-anchor="middle" fill="#64748b" font-size="12">'+labels[i]+'</text>').join("")+'</svg>';}
  function renderOrders(){const term=($("orderSearch")?.value||"").toLocaleLowerCase("tr-TR"),filter=$("orderFilter")?.value||"";const list=orders.filter(o=>!o.archived_at&&(!filter||o.status===filter)&&(!term||[o.id,o.customer_name,o.customer_phone,o.restaurants?.name].join(" ").toLocaleLowerCase("tr-TR").includes(term)));$("ordersTable").innerHTML=list.length?'<table class="table"><thead><tr><th>No</th><th>Müşteri</th><th>Restoran</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody>'+list.map(o=>'<tr data-order-row="'+esc(o.id)+'"><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+esc(o.restaurants?.name||"—")+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><select data-order-status="'+esc(o.id)+'">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select>'+(["delivered","rejected","cancelled"].includes(o.status)?' <button class="secondary" data-archive-order="'+esc(o.id)+'">Arşivle</button>':'')+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Aktif sipariş bulunamadı.</div>';}
  function populateArchiveRestaurantSelect(){const s=$("archiveRestaurantSelect"),v=s.value;s.innerHTML='<option value="">Restoran seç</option>'+restaurants.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");if(v&&restaurants.some(r=>String(r.id)===v))s.value=v;}
  function renderOrderArchive(){const rid=$("archiveRestaurantSelect").value;if(!rid){$("orderArchiveTable").innerHTML='<div class="empty">Bir restoran seçerek arşivini görüntüle.</div>';return;}const list=orders.filter(o=>o.archived_at&&String(o.restaurant_id)===String(rid)).sort((a,b)=>new Date(b.archived_at)-new Date(a.archived_at));$("orderArchiveTable").innerHTML=list.length?'<table class="table"><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Tutar</th><th>Durum</th><th>Arşiv tarihi</th><th>Bilgi saklama</th><th></th></tr></thead><tbody>'+list.map(o=>'<tr><td>#'+esc(o.id)+'<div class="subtle">'+(o.order_items||[]).map(i=>esc(i.item_name)+' × '+esc(i.quantity)).join(', ')+'</div></td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone||"")+'</div></td><td>'+money(o.total)+'</td><td>'+esc(statusNames[o.status]||o.status)+'</td><td>'+date(o.archived_at)+'</td><td>'+(o.pii_scrubbed_at?'Anonimleştirildi':o.purge_after?' '+date(o.purge_after)+' tarihine kadar':'—')+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Bu restoranın arşivlenmiş siparişi yok.</div>';}
