@@ -1089,7 +1089,7 @@ body{background:var(--bg);color:var(--ink)}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+orderRestaurantCell(o)+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
  let overviewSalesPeriod="week";
  function overviewCompareRanges(){
-  const now=new Date(),start=new Date(now),previousStart=new Date(now),previousEnd=new Date(now);
+  const now=new Date(),start=new Date(now);let previousStart=new Date(now);const previousEnd=new Date(now);
   if(overviewSalesPeriod==="day"){start.setHours(0,0,0,0);previousStart.setDate(previousStart.getDate()-1);previousStart.setHours(0,0,0,0);previousEnd.setTime(previousStart.getTime()+(now.getTime()-start.getTime()));}
   else if(overviewSalesPeriod==="week"){start.setHours(0,0,0,0);start.setDate(start.getDate()-6);previousStart.setTime(start.getTime()-7*86400000);previousEnd.setTime(start.getTime());}
   else if(overviewSalesPeriod==="month"){start.setHours(0,0,0,0);start.setDate(start.getDate()-29);previousStart.setTime(start.getTime()-30*86400000);previousEnd.setTime(start.getTime());}
