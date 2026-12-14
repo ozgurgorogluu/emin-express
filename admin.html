@@ -273,10 +273,11 @@ body{background:#f4f5f9;color:#151927;font-family:Inter,Manrope,system-ui,-apple
 #appView .hero-scooter{right:5%;opacity:.95;transform:scale(1.3);filter:drop-shadow(0 8px 10px #0008)}
 #appView .overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
 #appView .overview-stat{border:1px solid #eceef3;border-radius:15px;background:#fff;box-shadow:0 5px 18px #20283b08;padding:19px 18px 17px 72px;min-height:112px;position:relative}
- #appView .overview-stat.total{border:2px solid #c65a12;background:linear-gradient(135deg,#b9470b,#e87518);box-shadow:0 8px 22px #9a341c35}
- #appView .overview-stat.total .statlabel,#appView .overview-stat.total .stat,#appView .overview-stat.total small{color:#fff}
- #appView .overview-stat.total .stat-icon{background:#ffffff24;color:#fff}
- #appView .overview-stat.total .stat-icon{background:#fff1b8;color:#9a6700}
+ #appView .overview-stat.total{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;min-height:145px;border:2px solid #ff9a24;background:linear-gradient(145deg,#ff9b19 0%,#f47700 55%,#e85b00 100%);box-shadow:0 9px 25px #f4770040;text-align:center}
+ #appView .overview-stat.total .stat-icon{position:static;order:0;width:48px;height:42px;margin:0 0 2px;background:#ffffff25;color:#fff;border-radius:13px;font-size:27px}
+ #appView .overview-stat.total .stat{order:1;color:#fff;font-size:32px;line-height:1.05;margin:0;font-weight:900}
+ #appView .overview-stat.total .statlabel{order:2;color:#fff;font-size:13px;font-weight:800}
+ #appView .overview-stat.total small{display:none}
 #appView .overview-stat .stat-icon{position:absolute;left:16px;top:20px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#fff0e3;color:#f47700;font-size:22px}
 #appView .overview-stat.pending .stat-icon{background:#e8f8ef;color:#079b59}
 #appView .overview-stat.restaurants .stat-icon{background:#e8f2ff;color:#1687e8}
