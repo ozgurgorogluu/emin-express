@@ -428,7 +428,7 @@ body{background:var(--bg);color:var(--ink)}
 }
 #appView>.top:before{
  content:"";position:absolute;inset:0;width:100%;z-index:0;pointer-events:none;
- background:url("assets/C6C8A7CE-6DAC-4311-B728-E79A9914BADB.png") 12% center/cover no-repeat!important;
+ background:url("assets/C6C8A7CE-6DAC-4311-B728-E79A9914BADB.png") center center/100% 100% no-repeat!important;
 }
 #appView>.top:after{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -444,7 +444,7 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:700px){
  #appView>.top{height:145px!important;min-height:145px!important;padding:8px 10px!important}
  #appView>.top{clip-path:ellipse(112% 100% at 50% 0%)!important}
- #appView>.top:before{width:100%!important;background-position:12% center!important}
+ #appView>.top:before{width:100%!important;background-position:center center!important;background-size:100% 100%!important}
  #appView>.top:after{background:linear-gradient(90deg,#17243712 0%,transparent 38%,#17243745 70%,#172437 100%)!important}
  #appView>.top>.formrow{gap:5px!important}
  #appView>.top .formrow>button{font-size:9px!important;padding:7px 6px!important;min-height:32px!important}
