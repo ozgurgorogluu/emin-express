@@ -94,6 +94,26 @@ button:not(.secondary):not(.danger):not(.linkbtn){box-shadow:0 3px 10px #d98a0b1
  .notification-menu{right:-44px;width:min(350px,calc(100vw - 20px))}
 }
 
+
+/* Full-width, unclipped admin header */
+.top{width:100%;min-width:0;box-sizing:border-box;display:flex;flex-wrap:nowrap;gap:18px}
+.top>.brand{flex:0 0 auto;white-space:nowrap}
+.top>.formrow{min-width:0;flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}
+.top .notification-wrap{flex:0 0 auto}
+.top .formrow>button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:560px){
+ .top{height:auto;min-height:104px;padding:10px 12px 11px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px}
+ .top>.brand{width:100%;font-size:17px;line-height:1.25}
+ .top>.formrow{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:nowrap}
+ .top .notification-wrap{margin-left:auto}
+ .top .formrow>button{font-size:11px;padding:9px 10px;min-height:38px}
+ .top .notification-bell{width:40px;height:40px}
+ .top #adminEmail{display:none}
+ .layout{min-height:calc(100vh - 104px)}
+ aside{top:104px}
+ .notification-menu{right:-42px;width:min(350px,calc(100vw - 24px))}
+}
+
 </style>
 </head>
 <body>
