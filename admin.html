@@ -416,28 +416,35 @@ body{background:var(--bg);color:var(--ink)}
 }
 
 
-/* Emin Express banner — yalnızca en üst yönetim başlığı */
+/* Emin Express fotoğraf bandı — soldan ortaya doğru eğimli kesim */
 #appView>.top{
  height:116px!important;min-height:116px!important;
  padding:12px 24px!important;
- background:#172437 url("assets/C6C8A7CE-6DAC-4311-B728-E79A9914BADB.png") center/cover no-repeat!important;
+ background:#172437!important;
  border:0!important;box-shadow:0 3px 14px #17203320!important;
  display:flex!important;align-items:center!important;justify-content:flex-end!important;
- position:relative!important;isolation:isolate;
+ position:relative!important;isolation:isolate;overflow:hidden!important;
 }
 #appView>.top:before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(90deg,transparent 48%,#101a2a22 70%,#101a2a75 100%)!important;
+ content:"";position:absolute;inset:0 auto 0 0;width:70%;z-index:0;pointer-events:none;
+ background:url("assets/C6C8A7CE-6DAC-4311-B728-E79A9914BADB.png") left center/cover no-repeat!important;
+ clip-path:polygon(0 0,100% 0,84% 100%,0 100%);
+}
+#appView>.top:after{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent 48%,#17243718 63%,#172437 79%)!important;
 }
 #appView>.top>.brand{display:none!important}
-#appView>.top>.formrow{margin-left:auto!important;display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:nowrap!important}
+#appView>.top>.formrow{position:relative!important;z-index:2!important;margin-left:auto!important;display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:nowrap!important}
 #appView>.top #adminEmail{color:#fff!important;text-shadow:0 1px 3px #0008}
 #appView>.top .secondary,#appView>.top .notification-bell{
  background:#172437c9!important;color:#fff!important;border:1px solid #ffffff8c!important;
  box-shadow:0 2px 8px #0003!important;backdrop-filter:blur(5px)
 }
 @media(max-width:700px){
- #appView>.top{height:100px!important;min-height:100px!important;padding:8px 10px!important;background-position:center!important}
+ #appView>.top{height:100px!important;min-height:100px!important;padding:8px 10px!important}
+ #appView>.top:before{width:76%!important;background-position:left center!important;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)!important}
+ #appView>.top:after{background:linear-gradient(90deg,transparent 48%,#17243725 66%,#172437 84%)!important}
  #appView>.top>.formrow{gap:5px!important}
  #appView>.top .formrow>button{font-size:9px!important;padding:7px 6px!important;min-height:32px!important}
  #appView>.top .notification-bell{width:34px!important;height:34px!important;min-width:34px!important}
