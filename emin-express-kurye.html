@@ -30,7 +30,7 @@ async function calculateCourierEta(order){
  }catch(err){console.warn("Kurye ETA hesaplanamadı:",err);return null;}
 }
 async function load(){
- const {data,error}=await db.from("courier_delivery_queue").select("*").eq("courier_id",courierId).order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("courier_delivery_queue").select("*").eq("courier_id",courierId).order("created_at",{ascending:false}).limit(100).abortSignal(AbortSignal.timeout(12000));
  if(error){message("Teslimatlar yüklenemedi: "+error.message);return;}
  const rows=data||[];cachedOrders=rows;renderEarnings();
  const active=rows.filter(x=>(x.status==="ready"||x.status==="picked_up")&&!x.courier_rejected_at).length,done=rows.filter(x=>x.status==="delivered").length,today=rows.filter(x=>x.status==="delivered"&&new Date(x.delivered_at||x.created_at).toDateString()===new Date().toDateString()).length;
@@ -42,6 +42,7 @@ async function load(){
   if(["new","accepted","preparing","ready"].includes(o.status)&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
   else if(o.status==="ready"&&o.courier_rejected_at)action='<span class="badge">Reddedildi</span>';
   else if(o.status==="ready"&&o.courier_accepted_at)action='<button data-id="'+o.order_id+'" data-status="picked_up">2. Aşama: Restorandan teslim aldım</button>';
+  else if(o.courier_accepted_at&&!o.courier_rejected_at&&o.status!=="picked_up"&&o.status!=="delivered"&&o.status!=="cancelled")action='<span class="badge">Kabul edildi · restoran hazırlanıyor</span>';
   if(o.status==="picked_up")action='<button data-id="'+o.order_id+'" data-status="delivered">3. Aşama: Müşteriye teslim ettim</button>';
   const eta=o.courier_eta_minutes?'<p class="eta"><b>Tahmini müşteriye varış:</b> Kabul anında hesaplandı · '+o.courier_eta_minutes+' dakika</p>':(o.courier_accepted_at?'<p class="eta">Tahmini varış süresi adres bilgileri nedeniyle hesaplanamadı.</p>':"");
   const rejected=o.courier_rejected_at?'<p class="stats"><b>Ret açıklaman:</b> '+esc(o.courier_rejection_reason||"Belirtilmedi")+'</p>':"";
@@ -51,9 +52,18 @@ async function load(){
   const order=rows.find(x=>String(x.order_id)===String(b.dataset.id));if(!order)return;
   b.disabled=true;b.textContent="Sipariş kabul ediliyor...";
   const acceptedAt=new Date().toISOString();
-  const {data,error}=await db.from("orders").update({courier_accepted_at:acceptedAt,courier_eta_minutes:null,courier_eta_calculated_at:acceptedAt}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle();
-  if(error||!data){message("Sipariş kabul edilemedi: "+(error?.message||"Sipariş başka bir işlemde olabilir."));await load();return;}
-  message("Sipariş kabul edildi. Önce restorana git. Tahmini varış süresi hesaplanıyor.",true);await load();
+  let data=null,error=null;
+  try{
+   ({data,error}=await db.from("orders").update({courier_accepted_at:acceptedAt,courier_eta_minutes:null,courier_eta_calculated_at:acceptedAt}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle().abortSignal(AbortSignal.timeout(10000)));
+  }catch(err){
+   b.disabled=false;b.textContent="Tekrar dene";
+   message("Kabul isteği zaman aşımına uğradı: "+(err?.message||"Bağlantıyı kontrol edip tekrar dene."));
+   return;
+  }
+  if(error||!data){b.disabled=false;b.textContent="Tekrar dene";message("Sipariş kabul edilemedi: "+(error?.message||"Sipariş başka bir işlemde olabilir veya kurye yetkisi doğrulanamadı."));return;}
+  b.textContent="Sipariş kabul edildi";
+  message("Sipariş kabul edildi. Restoran hazırlığı tamamlanınca teslim alma adımı açılacak. Tahmini varış süresi hesaplanıyor.",true);
+  load().catch(err=>message("Sipariş kabul edildi; liste yenilenemedi: "+(err?.message||"Tekrar yenile.")));
   const eta=await Promise.race([calculateCourierEta(order),new Promise(resolve=>setTimeout(()=>resolve(null),8000))]);
   if(eta!==null){
    const {error:etaError}=await db.from("orders").update({courier_eta_minutes:eta,courier_eta_calculated_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("courier_id",courierId);
