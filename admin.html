@@ -1375,7 +1375,8 @@ body{background:var(--bg);color:var(--ink)}
  document.addEventListener("click",async e=>{const r=e.target.closest("[data-unlink-r]"),c=e.target.closest("[data-unlink-c]");try{if(r&&confirm("Bu restoran hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("restaurant_members").delete().eq("id",r.dataset.unlinkR);if(error)throw error;await loadLinks();}if(c&&confirm("Bu kurye hesabı bağlantısı kaldırılsın mı?")){const {error}=await db.from("courier_members").delete().eq("id",c.dataset.unlinkC);if(error)throw error;await loadLinks();}}catch(err){alert(err.message);}});
  db.auth.onAuthStateChange((event,session)=>{
   // E-posta/şifre girişi kendi submit akışında doğrulanır; çift doğrulama yarışını önle.
-  if(event==="SIGNED_IN" && skipNextPasswordSignedIn){skipNextPasswordSignedIn=false;return;}\n   if(event==="SIGNED_IN" && passwordLoginInProgress)return;
+  if(event==="SIGNED_IN" && skipNextPasswordSignedIn){skipNextPasswordSignedIn=false;return;}
+   if(event==="SIGNED_IN" && passwordLoginInProgress)return;
   // Recovery oturumu normal yönetici girişi olarak işlenmemeli.
   if(isPasswordRecovery && session){
    showPasswordRecovery();
