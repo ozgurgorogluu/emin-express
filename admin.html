@@ -856,7 +856,7 @@ body{background:var(--bg);color:var(--ink)}
   const readAll=e.target.closest("#markNotificationsRead");
   if(readAll){const {error}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);if(error){alert("Bildirimler güncellenemedi: "+error.message);return;}adminNotifications=adminNotifications.map(n=>({...n,read:true}));renderAdminNotifications();return;}
   const item=e.target.closest("[data-notification-id]");if(!item)return;
-  const n=adminNotifications.find(x=>x.id===item.dataset.notificationId);if(!n)return;
+  const n=adminNotifications.find(x=>String(x.id)===String(item.dataset.notificationId));if(!n)return;
   n.read=true;const {error:readError}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(readError)console.error("Bildirim okundu durumu kaydedilemedi:",readError);renderAdminNotifications();$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");
   const targetId=String(n.target_id??"");
   if(n.type==="order"){
