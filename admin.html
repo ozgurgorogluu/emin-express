@@ -534,7 +534,7 @@ body{background:var(--bg);color:var(--ink)}
 
 .sales-heading .sales-title{display:flex;align-items:center;gap:9px}
 .sales-heading .sales-title-icon{display:inline-flex;align-items:center;justify-content:center;color:#f47700;font-size:25px;font-weight:800;line-height:1}
-</style>
+.period-compare{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:7px;padding:4px 8px;border-radius:20px;background:#ffffffb8;color:#475569;font-size:11px;font-weight:850;line-height:1.2;white-space:nowrap}.period-compare.up{color:#087443;background:#dcfce7}.period-compare.down{color:#b42318;background:#fee2e2}.period-compare.flat{color:#475569;background:#ffffffb8}.period-compare.live{color:#475569;background:#ffffffa8}.sales-total-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.sales-total-wrap .period-compare{margin-top:0}</style>
 </head>
 <body>
 <div id="loginView" class="login">
@@ -649,16 +649,16 @@ body{background:var(--bg);color:var(--ink)}
    <section id="page-overview" class="page">
     <div class="pagehead"><div><h1>Genel Bakış</h1><div class="muted">Siparişler, restoranlar ve kuryeler tek merkezde</div></div><button class="secondary" id="refreshBtn">↻ Yenile</button></div>
     <div class="overview-stats">
-     <div class="overview-stat total"><span class="stat-icon">🛒</span><div class="stat" id="statOrders">—</div><div class="statlabel">Toplam Sipariş</div><small>Platformdaki tüm siparişler</small></div>
-     <div class="overview-stat pending"><span class="stat-icon">◷</span><div class="stat" id="statNew">—</div><div class="statlabel">İşlem Bekleyen</div><small>Takip edilmesi gerekenler</small></div>
-     <div class="overview-stat restaurants"><span class="stat-icon">🏪</span><div class="stat" id="statRestaurants">—</div><div class="statlabel">Aktif Restoran</div><small>Satışa açık işletmeler</small></div>
-     <div class="overview-stat couriers"><span class="stat-icon">🛵</span><div class="stat" id="statCouriers">—</div><div class="statlabel">Aktif Kurye</div><small>Operasyondaki kuryeler</small></div>
-     <div class="overview-stat completed"><span class="stat-icon">✓</span><div class="stat" id="statCompleted">—</div><div class="statlabel">Tamamlanan Sipariş</div><small>Başarıyla teslim edilenler</small></div>
+     <div class="overview-stat total"><span class="stat-icon">🛒</span><div class="stat" id="statOrders">—</div><div class="statlabel">Toplam Sipariş</div><div class="period-compare" id="compareOrders"></div></div>
+     <div class="overview-stat pending"><span class="stat-icon">◷</span><div class="stat" id="statNew">—</div><div class="statlabel">İşlem Bekleyen</div><div class="period-compare" id="comparePending"></div></div>
+     <div class="overview-stat restaurants"><span class="stat-icon">🏪</span><div class="stat" id="statRestaurants">—</div><div class="statlabel">Aktif Restoran</div><div class="period-compare live">Anlık durum</div></div>
+     <div class="overview-stat couriers"><span class="stat-icon">🛵</span><div class="stat" id="statCouriers">—</div><div class="statlabel">Aktif Kurye</div><div class="period-compare live">Anlık durum</div></div>
+     <div class="overview-stat completed"><span class="stat-icon">✓</span><div class="stat" id="statCompleted">—</div><div class="statlabel">Tamamlanan Sipariş</div><div class="period-compare" id="compareCompleted"></div></div>
     </div>
     <div class="overview-shortcuts">
      <button data-page="orders"><span>🛍️</span>Siparişler</button><button data-page="restaurants"><span>🏪</span>Restoranlar</button><button data-page="earnings"><span>📊</span>Raporlar</button><button data-page="couriers"><span>🛵</span>Kuryeler</button>
     </div>
-    <div class="section card sales-panel"><div class="sales-heading"><div><h2 class="sales-title"><span class="sales-title-icon" aria-hidden="true">📈</span>Satış Grafiği</h2><p id="overviewSalesLabel">Son 7 gün · Teslim edilen siparişler</p></div><strong id="weekSalesTotal">₺0</strong></div><div class="actions overview-chart-periods"><button type="button" class="secondary active" data-overview-period="day">Günlük</button><button type="button" class="secondary" data-overview-period="week">Haftalık</button><button type="button" class="secondary" data-overview-period="month">Aylık</button><button type="button" class="secondary" data-overview-period="year">Yıllık</button></div><div id="overviewSalesChart" class="sales-chart"><div class="empty">Grafik hazırlanıyor…</div></div></div>
+    <div class="section card sales-panel"><div class="sales-heading"><div><h2 class="sales-title"><span class="sales-title-icon" aria-hidden="true">📈</span>Satış Grafiği</h2><p id="overviewSalesLabel">Son 7 gün · Teslim edilen siparişler</p></div><div class="sales-total-wrap"><strong id="weekSalesTotal">₺0</strong><div class="period-compare" id="compareSales"></div></div></div><div class="actions overview-chart-periods"><button type="button" class="secondary active" data-overview-period="day">Günlük</button><button type="button" class="secondary" data-overview-period="week">Haftalık</button><button type="button" class="secondary" data-overview-period="month">Aylık</button><button type="button" class="secondary" data-overview-period="year">Yıllık</button></div><div id="overviewSalesChart" class="sales-chart"><div class="empty">Grafik hazırlanıyor…</div></div></div>
     <div class="section card recent-panel"><div class="recent-heading"><h2>Son Siparişler</h2><button class="text-action" data-page="orders">Tümünü Gör →</button></div><div id="recentOrders" class="tablewrap"><div class="empty">Yükleniyor…</div></div></div>
     <div class="notice">Yönetici yetkisi, giriş yapan hesabın veritabanındaki rolüne göre kontrol edilir.</div>
    </section>
@@ -1088,6 +1088,21 @@ body{background:var(--bg);color:var(--ink)}
  function orderRestaurantCell(o){const r=restaurants.find(x=>String(x.id)===String(o.restaurant_id));const name=o.restaurants?.name||r?.name||"Restoran";const logo=r?.logo_url||r?.cover_image_url||"";return '<span class="order-restaurant">'+(logo?'<img src="'+esc(logo)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="order-restaurant-fallback">🍽️</span>')+'<strong>'+esc(name)+'</strong></span>';}
  function orderRows(list,limit){return (limit?list.slice(0,limit):list).map(o=>'<tr><td>#'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'<div class="subtle">'+esc(o.customer_phone)+'</div></td><td>'+orderRestaurantCell(o)+'</td><td>'+money(o.total)+'</td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusNames[o.status]||o.status)+'</span></td><td>'+date(o.created_at)+'</td><td><button class="secondary" data-order-detail="'+esc(o.id)+'">Detay</button></td></tr>').join("");}
  let overviewSalesPeriod="week";
+ function overviewCompareRanges(){
+  const now=new Date(),start=new Date(now),previousStart=new Date(now),previousEnd=new Date(now);
+  if(overviewSalesPeriod==="day"){start.setHours(0,0,0,0);previousStart.setDate(previousStart.getDate()-1);previousStart.setHours(0,0,0,0);previousEnd.setTime(previousStart.getTime()+(now.getTime()-start.getTime()));}
+  else if(overviewSalesPeriod==="week"){start.setHours(0,0,0,0);start.setDate(start.getDate()-6);previousStart.setTime(start.getTime()-7*86400000);previousEnd.setTime(start.getTime());}
+  else if(overviewSalesPeriod==="month"){start.setHours(0,0,0,0);start.setDate(start.getDate()-29);previousStart.setTime(start.getTime()-30*86400000);previousEnd.setTime(start.getTime());}
+  else {start.setDate(1);start.setHours(0,0,0,0);start.setMonth(start.getMonth()-11);previousStart=new Date(start);previousStart.setMonth(previousStart.getMonth()-12);previousEnd=new Date(start);}
+  return {start,end:now,previousStart,previousEnd};
+ }
+ function setPeriodComparison(id,current,previous){
+  const el=$(id);if(!el)return;
+  if(previous===0){el.className="period-compare "+(current===0?"flat":"up");el.textContent=current===0?"— Değişim yok":"↑ Yeni";return;}
+  const pct=((current-previous)/previous)*100,up=pct>0,flat=Math.abs(pct)<0.05;
+  el.className="period-compare "+(flat?"flat":up?"up":"down");
+  el.textContent=(flat?"→":up?"↑":"↓")+" %"+Math.abs(pct).toLocaleString("tr-TR",{maximumFractionDigits:1})+(flat?" aynı":up?" artış":" düşüş");
+ }
  function renderOverviewSalesChart(activeOrders){
   const now=new Date(),points=[];
   if(overviewSalesPeriod==="day"){
@@ -1100,6 +1115,14 @@ body{background:var(--bg);color:var(--ink)}
   }
   const values=points.map(p=>activeOrders.filter(o=>o.status==="delivered"&&new Date(o.created_at)>=p.start&&new Date(o.created_at)<p.end).reduce((a,o)=>a+Number(o.total||0),0));
   const total=values.reduce((a,b)=>a+b,0);$("weekSalesTotal").textContent=money(total);
+  const ranges=overviewCompareRanges(),inRange=(o,a,b)=>new Date(o.created_at)>=a&&new Date(o.created_at)<b;
+  const delivered=o=>o.status==="delivered";
+  const salesIn=(a,b)=>activeOrders.filter(o=>delivered(o)&&inRange(o,a,b)).reduce((sum,o)=>sum+Number(o.total||0),0);
+  setPeriodComparison("compareOrders",activeOrders.filter(o=>inRange(o,ranges.start,ranges.end)).length,activeOrders.filter(o=>inRange(o,ranges.previousStart,ranges.previousEnd)).length);
+  const pendingStatuses=["new","accepted","preparing","ready"];
+  setPeriodComparison("comparePending",activeOrders.filter(o=>pendingStatuses.includes(o.status)&&inRange(o,ranges.start,ranges.end)).length,activeOrders.filter(o=>pendingStatuses.includes(o.status)&&inRange(o,ranges.previousStart,ranges.previousEnd)).length);
+  setPeriodComparison("compareCompleted",activeOrders.filter(o=>delivered(o)&&inRange(o,ranges.start,ranges.end)).length,activeOrders.filter(o=>delivered(o)&&inRange(o,ranges.previousStart,ranges.previousEnd)).length);
+  setPeriodComparison("compareSales",salesIn(ranges.start,ranges.end),salesIn(ranges.previousStart,ranges.previousEnd));
   $("overviewSalesLabel").textContent=(overviewSalesPeriod==="day"?"Bugün":overviewSalesPeriod==="month"?"Son 30 gün":overviewSalesPeriod==="year"?"Son 12 ay":"Son 7 gün")+" · Teslim edilen siparişler";
   document.querySelectorAll("[data-overview-period]").forEach(b=>b.classList.toggle("active",b.dataset.overviewPeriod===overviewSalesPeriod));
   const max=Math.max(1,...values),axisMax=Math.max(1000000,Math.ceil(max/1000000)*1000000),w=680,h=220,left=112,right=18,top=18,bottom=35,plotW=w-left-right,plotH=h-top-bottom;const yTicks=[0,3000,15000,50000,100000,1000000];if(axisMax>1000000)yTicks.push(axisMax);const yFor=v=>top+plotH-(Math.log10(Math.max(0,v)+1)/Math.log10(axisMax+1))*plotH;
