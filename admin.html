@@ -451,12 +451,14 @@ body{background:var(--bg);color:var(--ink)}
  #appView>.top .notification-bell{width:34px!important;height:34px!important;min-width:34px!important}
 }
 
-/* Üst banner ve yönetim menüsü kaydırmada sabit kalsın */
-#appView>.top{position:sticky!important;top:0!important;z-index:80!important}
-#appView .layout>aside{position:sticky!important;top:180px!important;z-index:70!important;align-self:start!important}
-@media(max-width:700px){
- #appView>.top{position:sticky!important;top:0!important;z-index:80!important}
- #appView .layout>aside{position:sticky!important;top:145px!important;z-index:70!important;background:#fff!important}
+/* Üst banner ve menü sabit; içerik menünün arkasında kalmasın */
+#appView>.top{position:sticky!important;top:0!important;z-index:100!important}
+#appView .layout>aside{position:sticky!important;top:126px!important;z-index:50!important;align-self:start!important;background:#202a3a!important}
+#appView .layout>main{position:relative!important;z-index:1!important}
+@media(max-width:900px){
+ #appView>.top{z-index:100!important}
+ #appView .layout>aside{position:sticky!important;top:120px!important;z-index:50!important;background:#202a3a!important}
+ #appView .layout>main{z-index:1!important}
 }
 </style>
 </head>
