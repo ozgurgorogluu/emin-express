@@ -1098,10 +1098,10 @@ body{background:var(--bg);color:var(--ink)}
  }
  function setPeriodComparison(id,current,previous){
   const el=$(id);if(!el)return;
-  if(previous===0){el.className="period-compare "+(current===0?"flat":"up");el.textContent=current===0?"— Değişim yok":"↑ +"+current.toLocaleString("tr-TR")+" (önceki dönem 0)";return;}
+  if(previous===0){const flat=current===0;el.className="period-compare "+(flat?"flat":"up");el.textContent=flat?"0":"↑";return;}
   const pct=((current-previous)/previous)*100,up=pct>0,flat=Math.abs(pct)<0.05;
   el.className="period-compare "+(flat?"flat":up?"up":"down");
-  el.textContent=flat?"→ Değişim yok":(up?"↑ ":"↓ ")+"%"+Math.abs(pct).toLocaleString("tr-TR",{maximumFractionDigits:1})+(up?" yükseldi":" düştü");
+  el.textContent=flat?"0":(up?"↑ %":"↓ %")+Math.abs(pct).toLocaleString("tr-TR",{maximumFractionDigits:1})+(up?" yükseldi":" azaldı");
  }
  function renderOverviewSalesChart(activeOrders){
   const now=new Date(),points=[];
