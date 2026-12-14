@@ -779,9 +779,9 @@ body{background:var(--bg);color:var(--ink)}
  const db=window.eminSupabaseClient||(window.eminSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{storageKey:"emin-express-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
  // Tüm yönetici ve şifre yenileme işlemleri tek Auth istemcisini kullanır.
  const $=id=>document.getElementById(id);
- let currentUser=null,passwordLoginInProgress=false,skipNextPasswordSignedIn=false,restaurants=[],orders=[],couriers=[],courierBankDetails=[],courierPayments=[],menuItems=[],activitySnapshots=[],courierMap=null,courierMarkers=new Map(),courierLocationTimer=null,isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
+ let currentUser=null,passwordLoginInProgress=false,skipNextPasswordSignedIn=false,adminLoginAttempt=0,restaurants=[],orders=[],couriers=[],courierBankDetails=[],courierPayments=[],menuItems=[],activitySnapshots=[],courierMap=null,courierMarkers=new Map(),courierLocationTimer=null,isPasswordRecovery=(location.hash.includes("type=recovery") || new URLSearchParams(location.search).get("type")==="recovery" || new URLSearchParams(location.search).get("mode")==="recovery");
   // Giriş olayını diğer yönetim arayüzü kodlarından önce bağla.
-  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;passwordLoginInProgress=true;skipNextPasswordSignedIn=true;$("loginMessage").textContent="E-posta ve şifre doğrulanıyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data||!data.session)throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Sayfayı yenileyip tekrar dene.");$("loginMessage").textContent="Yönetici yetkisi kontrol ediliyor…";const ok=await requireAdmin(data.session);if(!ok){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");throw new Error("Hesap bulundu ancak user_roles tablosunda yönetici yetkisi doğrulanamadı.");}$("loginMessage").textContent="Yönetici paneli açılıyor…";}catch(err){skipNextPasswordSignedIn=false;$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginMessage").textContent="Giriş hatası: "+(err&&err.message?err.message:String(err));}finally{passwordLoginInProgress=false;if(skipNextPasswordSignedIn)window.setTimeout(()=>{skipNextPasswordSignedIn=false;},5000);$("loginBtn").disabled=false;}});
+  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();adminLoginAttempt++;$("loginBtn").disabled=true;passwordLoginInProgress=true;skipNextPasswordSignedIn=true;$("loginMessage").textContent="E-posta ve şifre doğrulanıyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data||!data.session)throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Sayfayı yenileyip tekrar dene.");$("loginMessage").textContent="Yönetici yetkisi kontrol ediliyor…";const ok=await requireAdmin(data.session);if(!ok){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");throw new Error("Hesap bulundu ancak user_roles tablosunda yönetici yetkisi doğrulanamadı.");}$("loginMessage").textContent="Yönetici paneli açılıyor…";}catch(err){skipNextPasswordSignedIn=false;$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginMessage").textContent="Giriş hatası: "+(err&&err.message?err.message:String(err));}finally{passwordLoginInProgress=false;if(skipNextPasswordSignedIn)window.setTimeout(()=>{skipNextPasswordSignedIn=false;},5000);$("loginBtn").disabled=false;}});
  const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(n)||0);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v).toLocaleString("tr-TR"):"—";
@@ -964,7 +964,10 @@ body{background:var(--bg);color:var(--ink)}
   
  }
  async function checkSession(){
+  const loginAttemptAtStart=adminLoginAttempt;
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  // Sayfa açılışında başlayan eski oturum kontrolü, yeni parola girişinin sonucunu ezemez.
+  if(loginAttemptAtStart!==adminLoginAttempt || passwordLoginInProgress)return;
   if(isPasswordRecovery){
    if(session)showPasswordRecovery();
    else {
@@ -974,17 +977,15 @@ body{background:var(--bg);color:var(--ink)}
    return;
   }
   if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
-  // Sayfa açılışındaki kontrol, kullanıcı yeni giriş yaparken yeni oturumu kapatmamalı.
-  if(passwordLoginInProgress)return;
   const ok=await requireAdmin(session);
+  // Yetki sorgusu beklerken yeni giriş başladıysa eski sonuçla ekranı değiştirme.
+  if(loginAttemptAtStart!==adminLoginAttempt || passwordLoginInProgress)return;
   if(!ok){
-   // Sayfa açılışında bulunan eski (ör. kurye) oturumu kapatma.
-   // Kullanıcı aynı anda yönetici girişi yaparsa signOut yeni oturumu da silebilir.
-   if(passwordLoginInProgress)return;
    $("loginMessage").textContent="Bu oturum yönetici hesabına ait değil. Yönetici e-posta ve şifrenle giriş yap.";
    $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
   }
  }
+
  $("googleLoginBtn").addEventListener("click",async()=>{const b=$("googleLoginBtn");b.disabled=true;$("loginMessage").textContent="Google girişine yönlendiriliyorsun…";try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(err){$("loginMessage").textContent=err.message||"Google ile giriş başlatılamadı.";b.disabled=false;}});
  
  $("backToLoginBtn").addEventListener("click",()=>{
