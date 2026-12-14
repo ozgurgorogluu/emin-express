@@ -745,7 +745,7 @@ body{background:var(--bg);color:var(--ink)}
   $("adminProfileName").textContent=name;$("adminProfileNameInput").value=name;
   $("adminAvatarFallback").textContent=profileInitials(name);$("adminProfileInitials").textContent=profileInitials(name);
   const url=adminProfileData.avatar_url||"";
-  $("adminAvatar").classList.toggle("hidden",!url);$("adminProfilePreview").classList.toggle("hidden",!url);
+  $("adminAvatar").classList.toggle("hidden",!url);$("adminProfilePreview").classList.toggle("hidden",!url);$("adminProfileInitials").classList.toggle("hidden",!!url);
   if(url){$("adminAvatar").src=url;$("adminProfilePreview").src=url;}
   setAdminPresenceStatus(!!currentUser&&document.visibilityState==="visible"&&adminPresenceReady);
  }
@@ -1227,7 +1227,7 @@ body{background:var(--bg);color:var(--ink)}
     }
    },0);
   }
-  if(event==="SIGNED_OUT"){currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");}
+  if(event==="SIGNED_OUT"){stopAdminPresence();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");}
  });
  checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
 })();
