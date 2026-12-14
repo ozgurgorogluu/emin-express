@@ -1387,20 +1387,25 @@ function orderRestaurantCell(o){const r=restaurants.find(x=>String(x.id)===Strin
    (data||[]).forEach(loc=>{const id=Number(loc.courier_id);if(!latestByCourier.has(id))latestByCourier.set(id,loc);});
    const visibleRows=[];
    latestByCourier.forEach((loc,id)=>{const courier=couriers.find(x=>Number(x.id)===id);if(!courier)return;visibleRows.push({loc,courier});});
+   const busyCourierIds=new Set(orders.filter(o=>o.courier_id!=null&&!["delivered","cancelled","rejected"].includes(o.status)).map(o=>Number(o.courier_id)));
    const seen=new Set();
    visibleRows.forEach(({loc,courier})=>{
     const id=Number(loc.courier_id);seen.add(id);
     const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000;
+    const hasOrder=busyCourierIds.has(id);
+    const state=courier.is_active!==true?"Pasif":(courier.is_online!==true||!fresh)?"Çevrimdışı":hasOrder?"Sipariş taşıyor":"Aktif · Sipariş yok";
     const label=esc(courier.name)+(fresh?" · Canlı":" · Son konum");
-    const markerColor=(courier.is_active!==true)?"#64748b":(courier.is_online!==true||!fresh)?"#d97706":"#15803d";const html='<div style="width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid '+markerColor+';display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #555"><svg viewBox="0 0 48 48" width="29" height="29" aria-hidden="true"><circle cx="12" cy="35" r="5" fill="none" stroke="#263238" stroke-width="3"/><circle cx="37" cy="35" r="5" fill="none" stroke="#263238" stroke-width="3"/><path d="M12 34h9l5-12h7l4 12M21 34l-5-13h-5M25 22h9l4 5" fill="none" stroke="'+markerColor+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20h10l3 5H22z" fill="'+markerColor+'"/><path d="M28 18h7" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/></svg></div>';
-    if(!courierMarkers.has(id)){const marker=L.marker([loc.latitude,loc.longitude],{icon:L.divIcon({className:"",html,iconSize:[30,30],iconAnchor:[15,30]})}).addTo(courierMap);courierMarkers.set(id,marker);}
-    const marker=courierMarkers.get(id);marker.setLatLng([loc.latitude,loc.longitude]);marker.bindPopup("<b>"+label+"</b><br>Durum: "+(courier.is_active!==true?"Pasif":courier.is_online===true?"Çevrimiçi":"Çevrimdışı")+"<br>Son güncelleme: "+date(loc.updated_at)+(loc.accuracy_m?"<br>Hassasiyet: ±"+Math.round(loc.accuracy_m)+" m":""));
+    const markerColor=(courier.is_active!==true)?"#64748b":(courier.is_online!==true||!fresh)?"#d97706":hasOrder?"#dc2626":"#15803d";
+    const html='<div style="width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid '+markerColor+';display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #555"><svg viewBox="0 0 48 48" width="29" height="29" aria-hidden="true"><circle cx="12" cy="35" r="5" fill="none" stroke="#263238" stroke-width="3"/><circle cx="37" cy="35" r="5" fill="none" stroke="#263238" stroke-width="3"/><path d="M12 34h9l5-12h7l4 12M21 34l-5-13h-5M25 22h9l4 5" fill="none" stroke="'+markerColor+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20h10l3 5H22z" fill="'+markerColor+'"/><path d="M28 18h7" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/></svg></div>';
+    const icon=L.divIcon({className:"",html,iconSize:[38,38],iconAnchor:[19,19]});
+    if(!courierMarkers.has(id)){const marker=L.marker([loc.latitude,loc.longitude],{icon}).addTo(courierMap);courierMarkers.set(id,marker);}
+    const marker=courierMarkers.get(id);marker.setIcon(icon);marker.setLatLng([loc.latitude,loc.longitude]);marker.bindPopup("<b>"+label+"</b><br>Durum: "+state+"<br>Son güncelleme: "+date(loc.updated_at)+(loc.accuracy_m?"<br>Hassasiyet: ±"+Math.round(loc.accuracy_m)+" m":""));
    });
    for(const [id,marker] of courierMarkers){if(!seen.has(id)){courierMap.removeLayer(marker);courierMarkers.delete(id);}}
    const onlineCount=visibleRows.filter(x=>x.courier.is_active===true&&x.courier.is_online===true&&Date.now()-new Date(x.loc.updated_at).getTime()<120000).length;
    $("courierMapStatus").textContent=onlineCount+" aktif kurye · "+visibleRows.length+" konum kaydı";
    $("courierMapStatus").className="pill "+(onlineCount?"green":"amber");
-   $("courierLocationList").innerHTML=visibleRows.length?visibleRows.map(({loc,courier})=>{const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000;const state=courier.is_active!==true?"Pasif":courier.is_online!==true?"Çevrimdışı":fresh?"Canlı konum":"Konum eski";const color=courier.is_active!==true?"#64748b":courier.is_online!==true||!fresh?"#b45309":"#15803d";return '<span style="display:inline-flex;align-items:center;gap:6px;margin:5px 14px 5px 0"><i style="width:9px;height:9px;border-radius:50%;background:'+color+'"></i><b>'+esc(courier.name)+'</b> · '+state+' · '+date(loc.updated_at)+'</span>';}).join(""):'Henüz konum kaydı yok. Kurye uygulamasında konum izni açık olmalı.';
+   $("courierLocationList").innerHTML=visibleRows.length?visibleRows.map(({loc,courier})=>{const fresh=Date.now()-new Date(loc.updated_at).getTime()<120000,hasOrder=busyCourierIds.has(Number(courier.id));const state=courier.is_active!==true?"Pasif":courier.is_online!==true||!fresh?"Çevrimdışı":hasOrder?"Sipariş taşıyor":"Aktif · Sipariş yok";const color=courier.is_active!==true?"#64748b":courier.is_online!==true||!fresh?"#d97706":hasOrder?"#dc2626":"#15803d";return '<span style="display:inline-flex;align-items:center;gap:6px;margin:5px 14px 5px 0"><i style="width:9px;height:9px;border-radius:50%;background:'+color+'"></i><b>'+esc(courier.name)+'</b> · '+state+' · '+date(loc.updated_at)+'</span>';}).join(""):'Henüz konum kaydı yok. Kurye uygulamasında konum izni açık olmalı.';
   }catch(err){$("courierMapStatus").textContent="Konum verisi alınamadı";$("courierLocationList").textContent="Konumlar yüklenemedi: "+err.message;}
  }
  const COURIER_RATE=30;
