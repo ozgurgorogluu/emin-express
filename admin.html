@@ -571,6 +571,13 @@ body{background:var(--bg);color:var(--ink)}
   <a href="./" class="subtle">← Müşteri uygulamasına dön</a>
  </form>
  <script>
+ // Erken giriş teşhisi: ana yönetim betiği hata verse bile tıklama/submit görünür olsun.
+ (function(){
+  const form=document.getElementById("loginForm"),msg=document.getElementById("loginMessage"),btn=document.getElementById("loginBtn");
+  if(!form||!msg)return;
+  btn.addEventListener("click",()=>{msg.textContent="Giriş düğmesine basıldı; form gönderimi bekleniyor…";msg.style.display="block";},{capture:true});
+  form.addEventListener("submit",()=>{msg.textContent="Form gönderildi; giriş betiği çalışıyor…";msg.style.display="block";},{capture:true});
+ })();
  (function(){
   const $=id=>document.getElementById(id);
   const form=$("forgotEmailForm"),email=$("recoveryEmail"),msg=$("recoveryMessage");
