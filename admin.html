@@ -902,8 +902,16 @@ body{background:var(--bg);color:var(--ink)}
    return;
   }
   if(!session){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}
+  // Sayfa açılışındaki kontrol, kullanıcı yeni giriş yaparken yeni oturumu kapatmamalı.
+  if(passwordLoginInProgress)return;
   const ok=await requireAdmin(session);
-  if(!ok){await db.auth.signOut();$("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı."; $("loginView").classList.remove("hidden");}
+  if(!ok){
+   if(passwordLoginInProgress)return;
+   await db.auth.signOut();
+   if(passwordLoginInProgress)return;
+   $("loginMessage").textContent="Bu hesapta yönetici yetkisi bulunamadı.";
+   $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");
+  }
  }
  $("googleLoginBtn").addEventListener("click",async()=>{const b=$("googleLoginBtn");b.disabled=true;$("loginMessage").textContent="Google girişine yönlendiriliyorsun…";try{const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(err){$("loginMessage").textContent=err.message||"Google ile giriş başlatılamadı.";b.disabled=false;}});
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;passwordLoginInProgress=true;$("loginMessage").textContent="E-posta ve şifre doğrulanıyor…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data||!data.session)throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Sayfayı yenileyip tekrar dene.");$("loginMessage").textContent="Yönetici yetkisi kontrol ediliyor…";const ok=await requireAdmin(data.session);if(!ok){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");throw new Error("Hesap bulundu ancak user_roles tablosunda yönetici yetkisi doğrulanamadı.");}$("loginMessage").textContent="Yönetici paneli açılıyor…";}catch(err){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginMessage").textContent="Giriş hatası: "+(err&&err.message?err.message:String(err));}finally{passwordLoginInProgress=false;$("loginBtn").disabled=false;}});
