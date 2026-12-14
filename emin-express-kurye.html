@@ -39,7 +39,7 @@ async function load(){
  $("deliveries").innerHTML=visibleRows.map(o=>{
   const items=Array.isArray(o.items)?o.items.map(i=>esc(i.item_name||i.name)+" × "+esc(i.quantity)).join("<br>"):"";
   let action="";
-  if(o.status==="ready"&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
+  if(["new","accepted","preparing","ready"].includes(o.status)&&!o.courier_accepted_at&&!o.courier_rejected_at)action='<button data-id="'+o.order_id+'" data-accept="1">Evet, siparişi kabul et</button><button class="secondary" data-id="'+o.order_id+'" data-reject="1">Reddet</button>';
   else if(o.status==="ready"&&o.courier_rejected_at)action='<span class="badge">Reddedildi</span>';
   else if(o.status==="ready"&&o.courier_accepted_at)action='<button data-id="'+o.order_id+'" data-status="picked_up">2. Aşama: Restorandan teslim aldım</button>';
   if(o.status==="picked_up")action='<button data-id="'+o.order_id+'" data-status="delivered">3. Aşama: Müşteriye teslim ettim</button>';
