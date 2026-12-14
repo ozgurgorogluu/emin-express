@@ -858,8 +858,14 @@ body{background:var(--bg);color:var(--ink)}
   const item=e.target.closest("[data-notification-id]");if(!item)return;
   const n=adminNotifications.find(x=>x.id===item.dataset.notificationId);if(!n)return;
   n.read=true;const {error:readError}=await db.from("admin_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(readError)console.error("Bildirim okundu durumu kaydedilemedi:",readError);renderAdminNotifications();$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");
-  if(n.type==="order"){showPage("orders");$("orderSearch").value=String(n.target_id);renderOrders();const row=document.querySelector('[data-order-row="'+CSS.escape(String(n.target_id))+'"]');if(row){row.style.outline="3px solid #f59e0b";row.style.background="#fffbeb";row.scrollIntoView({behavior:"smooth",block:"center"});}}
-  else{showPage("applications");setTimeout(()=>{const row=document.querySelector('[data-application-row="'+CSS.escape(String(n.target_id))+'"]');if(row){row.style.outline="3px solid #f59e0b";row.scrollIntoView({behavior:"smooth",block:"center"});}},250);}
+  const targetId=String(n.target_id??"");
+  if(n.type==="order"){
+   showPage("orders");$("orderSearch").value=targetId;renderOrders();
+   setTimeout(()=>{let row=[...document.querySelectorAll("[data-order-row]")].find(x=>x.getAttribute("data-order-row")===targetId);if(row){row.style.outline="3px solid #f59e0b";row.style.background="#fffbeb";row.scrollIntoView({behavior:"smooth",block:"center"});}else{alert("Bu bildirimdeki #"+targetId+" numaralı sipariş aktif listede bulunamadı. Sipariş arşivlenmiş veya listeden kaldırılmış olabilir.");}},180);
+  }else{
+   showPage("applications");
+   setTimeout(()=>{const row=[...document.querySelectorAll("[data-application-row]")].find(x=>x.getAttribute("data-application-row")===targetId);if(row){row.style.outline="3px solid #f59e0b";row.scrollIntoView({behavior:"smooth",block:"center"});}else{alert("Bu bildirimle eşleşen restoran başvurusu bulunamadı.");}},650);
+  }
  });
  document.addEventListener("click",e=>{if(!e.target.closest(".notification-wrap")&&!e.target.closest("#notificationMenu")){$("notificationMenu").classList.add("hidden");$("notificationBell").setAttribute("aria-expanded","false");}});
  let adminServiceWorkerRegistration=null;
