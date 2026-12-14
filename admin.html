@@ -114,6 +114,62 @@ button:not(.secondary):not(.danger):not(.linkbtn){box-shadow:0 3px 10px #d98a0b1
  .notification-menu{right:-42px;width:min(350px,calc(100vw - 24px))}
 }
 
+
+/* Dashboard redesign: full-width branded header and polished overview */
+.top{width:100%;height:auto;min-height:112px;padding:18px clamp(16px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(115deg,#171d29 0%,#222c3c 58%,#4a2a12 100%);color:#fff;border:0;box-shadow:0 8px 26px #17203324;position:sticky;top:0}
+.top:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 88% 15%,#f59e0b38,transparent 38%)}
+.top>.brand,.top>.formrow{position:relative;z-index:1}
+.top>.brand{font-size:clamp(19px,2.4vw,25px);font-weight:950;letter-spacing:-.045em;color:#fff;white-space:nowrap}
+.top>.brand span{color:#ffad21}
+.top>.brand small{color:#cbd5e1;font-size:12px;letter-spacing:0}
+.top>.formrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;flex-wrap:wrap}
+.top #adminEmail{color:#e2e8f0}
+.top .secondary{background:#ffffff17;color:#fff;border:1px solid #ffffff35;backdrop-filter:blur(8px)}
+.top .secondary:hover{background:#ffffff28}
+.top .notification-bell{background:#ffffff18;color:#fff;border:1px solid #ffffff42;width:46px;height:46px}
+.top .notification-bell.has-unread{color:#ffb02e}
+.top .notification-bell.has-unread:after{border-color:#222c3c}
+.layout{grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 112px)}
+aside{background:linear-gradient(180deg,#171d29,#202b3b);border-right:1px solid #263244;padding:24px 14px}
+main{max-width:1600px;padding:clamp(18px,2.5vw,34px)}
+#page-overview .pagehead{align-items:center;margin-bottom:22px}
+#page-overview .pagehead h1{font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:-.04em}
+#page-overview .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#page-overview .grid>.card{position:relative;overflow:hidden;min-height:142px;padding:22px;border:0;border-radius:20px;box-shadow:0 10px 28px #1720330d}
+#page-overview .grid>.card:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-30px;top:-35px;background:#ffffff55}
+#page-overview .grid>.card:nth-child(1){background:linear-gradient(135deg,#ff9f0a,#f05a12);color:#fff}
+#page-overview .grid>.card:nth-child(2){background:linear-gradient(135deg,#e8f8ef,#d5f3e4);color:#126b3b}
+#page-overview .grid>.card:nth-child(3){background:linear-gradient(135deg,#e8efff,#dce7ff);color:#2454b8}
+#page-overview .grid>.card:nth-child(4){background:linear-gradient(135deg,#fff4df,#ffebc4);color:#9a5800}
+#page-overview .grid>.card .statlabel{color:inherit;opacity:.82;font-size:13px;font-weight:750}
+#page-overview .grid>.card .stat{font-size:clamp(28px,3vw,38px);font-weight:950;line-height:1.2;margin-top:14px}
+#page-overview .section.card{border:1px solid #e9edf2;border-radius:20px;padding:22px;box-shadow:0 10px 30px #1720330b;background:#fff}
+#page-overview .section h2{font-size:19px;font-weight:850;margin-bottom:15px}
+#page-overview .notice{border-radius:14px}
+.notification-menu{color:#182230}
+@media(max-width:900px){
+ .top{min-height:unset;position:relative;padding:15px 18px}
+ .layout{grid-template-columns:1fr;min-height:calc(100vh - 100px)}
+ aside{top:0}
+ #page-overview .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .top{align-items:stretch;gap:12px;padding:14px 14px 13px}
+ .top>.brand{font-size:20px}
+ .top>.formrow{width:100%;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
+ .top #adminEmail{display:none}
+ .top .notification-bell{width:42px;height:42px}
+ .top .formrow>button{font-size:12px;padding:9px 11px;min-height:40px}
+ .layout{min-height:calc(100vh - 120px)}
+ aside{top:0;padding:8px}
+ main{padding:18px 12px}
+ #page-overview .grid{gap:10px}
+ #page-overview .grid>.card{min-height:118px;padding:16px;border-radius:16px}
+ #page-overview .grid>.card .stat{font-size:29px;margin-top:10px}
+ #page-overview .section.card{padding:16px;border-radius:17px}
+ .notification-menu{right:0;width:min(350px,calc(100vw - 24px))}
+}
+
 </style>
 </head>
 <body>
