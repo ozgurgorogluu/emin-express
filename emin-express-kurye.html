@@ -27,7 +27,7 @@ async function start(user){currentCourierUser=user;const {data:member,error}=awa
  const rows=data||[];if(!firstCourierOrderLoad&&rows.some(o=>!knownCourierOrderIds.has(String(o.order_id))))playNotificationSound();knownCourierOrderIds=new Set(rows.map(o=>String(o.order_id)));firstCourierOrderLoad=false;cachedOrders=rows;renderEarnings();const activeAccepted=rows.find(x=>x.courier_accepted_at&&!x.courier_rejected_at&&!["delivered","cancelled","rejected"].includes(x.status));
  const active=rows.filter(x=>(x.status==="ready"||x.status==="picked_up")&&!x.courier_rejected_at).length,done=rows.filter(x=>x.status==="delivered").length,today=rows.filter(x=>x.status==="delivered"&&new Date(x.delivered_at||x.created_at).toDateString()===new Date().toDateString()).length;
  $("activeCount").textContent=active;$("doneCount").textContent=done;$("todayCount").textContent=today;$("summary").textContent=active+" aktif teslimat";
- const visibleRows=rows.filter(o=>currentFilter==="all"||(currentFilter==="completed"?o.status==="delivered":o.status!=="delivered"&&o.status!=="cancelled"));
+ const visibleRows=rows.filter(o=>currentFilter==="all"||(currentFilter==="completed"?o.status==="delivered":!["delivered","cancelled","rejected"].includes(o.status)&&!o.courier_rejected_at));
  $("deliveries").innerHTML=visibleRows.map(o=>{
   const items=Array.isArray(o.items)?o.items.map(i=>esc(i.item_name||i.name)+" × "+esc(i.quantity)).join("<br>"):"";
   let action="";
@@ -61,11 +61,17 @@ async function start(user){currentCourierUser=user;const {data:member,error}=awa
  });
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
   const reason=prompt("Bu siparişi neden reddediyorsun? Lütfen kısa bir açıklama yaz.");
-  if(reason===null)return;if(!reason.trim()){alert("Ret açıklaması yazmalısın.");return;}
-  b.disabled=true;
-  const {error}=await db.from("orders").update({courier_rejected_at:new Date().toISOString(),courier_rejection_reason:reason.trim()}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null);
-  if(error){message("Sipariş reddedilemedi: "+error.message);b.disabled=false;return;}
-  message("Siparişi reddettin. Açıklaman yönetici paneline iletildi.",true);await load();
+  if(reason===null)return;if(reason.trim().length<3){alert("En az 3 karakterlik ret açıklaması yazmalısın.");return;}
+  b.disabled=true;b.textContent="Sipariş reddediliyor…";
+  let result;
+  try{
+   result=await db.from("orders").update({status:"rejected",courier_rejected_at:new Date().toISOString(),courier_rejection_reason:reason.trim()}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle().abortSignal(AbortSignal.timeout(12000));
+  }catch(err){
+   message("Ret işlemi tamamlanamadı: "+(err?.message||"Bağlantıyı kontrol edip tekrar dene."));b.disabled=false;b.textContent="Reddet";return;
+  }
+  if(result.error||!result.data){message("Sipariş reddedilemedi: "+(result.error?.message||"Sipariş artık bu kurye üzerinde olmayabilir veya daha önce kabul edilmiş olabilir."));b.disabled=false;b.textContent="Reddet";return;}
+  currentFilter="active";document.querySelectorAll("[data-filter]").forEach(t=>t.classList.toggle("active",t.dataset.filter==="active"));
+  message("Sipariş reddedildi. Açıklaman yönetici paneline iletildi.",true);await load();
  });
  document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{
   const isPickup=b.dataset.status==="picked_up";
