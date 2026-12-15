@@ -65,7 +65,7 @@ async function start(user){currentCourierUser=user;const {data:member,error}=awa
   b.disabled=true;b.textContent="Sipariş reddediliyor…";
   let result;
   try{
-   result=await db.from("orders").update({status:"rejected",courier_rejected_at:new Date().toISOString(),courier_rejection_reason:reason.trim()}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle().abortSignal(AbortSignal.timeout(12000));
+   result=await db.from("orders").update({courier_rejected_at:new Date().toISOString(),courier_rejection_reason:reason.trim()}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle().abortSignal(AbortSignal.timeout(12000));
   }catch(err){
    const detail=err?.message||String(err)||"Bilinmeyen bağlantı hatası";
    console.error("Kurye sipariş reddetme hatası:",err);
