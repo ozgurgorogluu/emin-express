@@ -67,9 +67,17 @@ async function start(user){currentCourierUser=user;const {data:member,error}=awa
   try{
    result=await db.from("orders").update({status:"rejected",courier_rejected_at:new Date().toISOString(),courier_rejection_reason:reason.trim()}).eq("id",b.dataset.id).eq("courier_id",courierId).is("courier_accepted_at",null).is("courier_rejected_at",null).select("id").maybeSingle().abortSignal(AbortSignal.timeout(12000));
   }catch(err){
-   message("Ret işlemi tamamlanamadı: "+(err?.message||"Bağlantıyı kontrol edip tekrar dene."));b.disabled=false;b.textContent="Reddet";return;
+   const detail=err?.message||String(err)||"Bilinmeyen bağlantı hatası";
+   console.error("Kurye sipariş reddetme hatası:",err);
+   alert("Sipariş reddedilemedi. Sistem yanıtı: "+detail);
+   message("Ret işlemi başarısız: "+detail);b.disabled=false;b.textContent="Reddet";return;
   }
-  if(result.error||!result.data){message("Sipariş reddedilemedi: "+(result.error?.message||"Sipariş artık bu kurye üzerinde olmayabilir veya daha önce kabul edilmiş olabilir."));b.disabled=false;b.textContent="Reddet";return;}
+  if(result.error||!result.data){
+   const detail=result.error?.message||(result.data===null?"Sunucu siparişi değiştirmedi. Sipariş ataması veya yetki kontrol edilmeli.":"Bilinmeyen hata");
+   console.error("Kurye ret sonucu:",result);
+   alert("Sipariş reddedilemedi. Sistem yanıtı: "+detail);
+   message("Ret işlemi başarısız: "+detail);b.disabled=false;b.textContent="Reddet";return;
+  }
   currentFilter="active";document.querySelectorAll("[data-filter]").forEach(t=>t.classList.toggle("active",t.dataset.filter==="active"));
   message("Sipariş reddedildi. Açıklaman yönetici paneline iletildi.",true);await load();
  });
