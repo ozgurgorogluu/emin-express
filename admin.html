@@ -1506,7 +1506,8 @@ function orderRestaurantCell(o){const r=restaurants.find(x=>String(x.id)===Strin
   }
   if(event==="SIGNED_OUT"){stopAdminPresence();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");}
  });
- loadAddressProvinces().catch(err=>console.error("İl listesi yüklenemedi:",err));\n checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
+ loadAddressProvinces().catch(err=>console.error("İl listesi yüklenemedi:",err));
+ checkSession().catch(err=>{$("loginMessage").textContent="Oturum kontrol edilemedi: "+err.message;});
 })();
 </script>
 <script>
